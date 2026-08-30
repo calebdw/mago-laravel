@@ -1,0 +1,9 @@
+version = "1"
+php-version = "8.3"
+
+[source]
+paths = ["src"]
+
+[extension-hosts.laravel]
+command = ["php", "worker.php"]
+workers = 1

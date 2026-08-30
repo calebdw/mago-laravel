@@ -1,0 +1,41 @@
+{
+  "$schema": "https://getcomposer.org/schema.json",
+  "name": "calebdw/mago-laravel",
+  "description": "A Mago extension for analysis of Laravel applications and packages.",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Caleb White",
+      "email": "cdwhite3@pm.me"
+    }
+  ],
+  "keywords": [
+    "laravel",
+    "mago",
+    "static analysis",
+    "code analysis"
+  ],
+  "require": {
+    "php": "^8.3",
+    "carthage-software/mago": "^1.47.4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5 || ^12.0 || ^13.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "CalebDW\\MagoLaravel\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "CalebDW\\MagoLaravel\\Tests\\": "tests/Unit/"
+    }
+  },
+  "config": {
+    "allow-plugins": false,
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}
