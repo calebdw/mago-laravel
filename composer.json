@@ -4,6 +4,7 @@
   "description": "A Mago extension for analysis of Laravel applications and packages.",
   "type": "library",
   "license": "MIT",
+  "homepage": "https://calebdw.github.io/mago-laravel/",
   "authors": [
     {
       "name": "Caleb White",
@@ -16,9 +17,14 @@
     "static analysis",
     "code analysis"
   ],
+  "support": {
+    "issues": "https://github.com/calebdw/mago-laravel/issues",
+    "source": "https://github.com/calebdw/mago-laravel",
+    "docs": "https://calebdw.github.io/mago-laravel/"
+  },
   "require": {
     "php": "^8.3",
-    "carthage-software/mago": "^1.47.4",
+    "carthage-software/mago": "^1.74",
     "illuminate/contracts": "^12.67.0 || ^13.38.0",
     "illuminate/database": "^12.67.0 || ^13.38.0",
     "illuminate/support": "^12.67.0 || ^13.38.0",
