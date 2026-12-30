@@ -22,6 +22,8 @@ format-check:
 
 test-corpus:
     {{mago}} --workspace tests/corpus analyze --minimum-report-level warning --minimum-fail-level warning
+    cd tests/corpus && ../../{{mago}} --config queries.toml analyze --minimum-report-level warning --minimum-fail-level warning
+    cd tests/corpus && ../../{{mago}} --config rules.toml analyze --minimum-report-level warning --minimum-fail-level warning
 
 check: validate format-check test lint analyze test-corpus
 

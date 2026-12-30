@@ -1,0 +1,12 @@
+version = "1"
+php-version = "8.3"
+
+[source]
+paths = ["queries"]
+includes = ["../../vendor", "app", "database/factories"]
+patches = ["../../patches/laravel-13"]
+
+[extension-hosts.laravel]
+command = ["php", "worker.php"]
+workers = 1
+environment = { CORPUS = "queries" }

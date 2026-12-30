@@ -49,6 +49,27 @@ if you still use it.
 Where your squashed schema dumps are. It's `database/schema` by default, and
 works the same way.
 
+### `forwardModelCalls`
+
+Set it to `true` if you write `User::where()` rather than
+`User::query()->where()`. It's off by default, because following those calls
+makes every run a bit slower. [Here's the longer story][forwarding].
+
+### `rules`
+
+Extra checks you can turn on, all of them off by default:
+
+```php
+use CalebDW\MagoLaravel\Rule;
+
+LaravelExtension::create(
+    forwardModelCalls: true,
+    rules: [Rule::ModelForwardingToBuilder],
+);
+```
+
+[See what there is](rules.md).
+
 ### `sqlParser`
 
 Which parser reads those dumps. By default it uses whichever one you have
@@ -83,4 +104,5 @@ workers = 2
 
 Mago has [a few more settings like this][hosts].
 
+[forwarding]: ../guide/queries.md#what-about-userwhere
 [hosts]: https://mago.carthage.software/latest/en/extensions/configuration/

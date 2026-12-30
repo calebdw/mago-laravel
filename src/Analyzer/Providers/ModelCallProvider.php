@@ -43,6 +43,7 @@ final class ModelCallProvider implements CallableSignatureProvider, MethodReturn
         private readonly BuilderCallHelper $calls,
         private readonly ModelBuilderHelper $builderHelper,
         private readonly DeclaredReturnType $declaredReturnType,
+        private readonly bool $forwardModelCalls,
     ) {}
 
     public function getTargets(): array
@@ -98,7 +99,11 @@ final class ModelCallProvider implements CallableSignatureProvider, MethodReturn
     private function findScope(Invocation $invocation, Codebase $codebase): ?BuilderCall
     {
         $model = $invocation->receiverType->atomicTypes[0] ?? null;
-        if (!$model instanceof NamedObjectType || !$this->isOverridden($model->name, $invocation->name)) {
+        if (
+            !$this->forwardModelCalls
+            || !$model instanceof NamedObjectType
+            || !$this->isOverridden($model->name, $invocation->name)
+        ) {
             return null;
         }
 

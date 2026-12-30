@@ -7,6 +7,11 @@ whether `php artisan about` works from the folder your `mago.toml` is in, since
 that's where the extension starts from. [Booting](../guide/booting.md) explains
 what happens there.
 
+## "Ambiguous method call to `where`"
+
+You're calling `User::where()` without `query()`, and we only follow that when
+[you ask us to](../guide/queries.md#what-about-userwhere).
+
 ## It doesn't know one of my columns
 
 It's usually one of these:

@@ -32,15 +32,17 @@ final class BuilderCallProvider implements
 {
     public function __construct(
         private readonly BuilderCallHelper $calls,
+        private readonly bool $forwardModelCalls,
     ) {}
 
     public function getTargets(): array
     {
-        return [
-            MethodTarget::allMethods(Model::class),
-            MethodTarget::allMethods(Builder::class),
-            MethodTarget::allMethods(Relation::class),
-        ];
+        $targets = [MethodTarget::allMethods(Builder::class), MethodTarget::allMethods(Relation::class)];
+        if ($this->forwardModelCalls) {
+            $targets[] = MethodTarget::allMethods(Model::class);
+        }
+
+        return $targets;
     }
 
     public function getCallableSignature(CallableSignatureProviderContext $context): ?EffectiveCallableSignature

@@ -18,10 +18,10 @@ analyzing it. To say what a type should be, use `Mago\confirm()`. To say that a
 line should fail, use `@mago-expect`:
 
 ```php
-\Mago\confirm(User::find(1), 'App\Models\User|null');
+\Mago\confirm(User::query()->find(1), 'App\Models\User|null');
 
 // @mago-expect analysis:too-few-arguments
-User::where();
+User::query()->where();
 ```
 
 If you change what the extension understands, add a line there to show it.
@@ -39,9 +39,9 @@ Coming from PHPStan? What PHPStan calls a stub, Mago calls a patch. The one
 difference is that a patch can't add anything, only correct what's already there.
 
 You won't find the query methods of a model anywhere, like `where()` in
-`User::where()`. Laravel forwards those to a query builder, so we read them from
-the builder of whichever Laravel is installed. A new method in Laravel works
-right away.
+`User::where()`. When `forwardModelCalls` is on, we read them from the query
+builder of whichever Laravel is installed. A new method in Laravel works right
+away.
 
 ## Changing a framework type
 

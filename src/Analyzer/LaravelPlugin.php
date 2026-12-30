@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer;
 
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
-use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Providers\ArtisanCommandProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\AuthFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\AuthMethodProvider;
@@ -21,11 +22,13 @@ use CalebDW\MagoLaravel\Analyzer\Providers\FindProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
+use CalebDW\MagoLaravel\Rule;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
 use CalebDW\MagoLaravel\Schema\SchemaDumpParser;
@@ -59,12 +62,15 @@ final class LaravelPlugin implements Plugin
     /**
      * @param list<string> $migrationDirectories
      * @param list<string> $schemaDirectories
+     * @param list<Rule> $rules
      */
     public function __construct(
         private readonly Application $application,
         private readonly array $migrationDirectories = [],
         private readonly array $schemaDirectories = [],
         private readonly string $sqlParser = SqlParserManager::DRIVER_AUTO,
+        private readonly bool $forwardModelCalls = false,
+        private readonly array $rules = [],
     ) {}
 
     public function getDefinition(): PluginDefinition
@@ -83,7 +89,7 @@ final class LaravelPlugin implements Plugin
         $builderHelper = new ModelBuilderHelper($modelHelper, $extends);
 
         $registry->registerInitializationHook(new BootApplication($this->application));
-        $registry->registerInitializationHook(new ForwardModelCalls($this->application));
+        $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
         $relations = new ModelRelationHelper($builderHelper);
         $properties = new ModelPropertyResolver(
             new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
@@ -96,13 +102,14 @@ final class LaravelPlugin implements Plugin
         $declaredReturnType = new DeclaredReturnType($builderHelper);
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
-        $macros = new MacroHelper($this->application, $builderHelper);
+        $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
         // Laravel looks for a macro before it looks for a scope.
         $registry->registerMethodReturnTypeProvider(
             new MacroProvider($macros, new ReflectionTypeHelper(), $builderHelper),
         );
-        $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $builderHelper, $relations));
         $registry->registerMethodReturnTypeProvider(new FactoryProvider());
@@ -114,7 +121,9 @@ final class LaravelPlugin implements Plugin
         $auth = new AuthHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new AuthFunctionProvider($auth));
         $registry->registerMethodReturnTypeProvider(new AuthMethodProvider($auth));
-        $registry->registerMethodReturnTypeProvider(new ModelCallProvider($calls, $builderHelper, $declaredReturnType));
+        $registry->registerMethodReturnTypeProvider(
+            new ModelCallProvider($calls, $builderHelper, $declaredReturnType, $this->forwardModelCalls),
+        );
         $registry->registerMethodReturnTypeProvider(new CollectionCallProvider(
             $calls,
             $builderHelper,
@@ -125,6 +134,12 @@ final class LaravelPlugin implements Plugin
         $config = new ConfigHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new ConfigFunctionProvider($config));
         $registry->registerMethodReturnTypeProvider(new ConfigMethodProvider($config));
+
+        if ($this->rules !== []) {
+            $registry->registerMethodCallAnalysisHook(
+                new ReportForwardedModelCalls($calls, $builderHelper, $macros, $this->rules),
+            );
+        }
     }
 
     private function createSchema(ModelHelper $modelHelper): ModelSchema

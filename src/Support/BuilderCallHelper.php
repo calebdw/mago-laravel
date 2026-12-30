@@ -102,6 +102,19 @@ final class BuilderCallHelper
             : null;
     }
 
+    /** Describes a method the model itself has, whether it is public or not. */
+    public function findModelMethod(NamedObjectType $model, string $method, Codebase $codebase): ?BuilderCall
+    {
+        $metadata = $codebase->getDeclaringMethod(Model::class, $method);
+
+        return $metadata === null
+            ? null
+            : new BuilderCall(
+                $this->getSignature($method, $metadata->parameters, $model, $codebase),
+                $metadata->returnType->type ?? Type::mixed(),
+            );
+    }
+
     public function findScope(NamedObjectType $model, string $method, Type $forwarder, Codebase $codebase): ?BuilderCall
     {
         $scope = $codebase->getDeclaringMethod($model->name, 'scope' . ucfirst($method));

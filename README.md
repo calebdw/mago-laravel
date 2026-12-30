@@ -5,16 +5,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/calebdw/mago-laravel" alt="License"></a>
 </p>
 
-[Mago](https://mago.carthage.software/) is a really fast PHP analyzer, but it doesn't know Laravel. Ask it about `$user->email` or `User::where()` and it shrugs. This extension teaches it.
+[Mago](https://mago.carthage.software/) is a really fast PHP analyzer, but it doesn't know Laravel. Ask it about `$user->email` or `User::query()->recent()` and it shrugs. This extension teaches it.
 
 ```php
 $user->email;                  // string|null, straight from your migration
 $user->status;                 // App\Status, because you cast it
 $user->emial;                  // caught!
 
-User::where('name', 'Caleb');  // Builder<App\Models\User>
-User::pluck('email');          // Collection<int, string|null>
-Post::recent()->first();       // App\Models\Post|null, through your own scope
+User::query()->where('name', 'Caleb');  // Builder<App\Models\User>
+User::query()->pluck('email');          // Collection<int, string|null>
+Post::query()->recent()->first();       // App\Models\Post|null, through your own scope
 ```
 
 You don't have to annotate your columns, and you don't need a database running.

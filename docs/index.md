@@ -14,11 +14,11 @@ $user->status;                 // App\Status, because you cast it
 $user->posts;                  // PostCollection<int, App\Models\Post>
 $user->emial;                  // caught!
 
-User::where('name', 'Caleb');  // Builder<App\Models\User>
-User::find(1);                 // App\Models\User|null
-User::find([1, 2]);            // Collection<int, App\Models\User>
-User::pluck('email');          // Collection<int, string|null>
-Post::recent()->first();       // App\Models\Post|null, through your own scope
+User::query()->where('name', 'Caleb');  // Builder<App\Models\User>
+User::query()->find(1);                 // App\Models\User|null
+User::query()->find([1, 2]);            // Collection<int, App\Models\User>
+User::query()->pluck('email');          // Collection<int, string|null>
+Post::query()->recent()->first();       // App\Models\Post|null, through your own scope
 
 config('app.name');            // string|null
 ```
@@ -52,7 +52,7 @@ You don't have to annotate your columns, and you don't need a database running.
 
     ---
 
-    `User::where()`, scopes, `pluck()`, and your own builders and collections.
+    `User::query()`, scopes, `pluck()`, and your own builders and collections.
 
     [:octicons-arrow-right-24: Queries](guide/queries.md)
 

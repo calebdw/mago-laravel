@@ -20,16 +20,13 @@ use function is_dir;
 use function preg_replace;
 
 /**
- * Lets Mago see the builder methods a model forwards through `__callStatic()`.
- *
- * Patches cannot add a `@mixin`, so the installed model class is replaced by a
- * copy of itself that has one. The mixin is a class of its own because the
- * `static` of a mixed in builder would turn into the model.
+ * Adds the classes that only exist during the analysis.
  */
-final class ForwardModelCalls implements InitializationHook
+final class AddStubs implements InitializationHook
 {
     public function __construct(
         private readonly Application $application,
+        private readonly bool $forwardModelCalls,
     ) {}
 
     public function initialize(InitializationContext $context): void
@@ -42,6 +39,25 @@ final class ForwardModelCalls implements InitializationHook
             throw new RuntimeException('Laravel ' . $major . ' is not supported yet.');
         }
 
+        $context->addStub(
+            'CountedFactory.php',
+            "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",
+        );
+
+        if ($this->forwardModelCalls) {
+            $this->forwardModelCalls($context, $patches);
+        }
+    }
+
+    /**
+     * Lets Mago see the builder methods a model forwards through `__callStatic()`.
+     *
+     * Patches cannot add a `@mixin`, so the installed model class is replaced by
+     * a copy of itself that has one. The mixin is a class of its own because the
+     * `static` of a mixed in builder would turn into the model.
+     */
+    private function forwardModelCalls(InitializationContext $context, string $patches): void
+    {
         $count = 0;
         $model = preg_replace(
             '/^abstract class Model\b/m',
@@ -56,10 +72,6 @@ final class ForwardModelCalls implements InitializationHook
 
         $context->addStub('Model.php', $model);
         $context->addStub('ModelQueries.php', (new ModelQueriesGenerator(new PatchIndex($patches)))->generate());
-        $context->addStub(
-            'CountedFactory.php',
-            "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",
-        );
     }
 
     private function read(string $file): string

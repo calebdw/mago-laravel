@@ -5,7 +5,8 @@ Here's where things stand, so you can decide if it's ready for you.
 **Works:**
 
 - Columns, casts, accessors and relations on your models
-- Queries that start from a model, like `User::where()`
+- Queries that start with `User::query()`, and `User::where()` too if you
+  [turn it on](../reference/configuration.md#forwardmodelcalls)
 - Scopes, soft deletes, and your own builders and collections
 - The query inside `whereHas('posts', fn ($query) => ...)` and friends
 - `pluck()`, `value()` and `config()`
@@ -21,7 +22,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$request->validated()`
 - Shortcuts like `$users->map->name`
 - Checking that the column in `whereEmail()` exists
-- Rules that spot Laravel mistakes, like the ones in phpstan-laravel
+- Most of phpstan-laravel's rules. [Two of them](../reference/rules.md) are here
 
 Missing something you need?
 [Say so](https://github.com/calebdw/mago-laravel/issues). It helps to know what

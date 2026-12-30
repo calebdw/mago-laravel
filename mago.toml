@@ -15,3 +15,4 @@ baseline = "lint-baseline.toml"
 cyclomatic-complexity = { threshold = 40 }
 kan-defect = { enabled = false }
 too-many-methods = { threshold = 15 }
+excessive-parameter-list = { threshold = 8 }

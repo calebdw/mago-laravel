@@ -52,6 +52,7 @@ final class MacroHelper
     public function __construct(
         private readonly Application $application,
         private readonly ModelBuilderHelper $builderHelper,
+        private readonly bool $forwardModelCalls,
     ) {}
 
     /** @param string $method In lowercase, as Mago reports every method name. */
@@ -117,7 +118,11 @@ final class MacroHelper
         }
 
         if (is_a($class, Model::class, allow_string: true)) {
-            return [$this->builderHelper->getBuilderClass($class), Builder::class, QueryBuilder::class];
+            return (
+                $this->forwardModelCalls
+                    ? [$this->builderHelper->getBuilderClass($class), Builder::class, QueryBuilder::class]
+                    : []
+            );
         }
 
         return (

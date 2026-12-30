@@ -23,6 +23,8 @@ final class LaravelExtension
      * @param list<string> $migrationDirectories Used instead of `database/migrations`, wildcards are fine.
      * @param list<string> $schemaDirectories    Used instead of `database/schema`, wildcards are fine.
      * @param string       $sqlParser            A `SqlParserManager::DRIVER_*` constant, picked for you by default.
+     * @param bool         $forwardModelCalls    Understand `User::where()`, and not only `User::query()->where()`.
+     * @param list<Rule>   $rules                Extra checks to turn on.
      */
     public static function create(
         ?string $basePath = null,
@@ -30,6 +32,8 @@ final class LaravelExtension
         array $migrationDirectories = [],
         array $schemaDirectories = [],
         string $sqlParser = SqlParserManager::DRIVER_AUTO,
+        bool $forwardModelCalls = false,
+        array $rules = [],
     ): Extension {
         return new Extension(
             identifier: 'calebdw/mago-laravel',
@@ -40,6 +44,8 @@ final class LaravelExtension
                 $migrationDirectories,
                 $schemaDirectories,
                 $sqlParser,
+                $forwardModelCalls,
+                $rules,
             )],
         );
     }
