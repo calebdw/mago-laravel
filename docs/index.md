@@ -1,3 +1,5 @@
+![Mago Laravel](assets/banner.jpg){ .banner width="1270" height="790" }
+
 # Teaching Mago about Laravel's magic
 
 [Mago](https://mago.carthage.software/) is a really fast PHP analyzer. Laravel,

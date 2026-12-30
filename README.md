@@ -1,6 +1,16 @@
-# mago-laravel
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="Mago Laravel" width="640">
+</p>
 
-<p>
+<p align="center">
+  <strong>Teaches <a href="https://mago.carthage.software/">Mago</a> about <a href="https://laravel.com">Laravel</a>'s magic</strong>
+</p>
+
+<p align="center">
+  <a href="https://packagist.org/packages/calebdw/mago-laravel"><img src="https://img.shields.io/packagist/v/calebdw/mago-laravel.svg" alt="Latest Version"></a>
+  <a href="https://packagist.org/packages/calebdw/mago-laravel"><img src="https://badge.laravel.cloud/badge/calebdw/mago-laravel" alt="Laravel Compatibility"></a>
+  <a href="https://packagist.org/packages/calebdw/mago-laravel"><img src="https://badge.laravel.cloud/php-badge/calebdw/mago-laravel" alt="PHP Compatibility"></a>
+  <a href="https://packagist.org/packages/calebdw/mago-laravel"><img src="https://img.shields.io/packagist/dt/calebdw/mago-laravel.svg" alt="Total Downloads"></a>
   <a href="https://github.com/calebdw/mago-laravel/actions/workflows/ci.yml"><img src="https://github.com/calebdw/mago-laravel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/calebdw/mago-laravel" alt="License"></a>
 </p>
