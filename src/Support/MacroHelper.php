@@ -109,6 +109,11 @@ final class MacroHelper
             return $this->findFacadeSources($class);
         }
 
+        // Every Carbon class has the same macros.
+        if (is_a($class, CarbonInterface::class, allow_string: true)) {
+            return [CarbonInterface::class];
+        }
+
         if (interface_exists($class)) {
             return str_starts_with($class, 'Illuminate\\Contracts\\') ? $this->resolve($class) : [];
         }

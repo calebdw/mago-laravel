@@ -34,6 +34,7 @@
   },
   "require-dev": {
     "calebdw/pg-schema-parser": "^1.0",
+    "fakerphp/faker": "^1.24",
     "iamcal/sql-parser": "^0.8.0",
     "laravel/framework": "^12.67.0 || ^13.38.0",
     "orchestra/testbench-core": "^10.0 || ^11",

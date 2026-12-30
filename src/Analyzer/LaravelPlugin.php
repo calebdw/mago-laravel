@@ -15,6 +15,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryResultProvider;
@@ -41,6 +42,7 @@ use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
+use CalebDW\MagoLaravel\Support\DelegateHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
@@ -109,6 +111,9 @@ final class LaravelPlugin implements Plugin
             new MacroProvider($macros, new ReflectionTypeHelper(), $builderHelper),
         );
         $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($calls));
+        $registry->registerMethodReturnTypeProvider(
+            new DelegatedCallProvider(new DelegateHelper($this->application), $calls),
+        );
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $builderHelper, $relations));

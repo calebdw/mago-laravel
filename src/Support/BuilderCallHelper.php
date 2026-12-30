@@ -107,12 +107,15 @@ final class BuilderCallHelper
     {
         $metadata = $codebase->getDeclaringMethod(Model::class, $method);
 
-        return $metadata === null
-            ? null
-            : new BuilderCall(
-                $this->getSignature($method, $metadata->parameters, $model, $codebase),
-                $metadata->returnType->type ?? Type::mixed(),
-            );
+        return $metadata === null ? null : $this->describe($metadata, $model, $codebase);
+    }
+
+    public function describe(FunctionLikeMetadata $method, NamedObjectType $receiver, Codebase $codebase): BuilderCall
+    {
+        return new BuilderCall(
+            $this->getSignature($method->originalName, $method->parameters, $receiver, $codebase),
+            $method->returnType->type ?? Type::mixed(),
+        );
     }
 
     public function findScope(NamedObjectType $model, string $method, Type $forwarder, Codebase $codebase): ?BuilderCall

@@ -14,6 +14,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
 - API and Nova resources that read from the model they wrap
 - Macros and mixins, including `$this` inside them
+- Calls that Laravel passes along: contracts, managers, your own facades, and
+  Faker's providers
 - Typed collections, builders and relations throughout the framework
 - `$this` inside `Artisan::command()`
 
