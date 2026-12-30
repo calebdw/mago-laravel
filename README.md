@@ -32,7 +32,7 @@ You don't have to annotate your columns, and you don't need a database running.
 It's built by the maintainer of [phpstan-laravel](https://github.com/calebdw/phpstan-laravel), and the two share their framework types.
 
 > [!WARNING]
-> This is still young. Models and queries are in good shape, but plenty of Laravel isn't covered yet. Have a look at [what works today](https://calebdw.github.io/mago-laravel/latest/about/status/) first.
+> This is still young. Models and queries are in good shape, but plenty of Laravel isn't covered yet. Have a look at [what works today](https://mago-laravel.dev/latest/about/status/) first.
 
 ## Getting started
 
@@ -52,7 +52,7 @@ includes = ["vendor"]
 
 And run `vendor/bin/mago analyze`. That's it.
 
-The [documentation](https://calebdw.github.io/mago-laravel/) covers the rest.
+The [documentation](https://mago-laravel.dev/) covers the rest.
 
 ## License
 

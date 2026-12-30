@@ -1,7 +1,7 @@
 [project]
 site_name = "mago-laravel"
 site_description = "A Mago extension for analysis of Laravel applications and packages."
-site_url = "https://calebdw.github.io/mago-laravel/"
+site_url = "https://mago-laravel.dev/"
 repo_url = "https://github.com/calebdw/mago-laravel"
 repo_name = "calebdw/mago-laravel"
 edit_uri = "edit/master/docs/"
