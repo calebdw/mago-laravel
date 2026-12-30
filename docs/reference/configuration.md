@@ -57,13 +57,13 @@ makes every run a bit slower. [Here's the longer story][forwarding].
 
 ### `rules`
 
-Extra checks you can turn on, all of them off by default:
+Extra checks you can turn on, besides the two that always run:
 
 ```php
 use CalebDW\MagoLaravel\Rule;
 
 LaravelExtension::create(
-    rules: [Rule::RelationExistence],
+    rules: [Rule::EnvCallOutsideConfig],
 );
 ```
 

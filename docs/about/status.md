@@ -28,7 +28,7 @@ Here's where things stand, so you can decide if it's ready for you.
 
 **Not yet:**
 
-- Most of phpstan-laravel's rules. [Six of them](../reference/rules.md) are here
+- Most of phpstan-laravel's rules. [Eleven of them](../reference/rules.md) are here
 
 Missing something you need?
 [Say so](https://github.com/calebdw/mago-laravel/issues). It helps to know what

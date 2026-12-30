@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel;
 
 /**
- * The rules an application can turn on, named as they are in phpstan-laravel.
+ * The checks an application can turn on. Those in `defaults()` are always on.
  */
 enum Rule: string
 {
@@ -26,4 +26,29 @@ enum Rule: string
 
     /** Reports `User::make()`. */
     case ModelMake = 'laravel-model-make';
+
+    /** Reports names in `$appends` that have no accessor. */
+    case ModelAppends = 'laravel-model-appends';
+
+    /** Reports `->get()->count()`. */
+    case UnnecessaryCollectionCall = 'laravel-unnecessary-collection-call';
+
+    /** Reports `toArray()` on a collection where `all()` does the same. */
+    case UnnecessaryToArray = 'laravel-unnecessary-to-array';
+
+    /** Reports `env()` outside of the config files. */
+    case EnvCallOutsideConfig = 'laravel-env-call-outside-config';
+
+    /** Reports `value()` and `with()` calls that do nothing. */
+    case UselessConstruct = 'laravel-useless-construct';
+
+    /**
+     * These only report what is certainly missing.
+     *
+     * @return list<self>
+     */
+    public static function defaults(): array
+    {
+        return [self::RelationExistence, self::UndefinedCommandInput];
+    }
 }

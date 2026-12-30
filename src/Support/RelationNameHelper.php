@@ -13,6 +13,7 @@ use function array_unique;
 use function array_values;
 use function explode;
 use function is_string;
+use function preg_replace;
 
 /**
  * Reads the relations in `'posts'` and `['posts.comments', 'invoices' => fn() => ...]`.
@@ -23,6 +24,12 @@ final class RelationNameHelper
     public static function read(?Type $type): array
     {
         return array_values(array_unique([...self::readStrings($type), ...self::readItems($type)]));
+    }
+
+    /** Drops the columns of `posts:id`, and the name in `posts as total`. */
+    public static function clean(string $name): string
+    {
+        return (string) preg_replace('/\s+as\s.*$/i', replacement: '', subject: self::withoutColumns($name));
     }
 
     /** @return list<string> */

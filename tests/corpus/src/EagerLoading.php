@@ -25,6 +25,7 @@ function eagerLoading(User $user, Collection $users): void
     User::withCount(['posts' => static fn($query) => \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Post>')]);
     $user->loadCount(['posts' => static fn($query) => \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Post>')]);
 
+    // @mago-expect analysis:laravel/eloquent/laravel-relation-existence
     User::query()->with(['unknown' => static fn($query) => \Mago\confirm($query, 'mixed')]);
     $user->load('posts', 'invoices');
 }

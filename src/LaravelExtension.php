@@ -24,7 +24,7 @@ final class LaravelExtension
      * @param list<string> $schemaDirectories    Used instead of `database/schema`, wildcards are fine.
      * @param string       $sqlParser            A `SqlParserManager::DRIVER_*` constant, picked for you by default.
      * @param bool         $forwardModelCalls    Understand `User::where()`, and not only `User::query()->where()`.
-     * @param list<Rule>   $rules                Extra checks to turn on.
+     * @param list<Rule>   $rules                Checks to turn on besides `Rule::defaults()`.
      */
     public static function create(
         ?string $basePath = null,
@@ -45,7 +45,7 @@ final class LaravelExtension
                 $schemaDirectories,
                 $sqlParser,
                 $forwardModelCalls,
-                $rules,
+                [...Rule::defaults(), ...$rules],
             )],
         );
     }

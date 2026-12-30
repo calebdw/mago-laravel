@@ -9,6 +9,7 @@ use CalebDW\MagoLaravel\Support\ClosureKeyReader;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
+use CalebDW\MagoLaravel\Support\RelationNameHelper;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,11 +37,9 @@ use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
 use function array_keys;
 use function array_map;
-use function explode;
 use function in_array;
 use function is_array;
 use function preg_match;
-use function preg_replace;
 
 /**
  * Types the closures in `with(['posts' => fn ($query) => ...])`, `load()` and `withCount()`.
@@ -144,7 +143,7 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
     {
         $items = [];
         foreach (array_keys($closures) as $name) {
-            $path = $prefix . $this->getRelationName((string) $name);
+            $path = $prefix . RelationNameHelper::clean((string) $name);
             $items[] = new ArrayItem(
                 new ArrayKey(ArrayKeyKind::String, $name),
                 optional: true,
@@ -157,12 +156,6 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
         return Type::fromAtomic(
             new KeyedArrayType($items, keyType: TypeParser::arrayKey(), valueType: Type::mixed(), nonEmpty: false),
         );
-    }
-
-    /** Drops the columns of `posts:id`, and the name in `posts as total`. */
-    private function getRelationName(string $name): string
-    {
-        return (string) preg_replace('/\s+as\s.*$/i', replacement: '', subject: explode(':', $name, limit: 2)[0]);
     }
 
     private function getClosure(?Type $query): Type

@@ -9,8 +9,11 @@ use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\UnusedModelMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
@@ -65,6 +68,7 @@ use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
 use CalebDW\MagoLaravel\Support\DynamicWhereHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
+use CalebDW\MagoLaravel\Support\FetchHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
@@ -88,7 +92,6 @@ use CalebDW\MagoLaravel\Validation\RulesReader;
 use CalebDW\MagoLaravel\Validation\ShapeBuilder;
 use CalebDW\MagoLaravel\Validation\TypeRulesReader;
 use CalebDW\MagoLaravel\Validation\ValueTypes;
-use Mago\Sdk\Analyzer\MethodCallAnalysisHook;
 use Mago\Sdk\Analyzer\Plugin;
 use Mago\Sdk\Analyzer\PluginDefinition;
 use Mago\Sdk\Analyzer\PluginRegistry;
@@ -129,10 +132,8 @@ final class LaravelPlugin implements Plugin
         $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
         $relations = new ModelRelationHelper($builderHelper);
         $schema = $this->createSchema($modelHelper);
-        $properties = new ModelPropertyResolver(
-            new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper()),
-            $relations,
-        );
+        $propertyHelper = new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper());
+        $properties = new ModelPropertyResolver($propertyHelper, $relations);
         $registry->registerPropertyTypeProvider(new ModelPropertyProvider($properties));
         $registry->enableProviderMemoization();
 
@@ -184,42 +185,44 @@ final class LaravelPlugin implements Plugin
         $this->registerApplication($registry);
 
         $receivers = new CallReceiverHelper();
-        $this->registerRule(
-            $registry,
+        $missing = new MissingRelationHelper($relations, $modelHelper);
+        $rules = new RuleRegistrar($registry, $this->rules);
+        $rules->register(
             new ReportForwardedModelCalls($receivers, $calls, $builderHelper, $macros, $this->rules),
             Rule::ModelForwardingToBuilder,
             Rule::ModelStaticForwardingToBuilder,
         );
-        $this->registerRule(
-            $registry,
-            new ReportMissingRelations(
-                $receivers,
-                new LoadedModelHelper($calls),
-                new MissingRelationHelper($relations, $modelHelper),
-            ),
+        $rules->register(
+            new ReportMissingRelations($receivers, new LoadedModelHelper($calls), $missing),
             Rule::RelationExistence,
         );
-        $this->registerRule($registry, new ReportModelMake($receivers), Rule::ModelMake);
-        $this->registerRule(
-            $registry,
-            new ReportUndefinedConfigNames($receivers, $this->application),
-            Rule::UndefinedConfigName,
+        $rules->register(
+            new ReportModelDefinitions($modelHelper, $propertyHelper, $missing, $this->rules),
+            Rule::RelationExistence,
+            Rule::ModelAppends,
         );
-        $this->registerRule(
-            $registry,
+        $rules->register(
+            new ReportCollectionCalls(new FetchHelper($propertyHelper), $this->rules),
+            Rule::UnnecessaryCollectionCall,
+            Rule::UnnecessaryToArray,
+        );
+        $rules->register(new ReportModelMake($receivers), Rule::ModelMake);
+        $this->registerApplicationRules($rules, $receivers);
+    }
+
+    /** What is not about models. */
+    private function registerApplicationRules(RuleRegistrar $rules, CallReceiverHelper $receivers): void
+    {
+        $rules->register(
+            new ReportFunctionCalls($this->application, $this->rules),
+            Rule::EnvCallOutsideConfig,
+            Rule::UselessConstruct,
+        );
+        $rules->register(new ReportUndefinedConfigNames($receivers, $this->application), Rule::UndefinedConfigName);
+        $rules->register(
             new ReportUndefinedCommandInput($receivers, new CommandHelper($this->application)),
             Rule::UndefinedCommandInput,
         );
-    }
-
-    /** Registers a hook when any of its rules is on, as an idle hook still costs time. */
-    private function registerRule(PluginRegistry $registry, MethodCallAnalysisHook $hook, Rule ...$rules): void
-    {
-        if (
-            array_uintersect($rules, $this->rules, static fn(Rule $a, Rule $b): int => $a->value <=> $b->value) !== []
-        ) {
-            $registry->registerMethodCallAnalysisHook($hook);
-        }
     }
 
     private function registerCollections(

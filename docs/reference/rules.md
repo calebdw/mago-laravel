@@ -2,7 +2,11 @@
 
 Some code is perfectly valid PHP and still not what you meant. Rules are for
 that.
-They're all off by default, and you turn on the ones you like:
+
+Two of them are always on, as they only report names that don't exist:
+[relation existence](#relation-existence) and
+[undefined command input](#undefined-command-input). You turn on the others you
+like:
 
 ```php title=".mago/worker.php"
 use CalebDW\MagoLaravel\LaravelExtension;
@@ -10,9 +14,9 @@ use CalebDW\MagoLaravel\Rule;
 
 LaravelExtension::create(
     rules: [
-        Rule::RelationExistence,
-        Rule::UndefinedCommandInput,
+        Rule::EnvCallOutsideConfig,
         Rule::UndefinedConfigName,
+        Rule::UnnecessaryCollectionCall,
     ],
 );
 ```
@@ -21,12 +25,9 @@ Want them all, including the ones we add later? Use `Rule::cases()`.
 
 Not sure where that script goes? See [Configuration](configuration.md).
 
-Not sure where to start? The three above only report things that are really
-missing, so they're a safe bet. The others are more a matter of taste.
-
 ## Relation existence
 
-`Rule::RelationExistence`
+`Rule::RelationExistence`, always on
 
 Catches relations your model doesn't have:
 
@@ -40,6 +41,8 @@ $user->loadCount('posts as total');             // fine
 It covers `with()`, `load()`, `has()`, `whereHas()`, `withCount()` and the rest of
 the family. Relations you add with `resolveRelationUsing()` count too. If it can't
 tell what a name or a model is, it keeps quiet.
+
+The names in your model's `$with` and `$withCount` are checked as well.
 
 ## Undefined config name
 
@@ -57,7 +60,7 @@ channels and guards.
 
 ## Undefined command input
 
-`Rule::UndefinedCommandInput`
+`Rule::UndefinedCommandInput`, always on
 
 Catches arguments and options your command doesn't have:
 
@@ -67,6 +70,49 @@ protected $signature = 'posts:prune {user} {--force}';
 $this->argument('usr');   // caught
 $this->option('foce');    // caught
 ```
+
+## Env call outside config
+
+`Rule::EnvCallOutsideConfig`
+
+Catches `env()` anywhere but in your config files. Once you run
+`php artisan config:cache`, Laravel no longer reads your `.env` file, and those
+calls return `null`. That tends to show up in production first.
+
+## Unnecessary collection call
+
+`Rule::UnnecessaryCollectionCall`
+
+Catches work that your database could have done:
+
+```php
+User::query()->get()->count();              // caught: loads every user to count them
+User::all()->where('email', $email);        // caught
+User::query()->pluck('id')->max();          // caught
+
+User::query()->count();                     // fine
+User::all()->where('initials', 'CW');       // fine, if that's an accessor
+```
+
+## Unnecessary to array
+
+`Rule::UnnecessaryToArray`
+
+Catches `toArray()` on a collection of plain values, like strings. There is
+nothing in it to convert, so `all()` gives you the same array for less work.
+
+## Model appends
+
+`Rule::ModelAppends`
+
+Catches names in `$appends` that have no accessor, and columns, which are there
+anyway.
+
+## Useless construct
+
+`Rule::UselessConstruct`
+
+Catches `value('a')` and `with($user)`, which hand back what you gave them.
 
 ## Model make
 
@@ -116,4 +162,11 @@ Like any other Mago issue, with the rule's code:
 ```php
 // @mago-expect analysis:laravel/eloquent/laravel-model-forwarding-to-builder
 $post->first();
+```
+
+To turn one off everywhere, including the two that are always on:
+
+```toml title="mago.toml"
+[analyzer]
+ignore = ["laravel/eloquent/laravel-relation-existence"]
 ```
