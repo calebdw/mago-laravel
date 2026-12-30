@@ -63,8 +63,7 @@ Extra checks you can turn on, all of them off by default:
 use CalebDW\MagoLaravel\Rule;
 
 LaravelExtension::create(
-    forwardModelCalls: true,
-    rules: [Rule::ModelForwardingToBuilder],
+    rules: [Rule::RelationExistence],
 );
 ```
 

@@ -8,6 +8,10 @@ use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
 use CalebDW\MagoLaravel\Analyzer\Providers\ArtisanCommandProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\AuthFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\AuthMethodProvider;
@@ -48,6 +52,7 @@ use CalebDW\MagoLaravel\Schema\Type\SqlDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Support\Application;
 use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use CalebDW\MagoLaravel\Support\CallReceiverHelper;
 use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\CommandHelper;
@@ -59,6 +64,7 @@ use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
+use CalebDW\MagoLaravel\Support\MissingRelationHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
@@ -77,6 +83,7 @@ use CalebDW\MagoLaravel\Validation\RulesReader;
 use CalebDW\MagoLaravel\Validation\ShapeBuilder;
 use CalebDW\MagoLaravel\Validation\TypeRulesReader;
 use CalebDW\MagoLaravel\Validation\ValueTypes;
+use Mago\Sdk\Analyzer\MethodCallAnalysisHook;
 use Mago\Sdk\Analyzer\Plugin;
 use Mago\Sdk\Analyzer\PluginDefinition;
 use Mago\Sdk\Analyzer\PluginRegistry;
@@ -161,10 +168,38 @@ final class LaravelPlugin implements Plugin
         $this->registerCollections($registry, $columns, $calls, $methods);
         $this->registerApplication($registry);
 
-        if ($this->rules !== []) {
-            $registry->registerMethodCallAnalysisHook(
-                new ReportForwardedModelCalls($calls, $builderHelper, $macros, $this->rules),
-            );
+        $receivers = new CallReceiverHelper();
+        $this->registerRule(
+            $registry,
+            new ReportForwardedModelCalls($receivers, $calls, $builderHelper, $macros, $this->rules),
+            Rule::ModelForwardingToBuilder,
+            Rule::ModelStaticForwardingToBuilder,
+        );
+        $this->registerRule(
+            $registry,
+            new ReportMissingRelations($receivers, $calls, new MissingRelationHelper($relations, $modelHelper)),
+            Rule::RelationExistence,
+        );
+        $this->registerRule($registry, new ReportModelMake($receivers), Rule::ModelMake);
+        $this->registerRule(
+            $registry,
+            new ReportUndefinedConfigNames($receivers, $this->application),
+            Rule::UndefinedConfigName,
+        );
+        $this->registerRule(
+            $registry,
+            new ReportUndefinedCommandInput($receivers, new CommandHelper($this->application)),
+            Rule::UndefinedCommandInput,
+        );
+    }
+
+    /** Registers a hook when any of its rules is on, as an idle hook still costs time. */
+    private function registerRule(PluginRegistry $registry, MethodCallAnalysisHook $hook, Rule ...$rules): void
+    {
+        if (
+            array_uintersect($rules, $this->rules, static fn(Rule $a, Rule $b): int => $a->value <=> $b->value) !== []
+        ) {
+            $registry->registerMethodCallAnalysisHook($hook);
         }
     }
 

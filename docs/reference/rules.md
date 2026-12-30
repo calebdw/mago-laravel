@@ -1,6 +1,7 @@
 # Rules
 
-Some code is perfectly valid and still not what you meant. Rules are for that.
+Some code is perfectly valid PHP and still not what you meant. Rules are for
+that.
 They're all off by default, and you turn on the ones you like:
 
 ```php title=".mago/worker.php"
@@ -8,10 +9,10 @@ use CalebDW\MagoLaravel\LaravelExtension;
 use CalebDW\MagoLaravel\Rule;
 
 LaravelExtension::create(
-    forwardModelCalls: true,
     rules: [
-        Rule::ModelForwardingToBuilder,
-        Rule::ModelStaticForwardingToBuilder,
+        Rule::RelationExistence,
+        Rule::UndefinedCommandInput,
+        Rule::UndefinedConfigName,
     ],
 );
 ```
@@ -19,6 +20,60 @@ LaravelExtension::create(
 Want them all, including the ones we add later? Use `Rule::cases()`.
 
 Not sure where that script goes? See [Configuration](configuration.md).
+
+Not sure where to start? The three above only report things that are really
+missing, so they're a safe bet. The others are more a matter of taste.
+
+## Relation existence
+
+`Rule::RelationExistence`
+
+Catches relations your model doesn't have:
+
+```php
+User::with('psots');                            // caught
+User::query()->whereHas('posts.coments');       // caught, on Post
+$user->load(['posts:id,title', 'invoices']);    // fine
+$user->loadCount('posts as total');             // fine
+```
+
+It covers `with()`, `load()`, `has()`, `whereHas()`, `withCount()` and the rest of
+the family. Relations you add with `resolveRelationUsing()` count too. If it can't
+tell what a name or a model is, it keeps quiet.
+
+## Undefined config name
+
+`Rule::UndefinedConfigName`
+
+Catches names that aren't in your config:
+
+```php
+Storage::disk('s4');           // caught: not in filesystems.disks
+DB::connection('mysqll');      // caught: not in database.connections
+```
+
+It also checks cache stores, queue and broadcast connections, mailers, log
+channels and guards.
+
+## Undefined command input
+
+`Rule::UndefinedCommandInput`
+
+Catches arguments and options your command doesn't have:
+
+```php
+protected $signature = 'posts:prune {user} {--force}';
+
+$this->argument('usr');   // caught
+$this->option('foce');    // caught
+```
+
+## Model make
+
+`Rule::ModelMake`
+
+Catches `Post::make([...])`. It sets up a whole query just to create a model, and
+`new Post([...])` gives you the same thing.
 
 ## Model forwarding to builder
 

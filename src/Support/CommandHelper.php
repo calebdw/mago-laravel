@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use Illuminate\Console\Command;
 use Mago\Sdk\Analyzer\Type;
 use ReflectionClass;
+use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputOption;
@@ -51,6 +52,27 @@ final class CommandHelper
             $definition->hasOption($name) => $this->describeOption($definition->getOption($name)),
             default => null,
         };
+    }
+
+    /** @param string $kind Either `argument` or `option`. */
+    public function isMissing(string $command, string $kind, string $name): bool
+    {
+        $definition = $this->getDefinition($command);
+        if ($definition === null) {
+            return false;
+        }
+
+        // Every command gets these when it runs.
+        foreach ([$definition, (new ConsoleApplication())->getDefinition()] as $inputs) {
+            $exists = $kind === 'argument'
+                ? $inputs->hasArgument($name)
+                : $inputs->hasOption($name) || $inputs->hasShortcut($name) || $inputs->hasNegation($name);
+            if ($exists) {
+                return false;
+            }
+        }
+
+        return $kind === 'argument' || $name !== 'env';
     }
 
     private function getDefinition(string $class): ?InputDefinition

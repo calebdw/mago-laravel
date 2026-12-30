@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Rule;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use CalebDW\MagoLaravel\Support\CallReceiverHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use Illuminate\Database\Eloquent\Model;
@@ -20,15 +21,6 @@ use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
 use Mago\Sdk\Syntax\CallExpression;
-use Mago\Sdk\Syntax\Node;
-use Mago\Sdk\Syntax\SourceFile;
-use PhpParser\ErrorHandler\Collecting;
-use PhpParser\Node as ParserNode;
-use PhpParser\Node\Stmt\Class_;
-use PhpParser\NodeFinder;
-use PhpParser\NodeTraverser;
-use PhpParser\NodeVisitor\NameResolver;
-use PhpParser\ParserFactory;
 use ReflectionMethod;
 
 use function in_array;
@@ -44,6 +36,7 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
 {
     /** @param list<Rule> $rules */
     public function __construct(
+        private readonly CallReceiverHelper $receivers,
         private readonly BuilderCallHelper $calls,
         private readonly ModelBuilderHelper $builders,
         private readonly MacroHelper $macros,
@@ -73,7 +66,7 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
             return;
         }
 
-        foreach ($this->getReceivers($call, $context) as $receiver) {
+        foreach ($this->receivers->get($call, $context) as $receiver) {
             if (
                 !is_a($receiver->name, Model::class, allow_string: true)
                 || !$this->isForwarded($receiver, $method, $rule, $context)
@@ -103,54 +96,6 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
         );
     }
 
-    /** @return list<NamedObjectType> */
-    private function getReceivers(CallExpression $call, NodeAnalysisContext $context): array
-    {
-        // Mago has no type for the class name in front of a static call.
-        if ($context->receiverType === null) {
-            $class = $call->receiver === null ? null : $this->getClassName($call->receiver, $context->source);
-
-            return $class === null ? [] : [$class];
-        }
-
-        $receivers = [];
-        foreach ($context->receiverType->atomicTypes as $type) {
-            if (!$type instanceof NamedObjectType) {
-                continue;
-            }
-
-            $receivers[] = $type;
-        }
-
-        return $receivers;
-    }
-
-    private function getClassName(Node $receiver, SourceFile $source): ?NamedObjectType
-    {
-        if (!in_array(strtolower($source->getText($receiver)), ['self', 'static'], strict: true)) {
-            $name = $source->getResolvedName($receiver)?->name;
-
-            return $name === null ? null : $this->createModelType($name, isThis: false);
-        }
-
-        $statements = (new NodeTraverser(new NameResolver()))->traverse((new ParserFactory())
-            ->createForNewestSupportedVersion()
-            ->parse($source->contents, new Collecting()) ?? []);
-        $class = (new NodeFinder())->findFirst(
-            $statements,
-            static fn(ParserNode $node): bool => (
-                $node instanceof Class_
-                && $node->namespacedName !== null
-                && $node->getStartFilePos() <= $receiver->span->start
-                && $node->getEndFilePos() >= $receiver->span->start
-            ),
-        );
-
-        return $class instanceof Class_ && $class->namespacedName !== null
-            ? $this->createModelType($class->namespacedName->toString(), isThis: true)
-            : null;
-    }
-
     private function isForwarded(NamedObjectType $model, string $method, Rule $rule, NodeAnalysisContext $context): bool
     {
         // A static method, yet calling it on a model starts a query for all of them.
@@ -159,6 +104,11 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
         }
 
         $name = strtolower($method);
+        // That rule has better advice.
+        if ($name === 'make' && in_array(Rule::ModelMake, $this->rules, strict: true)) {
+            return false;
+        }
+
         if (method_exists($model->name, $method)) {
             return (
                 !$model->isThis
@@ -174,19 +124,6 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
             || method_exists(QueryBuilder::class, $method)
             || $this->macros->find($builder, $name) !== null
             || $this->calls->find($model, $name, $context->codebase) !== null
-        );
-    }
-
-    private function createModelType(string $name, bool $isThis): NamedObjectType
-    {
-        return new NamedObjectType(
-            $name,
-            parameters: null,
-            variances: null,
-            static: false,
-            isThis: $isThis,
-            intersections: null,
-            remappedParameters: false,
         );
     }
 }
