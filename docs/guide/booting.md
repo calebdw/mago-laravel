@@ -39,22 +39,27 @@ about models that are perfectly fine. One real error is a lot more useful.
 
 ## Skipping work during analysis
 
-Give the analysis its own environment in `mago.toml`:
-
-```toml
-[extension-hosts.laravel]
-environment = { APP_ENV = "analysis" }
-```
-
-Then check for it wherever you need to:
+There's a constant for that. We define `__MAGO_RUNNING__` right before your
+application boots, so you can check for it anywhere in your app:
 
 ```php
 public function boot(): void
 {
-    if ($this->app->environment('analysis')) {
+    if (defined('__MAGO_RUNNING__')) {
         return;
     }
 
     // ...
 }
 ```
+
+Coming from PHPStan? It's the same idea as `__PHPSTAN_RUNNING__`.
+
+Your app otherwise runs in its normal environment, with the same `.env` and
+config as always. That's on purpose: the closer it is to your real app, the more
+the analysis gets right.
+
+!!! note
+
+    Files that Composer loads for you, listed under `autoload.files`, run before
+    your application boots. The constant isn't there yet at that point.

@@ -20,6 +20,10 @@ final class MacroServiceProvider extends ServiceProvider
         Builder::macro('active', function (): Builder {
             return $this->where('active', true);
         });
+        if (defined('__MAGO_RUNNING__')) {
+            Carbon::macro('onlyDuringAnalysis', static fn(): bool => true);
+        }
+
         Carbon::macro('toShopDate', static fn(): string => 'today');
         Collection::macro('describe', fn(string $noun): string => $this->count() . ' ' . $noun);
         Http::macro('billing', static fn(): PendingRequest => Http::baseUrl('https://billing.test'));

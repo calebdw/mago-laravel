@@ -37,6 +37,11 @@ final class Application
             return $this->application;
         }
 
+        // Lets the application skip work that makes no sense during an analysis.
+        if (!defined('__MAGO_RUNNING__')) {
+            define('__MAGO_RUNNING__', value: true);
+        }
+
         if (!defined('LARAVEL_START')) {
             define('LARAVEL_START', microtime(true));
         }
