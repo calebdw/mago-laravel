@@ -991,7 +991,9 @@
 <li>Queries that start with <code>User::query()</code>, and <code>User::where()</code> too if you
   <a href="../../reference/configuration/#forwardmodelcalls">turn it on</a></li>
 <li>Scopes, soft deletes, and your own builders and collections</li>
-<li>The query inside <code>whereHas('posts', fn ($query) =&gt; ...)</code> and friends</li>
+<li>Calls like <code>whereEmail()</code>, including whether that column exists</li>
+<li>The query inside <code>whereHas('posts', fn ($query) =&gt; ...)</code> and
+  <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code></li>
 <li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
 <li>Shortcuts like <code>$users-&gt;map-&gt;name</code> and <code>$users-&gt;each-&gt;delete()</code></li>
 <li>Your own pivot classes</li>
@@ -1009,8 +1011,7 @@
 </ul>
 <p><strong>Not yet:</strong></p>
 <ul>
-<li>Checking that the column in <code>whereEmail()</code> exists</li>
-<li>Most of phpstan-laravel's rules. <a href="../../reference/rules/">Two of them</a> are here</li>
+<li>Most of phpstan-laravel's rules. <a href="../../reference/rules/">Six of them</a> are here</li>
 </ul>
 <p>Missing something you need?
 <a href="https://github.com/calebdw/mago-laravel/issues">Say so</a>. It helps to know what
