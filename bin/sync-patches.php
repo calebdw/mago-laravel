@@ -98,6 +98,9 @@ $visitor = new class extends NodeVisitorAbstract {
     /** @var list<string> */
     public array $dropped = [];
 
+    /** @var array<class-string, array<string, array<string, string>>> */
+    public array $closures = [];
+
     public function enterNode(Node $node): ?Node
     {
         $doc = $node->getDocComment();
@@ -196,7 +199,61 @@ $visitor = new class extends NodeVisitorAbstract {
             $members[] = $member;
         }
 
-        $class->stmts = $members;
+        $class->stmts = $this->withClosureTypes($members, $original);
+    }
+
+    /**
+     * @param list<Stmt> $members
+     * @param ReflectionClass<object> $original
+     *
+     * @return list<Stmt>
+     */
+    private function withClosureTypes(array $members, ReflectionClass $original): array
+    {
+        $methods = $this->closures[$original->getName()] ?? [];
+        unset($this->closures[$original->getName()]);
+        foreach ($methods as $name => $parameters) {
+            $isMethod = static fn(Node $node): bool => (
+                $node instanceof Stmt\ClassMethod
+                && $node->name->toString() === $name
+            );
+            $method = array_find($members, $isMethod);
+            if ($method === null) {
+                $method = $this->findOriginal($original)?->getMethod($name);
+                if ($method === null) {
+                    $this->dropped[] = $original->getName() . '::' . $name . '()';
+
+                    continue;
+                }
+
+                $method->stmts = $method->stmts === null ? null : [];
+                $members[] = $method;
+            }
+
+            $doc = $method->getDocComment()?->getText() ?? '';
+            foreach ($parameters as $parameter => $types) {
+                $count = 0;
+                $doc = (string) preg_replace_callback(
+                    '/@param\h+\K.+?(?=\h+\$' . $parameter . '\b)/',
+                    static function (array $match) use ($types, &$count): string {
+                        return (string) preg_replace(
+                            '/(?<![\w\\\\-])(?:\\\\?Closure|callable)(?![\w\\\\(-])/',
+                            '(\\Closure(' . addcslashes($types, '\\') . '): mixed)',
+                            $match[0],
+                            count: $count,
+                        );
+                    },
+                    $doc,
+                );
+                if ($count !== 1) {
+                    throw new RuntimeException("{$original->getName()}::{$name}() does not take a closure as \${$parameter}.");
+                }
+            }
+
+            $method->setDocComment(new Doc($doc));
+        }
+
+        return $members;
     }
 
     /** @param list<string> $parents */
@@ -230,28 +287,38 @@ $visitor = new class extends NodeVisitorAbstract {
      */
     private function directInterfaces(ReflectionClass $class): array
     {
-        $file = $class->getFileName();
-        if ($file === false) {
+        $declaration = $this->findOriginal($class);
+        if ($declaration === null) {
             return $class->getInterfaceNames();
         }
-
-        $traverser = new NodeTraverser(new NameResolver());
-        $statements = $traverser->traverse((new ParserFactory())
-            ->createForNewestSupportedVersion()
-            ->parse((string) file_get_contents($file)) ?? []);
-        $declaration = (new NodeFinder())->findFirst(
-            $statements,
-            static fn(Node $node): bool => (
-                $node instanceof Stmt\ClassLike
-                && $node->namespacedName?->toString() === $class->getName()
-            ),
-        );
 
         return array_map(static fn(Node\Name $name): string => $name->toString(), match (true) {
             $declaration instanceof Stmt\Class_, $declaration instanceof Stmt\Enum_ => $declaration->implements,
             $declaration instanceof Stmt\Interface_ => $declaration->extends,
             default => [],
         });
+    }
+
+    /** @param ReflectionClass<object> $class */
+    private function findOriginal(ReflectionClass $class): ?Stmt\ClassLike
+    {
+        $file = $class->getFileName();
+        if ($file === false) {
+            return null;
+        }
+
+        $traverser = new NodeTraverser(new NameResolver());
+        $statements = $traverser->traverse((new ParserFactory())
+            ->createForNewestSupportedVersion()
+            ->parse((string) file_get_contents($file)) ?? []);
+
+        return (new NodeFinder())->findFirst(
+            $statements,
+            static fn(Node $node): bool => (
+                $node instanceof Stmt\ClassLike
+                && $node->namespacedName?->toString() === $class->getName()
+            ),
+        );
     }
 
     /** @param ReflectionClass<object> $original */
@@ -356,6 +423,7 @@ if (is_dir($target)) {
 $parser = (new ParserFactory())->createForNewestSupportedVersion();
 $printer = new Standard();
 
+$visitor->closures = require __DIR__ . '/closure-types.php';
 foreach ($files as $name => $path) {
     $statements = $parser->parse((string) file_get_contents($path)) ?? [];
     $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]), $visitor);
@@ -367,6 +435,23 @@ foreach ($files as $name => $path) {
 
     file_put_contents($output, $printer->prettyPrintFile($traverser->traverse($statements)) . "\n");
 }
+
+// Those that phpstan-laravel has no stub for.
+$remaining = '';
+foreach (array_keys($visitor->closures) as $class) {
+    $original = new ReflectionClass($class);
+    $kind = match (true) {
+        $original->isInterface() => 'interface',
+        $original->isTrait() => 'trait',
+        $original->isAbstract() => 'abstract class',
+        default => 'class',
+    };
+    $remaining .= "namespace {$original->getNamespaceName()};\n{$kind} {$original->getShortName()} {}\n";
+}
+
+$traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]), $visitor);
+$statements = $traverser->traverse($parser->parse("<?php\n" . $remaining) ?? []);
+file_put_contents($target . '/Closures.php', $printer->prettyPrintFile($statements) . "\n");
 
 printf("Laravel %s: %d patches\n", $laravel, count($files));
 foreach ($visitor->dropped as $symbol) {

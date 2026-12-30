@@ -12,6 +12,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - The query inside `whereHas('posts', fn ($query) => ...)` and
   `with(['posts' => fn ($query) => ...])`
 - `pluck()`, `value()` and `config()`
+- The closures you pass to joins, `whereExists()`, model events like `created()`,
+  and `$this->app->singleton()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
 - Your own pivot classes
 - [Validated data](../guide/validation.md), from form requests,
