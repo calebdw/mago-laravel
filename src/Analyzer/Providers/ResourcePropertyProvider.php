@@ -5,34 +5,31 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
-use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
+use CalebDW\MagoLaravel\Support\ResourceHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\PropertyTarget;
 use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\PropertyTypeProvider;
 use Mago\Sdk\Analyzer\PropertyTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
-use Mago\Sdk\Analyzer\Type\NamedObjectType;
-
-use function is_a;
 
 /**
  * Reads the properties of a resource from what it wraps, be it an API or a Nova resource.
  */
 final class ResourcePropertyProvider implements PropertyTypeProvider
 {
-    private const NOVA = 'Laravel\Nova\Resource';
-
     public function __construct(
         private readonly ModelPropertyResolver $properties,
-        private readonly ExtendsHelper $extends,
+        private readonly ResourceHelper $resources,
     ) {}
 
     public function getTargets(): array
     {
-        return [PropertyTarget::allProperties(JsonResource::class), PropertyTarget::allProperties(self::NOVA)];
+        return [
+            PropertyTarget::allProperties(JsonResource::class),
+            PropertyTarget::allProperties(ResourceHelper::NOVA),
+        ];
     }
 
     public function getPropertyType(PropertyTypeProviderContext $context): ?PropertyType
@@ -47,7 +44,7 @@ final class ResourcePropertyProvider implements PropertyTypeProvider
             return null;
         }
 
-        $wrapped = $this->getWrapped($class, $codebase);
+        $wrapped = $this->resources->getWrapped($class, $codebase);
         if ($wrapped === []) {
             return new PropertyType(Type::mixed());
         }
@@ -66,31 +63,5 @@ final class ResourcePropertyProvider implements PropertyTypeProvider
         }
 
         return null;
-    }
-
-    /** @return list<string> */
-    private function getWrapped(string $class, Codebase $codebase): array
-    {
-        $wrapped = [];
-        foreach ([JsonResource::class, self::NOVA] as $ancestor) {
-            $argument = is_a($class, $ancestor, allow_string: true)
-                ? $this->extends->getArgument($class, $ancestor)
-                : null;
-            if ($argument !== null && $codebase->classLikeExists($argument)) {
-                $wrapped[] = $argument;
-            }
-        }
-
-        foreach ($codebase->getClass($class)->mixins ?? [] as $mixin) {
-            foreach ($mixin->atomicTypes as $atomicType) {
-                if (!$atomicType instanceof NamedObjectType) {
-                    continue;
-                }
-
-                $wrapped[] = $atomicType->name;
-            }
-        }
-
-        return $wrapped;
     }
 }

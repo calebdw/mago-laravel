@@ -39,10 +39,12 @@ use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ResourceClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
@@ -81,6 +83,8 @@ use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
+use CalebDW\MagoLaravel\Support\RelationResultHelper;
+use CalebDW\MagoLaravel\Support\ResourceHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use CalebDW\MagoLaravel\Validation\ExpressionReader;
@@ -130,7 +134,7 @@ final class LaravelPlugin implements Plugin
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
-        $relations = new ModelRelationHelper($builderHelper);
+        $relations = new ModelRelationHelper(new RelationResultHelper($builderHelper));
         $schema = $this->createSchema($modelHelper);
         $propertyHelper = new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper());
         $properties = new ModelPropertyResolver($propertyHelper, $relations);
@@ -171,7 +175,10 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
-        $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $extends));
+        $resources = new ResourceHelper($extends);
+        $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $resources));
+        $registry->registerMethodReturnTypeProvider(new ResourceClosureProvider($resources, $properties));
+        $registry->registerMethodReturnTypeProvider(new OneOfManyProvider($builderHelper));
 
         $registry->registerMethodReturnTypeProvider(
             new ModelCallProvider($calls, $builderHelper, $declaredReturnType, $this->forwardModelCalls),

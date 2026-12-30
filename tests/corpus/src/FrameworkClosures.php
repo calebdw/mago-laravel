@@ -23,7 +23,7 @@ final class FrameworkClosures extends User
     }
 }
 
-function framework_closures(Container $container, Application $application): void
+function framework_closures(User $user, Container $container, Application $application): void
 {
     User::saving(static fn($user) => \Mago\confirm($user, 'App\Models\User'));
 
@@ -31,6 +31,9 @@ function framework_closures(Container $container, Application $application): voi
         \Mago\confirm($join, 'Illuminate\Database\Query\JoinClause');
     });
     User::query()->join('posts', static fn($join) => \Mago\confirm($join, 'Illuminate\Database\Query\JoinClause'));
+    $user->latestPost()->ofMany(['id' => 'max'], static fn($query) => \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Post>'));
+    $user->posts()->one()->ofMany('id', static fn($query) => \Mago\confirm($query->recent()->first(), 'App\Models\Post|null'));
+    $user->latestPost()->ofMany('id', 'min');
     User::query()->leftJoin('posts', 'posts.user_id', '=', 'users.id');
     DB::table('users')->where(static fn($query) => \Mago\confirm($query, 'Illuminate\Database\Query\Builder'));
     DB::table('users')->whereExists(static fn($query) => \Mago\confirm($query, 'Illuminate\Database\Query\Builder'));

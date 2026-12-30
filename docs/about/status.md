@@ -21,7 +21,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$this->argument()` and `$this->option()` in your commands
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
-- API and Nova resources that read from the model they wrap
+- API and Nova resources that read from the model they wrap, and closures
+  in `whenLoaded()` and the like
 - Macros and mixins, including `$this` inside them
 - Calls that Laravel passes along: contracts, managers, your own facades, and
   Faker's providers

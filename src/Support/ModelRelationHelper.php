@@ -5,22 +5,13 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Support;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
-use Mago\Sdk\Analyzer\Type\ObjectProperty;
-use Mago\Sdk\Analyzer\Type\ObjectShapeType;
 
 use function array_map;
 use function array_pop;
@@ -31,13 +22,12 @@ use function is_a;
 use function str_ends_with;
 use function strlen;
 use function substr;
+use function trait_exists;
 
 final class ModelRelationHelper
 {
-    private const SINGLE = [BelongsTo::class, HasOne::class, HasOneThrough::class, MorphOne::class];
-
     public function __construct(
-        private readonly ModelBuilderHelper $builderHelper,
+        private readonly RelationResultHelper $results,
     ) {}
 
     public function getProperty(string $class, string $property, Codebase $codebase): ?PropertyType
@@ -58,7 +48,7 @@ final class ModelRelationHelper
 
         $types = [];
         foreach ($this->getRelations($class, $property, $codebase) as $relation) {
-            $types[] = $this->getResultType($relation, $codebase);
+            $types[] = $this->results->getType($relation, $codebase);
         }
 
         return $types === [] ? null : new PropertyType(TypeParser::union(...$types));
@@ -109,65 +99,37 @@ final class ModelRelationHelper
     /** @return list<NamedObjectType> */
     private function getRelations(string $class, string $method, Codebase $codebase): array
     {
+        $declaration = $codebase->getDeclaringMethod($class, $method);
         $relations = [];
-        foreach ($codebase->getDeclaringMethod($class, $method)?->returnType?->type->atomicTypes ?? [] as $atomicType) {
-            if (
-                !$atomicType instanceof NamedObjectType || !is_a($atomicType->name, Relation::class, allow_string: true)
-            ) {
+        foreach ($declaration?->returnType?->type->atomicTypes ?? [] as $relation) {
+            if (!$relation instanceof NamedObjectType || !is_a($relation->name, Relation::class, allow_string: true)) {
                 return [];
             }
 
-            $relations[] = $atomicType;
+            $relations[] = new NamedObjectType(
+                $relation->name,
+                array_map(static fn(Type $type): Type => self::bind($type, $class), $relation->parameters ?? []),
+                $relation->variances,
+                $relation->static,
+                $relation->isThis,
+                $relation->intersections,
+                $relation->remappedParameters,
+            );
         }
 
         return $relations;
     }
 
-    /** Only a pivot of the application's own, as every model is taken to have a plain one. */
-    private function addPivot(NamedObjectType $model, NamedObjectType $relation): NamedObjectType
+    /** A relation to `static`, or to `self` within a trait, is one to the model that has it. */
+    private static function bind(Type $type, string $class): Type
     {
-        $pivot = $relation->parameters[2] ?? null;
-        $class = $pivot->atomicTypes[0] ?? null;
-        if (
-            $pivot === null
-            || !is_a($relation->name, BelongsToMany::class, allow_string: true)
-            || !$class instanceof NamedObjectType
-            || $class->name === Pivot::class
-        ) {
-            return $model;
-        }
-
-        $accessor = ($relation->parameters[3] ?? null)?->getLiteralString() ?? 'pivot';
-
-        return new NamedObjectType(
-            $model->name,
-            $model->parameters,
-            $model->variances,
-            $model->static,
-            $model->isThis,
-            [
-                ...($model->intersections ?? []),
-                new ObjectShapeType([new ObjectProperty($accessor, optional: false, type: $pivot)], sealed: false),
-            ],
-            $model->remappedParameters,
-        );
-    }
-
-    private function getResultType(NamedObjectType $relation, Codebase $codebase): Type
-    {
-        $related = $relation->parameters[0] ?? Type::namedObject(Model::class);
-
-        foreach (self::SINGLE as $single) {
-            if (is_a($relation->name, $single, allow_string: true)) {
-                return $relation->parameters[2] ?? TypeParser::nullable($related);
-            }
-        }
-
         $types = [];
-        foreach ($related->atomicTypes as $model) {
-            $types[] = $model instanceof NamedObjectType && is_a($model->name, Model::class, allow_string: true)
-                ? $this->builderHelper->getCollectionType($this->addPivot($model, $relation), $codebase)
-                : Type::namedObject(Collection::class, Type::int(), Type::namedObject(Model::class));
+        foreach ($type->atomicTypes as $atomicType) {
+            $isModel =
+                $atomicType instanceof NamedObjectType
+                && !$atomicType->isThis
+                && ($atomicType->static || trait_exists($atomicType->name));
+            $types[] = $isModel ? TypeParser::plainObject($class) : Type::fromAtomic($atomicType);
         }
 
         return TypeParser::union(...$types);

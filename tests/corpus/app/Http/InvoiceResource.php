@@ -17,11 +17,22 @@ final class InvoiceResource extends JsonResource
         \Mago\confirm($this->total, 'int');
         \Mago\confirm($this->ownerLabel, 'string');
 
-        // @mago-expect analysis:non-documented-property
         \Mago\confirm($this->resource, 'App\Models\Invoice');
         $this->resource->load('owner');
         \Mago\confirm($this->resource->owner, 'App\Models\User|null');
 
+        $this->whenLoaded('owner', static fn($owner) => \Mago\confirm($owner, 'App\Models\User'));
+        $this->whenLoaded('owner', static function ($owner): void {
+            \Mago\confirm($owner, 'App\Models\User');
+        });
+        $this->whenHas('total', static fn($total) => \Mago\confirm($total, 'int'));
+        $this->whenCounted('owner', static fn($count) => \Mago\confirm($count, 'non-negative-int'));
+        $this->whenExistsLoaded('owner', static fn($exists) => \Mago\confirm($exists, 'bool'));
+        $this->whenLoaded('unknown', static fn($value) => \Mago\confirm($value, 'mixed'));
+        $this->whenLoaded('owner', self::collection(...));
+        $this->whenLoaded('owner');
+
+        // @mago-expect analysis:non-documented-property
         return ['total' => $this->total, 'typo' => $this->totl];
     }
 }
