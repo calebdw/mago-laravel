@@ -15,7 +15,7 @@ final class LaravelExtensionTest extends TestCase
 
         self::assertSame('calebdw/mago-laravel', $extension->identifier);
         self::assertSame('Mago Laravel', $extension->name);
-        self::assertSame('0.1.0', $extension->version);
+        self::assertSame('0.1.1', $extension->version);
         self::assertCount(0, $extension->linterRules);
         self::assertCount(1, $extension->analyzerPlugins);
         self::assertNull($extension->workerReducer);
