@@ -28,6 +28,8 @@ Here's where things stand, so you can decide if it's ready for you.
   Faker's providers
 - Typed collections, builders and relations throughout the framework
 - `$this` inside `Artisan::command()`
+- [Fixing what some rules report](../reference/rules.md#let-mago-fix-it), with
+  `mago analyze --fix`
 
 **Not yet:**
 

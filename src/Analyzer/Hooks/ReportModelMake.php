@@ -14,10 +14,14 @@ use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\NodeAnalysisContext;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Reporting\TextEdit;
+use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\SourceFile;
 use ReflectionClass;
 
 use function is_a;
+use function preg_match;
 
 /**
  * Reports `User::make()`, which sets up a query only to throw it away.
@@ -57,13 +61,27 @@ final class ReportModelMake implements MethodCallAnalysisHook
             return;
         }
 
-        $context->report(
-            Level::Error,
-            Rule::ModelMake->value,
-            Issue::new(
-                '`make()` starts a query just to create a model.',
-                ($call->member ?? $context->node)->span,
-            )->withHelp('Use `new` instead, it takes the same attributes.'),
-        );
+        $issue = Issue::new(
+            '`make()` starts a query just to create a model.',
+            ($call->member ?? $context->node)->span,
+        )->withHelp('Use `new` instead, it takes the same attributes.');
+
+        $context->report(Level::Error, Rule::ModelMake->value, $this->withFix($issue, $call, $context->source));
+    }
+
+    private function withFix(Issue $issue, CallExpression $call, SourceFile $source): Issue
+    {
+        $class = $call->receiver === null ? '' : $source->getText($call->receiver);
+        if ($call->member === null || preg_match('/^(?:\$\w+|[\w\\\\]+)$/', $class) !== 1) {
+            return $issue;
+        }
+
+        $span = $call->node->span;
+        $name = new Span($span->start, $call->member->span->end);
+        $isChained = preg_match('/\G\s*(?:\??->|::|\[)/', $source->contents, offset: $span->end) === 1;
+
+        return $isChained
+            ? $issue->withEdit(TextEdit::replace($name, '(new ' . $class))->withEdit(TextEdit::insert($span->end, ')'))
+            : $issue->withEdit(TextEdit::replace($name, 'new ' . $class));
     }
 }

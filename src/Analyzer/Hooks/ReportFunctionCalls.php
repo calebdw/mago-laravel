@@ -17,12 +17,15 @@ use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\ScalarType;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Reporting\TextEdit;
+use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function count;
 use function in_array;
 use function ltrim;
+use function preg_match;
 use function str_contains;
 use function strtolower;
 
@@ -104,8 +107,25 @@ final class ReportFunctionCalls implements NodeAnalysisHook
 
         return [
             Rule::UselessConstruct,
-            Issue::new('`' . $name . '()` just gives this back.', $call->node->span)->withHelp('Use the value itself.'),
+            $this->withFix(
+                Issue::new('`' . $name . '()` just gives this back.', $call->node->span)->withHelp(
+                    'Use the value itself.',
+                ),
+                $call->node->span,
+                $argument->value->span,
+                $context->source->getText($argument->value),
+            ),
         ];
+    }
+
+    /** Keeps the argument, in parentheses unless it cannot need them. */
+    private function withFix(Issue $issue, Span $call, Span $value, string $text): Issue
+    {
+        $isSimple = preg_match('/^(?:\$?[\w\\\\]+|\'[^\']*\'|\$\w+(?:->\w+)+)$/', $text) === 1;
+
+        return $issue
+            ->withEdit(TextEdit::replace(new Span($call->start, $value->start), $isSimple ? '' : '('))
+            ->withEdit(TextEdit::replace(new Span($value->end, $call->end), $isSimple ? '' : ')'));
     }
 
     /** Packages of an application have a config directory of their own. */

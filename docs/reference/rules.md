@@ -25,6 +25,34 @@ Want them all, including the ones we add later? Use `Rule::cases()`.
 
 Not sure where that script goes? See [Configuration](configuration.md).
 
+## Let Mago fix it
+
+Some rules know the answer as well as the problem. Have a look at what would
+change, and then let Mago do it:
+
+```shell
+vendor/bin/mago analyze --fix --dry-run
+vendor/bin/mago analyze --fix
+```
+
+| Before | After |
+| --- | --- |
+| `Post::where('likes', 5)` | `Post::query()->where('likes', 5)` |
+| `Post::make(['title' => 'Hi'])` | `new Post(['title' => 'Hi'])` |
+| `$names->toArray()` | `$names->all()` |
+| `value('a')` | `'a'` |
+| `$query->get()->count()` | `$query->count()` |
+| `$query->get()->first()` | `$query->first()` |
+| `$query->get()->isEmpty()` | `$query->doesntExist()` |
+| `$query->get()->isNotEmpty()` | `$query->exists()` |
+
+The ones that drop a `get()` need `--potentially-unsafe` too. If `$query` got a
+limit or a `groupBy()` somewhere else, the result could change, so give those a
+quick look.
+
+It only fixes what a rule reports, so turn on the rules you want first. Mago's
+own fixes run along with them.
+
 ## Relation existence
 
 `Rule::RelationExistence`, always on

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Fixes;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * @param Builder<User> $query
+ * @param Collection<int, string> $names
+ */
+function fixes(User $user, Builder $query, Collection $names, ?string $name): void
+{
+    User::query()->where('id', 1)->first();
+    new User();
+    (new User(['email' => 'a']))->save();
+    $names->all();
+    'a';
+    ($name ?? 'a')->foo;
+    User::all()->count();
+    User::query()->where('id', 1)->get()->first();
+    $query
+        ->where('id', 1)
+        ->get()
+        ->isEmpty();
+    $user->posts()->get()->isNotEmpty();
+    User::query()->get()->take(2);
+}

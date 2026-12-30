@@ -20,6 +20,7 @@ use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Syntax\CallExpression;
 use ReflectionMethod;
 
@@ -86,14 +87,16 @@ final class ReportForwardedModelCalls implements MethodCallAnalysisHook
             ? sprintf('Start the query yourself: `::query()->%s()`.', $method)
             : sprintf('This ignores the model at hand. Use `::query()->%1$s()` or `->newQuery()->%1$s()`.', $method);
 
-        $context->report(
-            Level::Error,
-            $rule->value,
-            Issue::new(
-                sprintf('`%s()` starts a new query, as the model forwards it to a builder.', $method),
-                ($call->member ?? $context->node)->span,
-            )->withHelp($help),
-        );
+        $issue = Issue::new(
+            sprintf('`%s()` starts a new query, as the model forwards it to a builder.', $method),
+            ($call->member ?? $context->node)->span,
+        )->withHelp($help);
+        // For a call on a model there is no telling what was meant.
+        if ($rule === Rule::ModelStaticForwardingToBuilder && $call->member !== null) {
+            $issue = $issue->withEdit(TextEdit::insert($call->member->span->start, 'query()->'));
+        }
+
+        $context->report(Level::Error, $rule->value, $issue);
     }
 
     private function isForwarded(NamedObjectType $model, string $method, Rule $rule, NodeAnalysisContext $context): bool
