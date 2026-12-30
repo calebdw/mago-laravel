@@ -993,6 +993,8 @@
 <li>The query inside <code>whereHas('posts', fn ($query) =&gt; ...)</code> and
   <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code></li>
 <li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
+<li>The closures you pass to joins, <code>whereExists()</code>, model events like <code>created()</code>,
+  and <code>$this-&gt;app-&gt;singleton()</code></li>
 <li>Shortcuts like <code>$users-&gt;map-&gt;name</code> and <code>$users-&gt;each-&gt;delete()</code></li>
 <li>Your own pivot classes</li>
 <li><a href="../../guide/validation/">Validated data</a>, from form requests,
@@ -1000,7 +1002,8 @@
 <li><code>$this-&gt;argument()</code> and <code>$this-&gt;option()</code> in your commands</li>
 <li>Factories, including your own states and <code>hasPosts()</code></li>
 <li><code>auth()</code>, <code>Auth::user()</code> and <code>$request-&gt;user()</code>, from your <code>auth</code> config</li>
-<li>API and Nova resources that read from the model they wrap</li>
+<li>API and Nova resources that read from the model they wrap, and closures
+  in <code>whenLoaded()</code> and the like</li>
 <li>Macros and mixins, including <code>$this</code> inside them</li>
 <li>Calls that Laravel passes along: contracts, managers, your own facades, and
   Faker's providers</li>
@@ -1009,7 +1012,7 @@
 </ul>
 <p><strong>Not yet:</strong></p>
 <ul>
-<li>Most of phpstan-laravel's rules. <a href="../../reference/rules/">Six of them</a> are here</li>
+<li>Most of phpstan-laravel's rules. <a href="../../reference/rules/">Eleven of them</a> are here</li>
 </ul>
 <p>Missing something you need?
 <a href="https://github.com/calebdw/mago-laravel/issues">Say so</a>. It helps to know what

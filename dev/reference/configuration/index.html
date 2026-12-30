@@ -1232,11 +1232,11 @@ works the same way.</p>
 <code>User::query()-&gt;where()</code>. It's off by default, because following those calls
 makes every run a bit slower. <a href="../../guide/queries/#what-about-userwhere">Here's the longer story</a>.</p>
 <h3 id="rules"><code>rules</code><a class="headerlink" href="#rules" title="Permanent link">&para;</a></h3>
-<p>Extra checks you can turn on, all of them off by default:</p>
+<p>Extra checks you can turn on, besides the two that always run:</p>
 <div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">use</span> <span class="nx">CalebDW\MagoLaravel\Rule</span><span class="p">;</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nx">LaravelExtension</span><span class="o">::</span><span class="na">create</span><span class="p">(</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nx">rules</span><span class="o">:</span> <span class="p">[</span><span class="nx">Rule</span><span class="o">::</span><span class="na">RelationExistence</span><span class="p">],</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="nx">rules</span><span class="o">:</span> <span class="p">[</span><span class="nx">Rule</span><span class="o">::</span><span class="na">EnvCallOutsideConfig</span><span class="p">],</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">);</span>
 </span></code></pre></div>
 <p><a href="../rules/">See what there is</a>.</p>
