@@ -1,0 +1,12 @@
+.md-typeset h1 {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.md-typeset .grid.cards > ul > li {
+  padding: 0.8rem 1rem;
+}
+
+.md-typeset .grid.cards > ul > li > hr {
+  margin: 0.6rem 0;
+}

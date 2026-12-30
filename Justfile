@@ -30,3 +30,6 @@ sync-patches stubs laravel:
 
 sync-queries laravel:
     php bin/sync-model-queries.php {{laravel}}
+
+docs:
+    uv run zensical serve

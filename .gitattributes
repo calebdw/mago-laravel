@@ -1,11 +1,15 @@
-/analysis-baseline.toml export-ignore
-/bin export-ignore
 /.editorconfig export-ignore
 /.gitattributes export-ignore
 /.github export-ignore
 /.gitignore export-ignore
 /Justfile export-ignore
+/analysis-baseline.toml export-ignore
+/bin export-ignore
+/docs export-ignore
 /lint-baseline.toml export-ignore
 /mago.toml export-ignore
 /phpunit.xml export-ignore
+/pyproject.toml export-ignore
 /tests export-ignore
+/uv.lock export-ignore
+/zensical.toml export-ignore

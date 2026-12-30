@@ -2,3 +2,6 @@
 /.mago/
 /.phpunit.cache/
 /composer.lock
+/site/
+/.venv/
+/.cache/
