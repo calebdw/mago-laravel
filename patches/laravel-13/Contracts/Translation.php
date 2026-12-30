@@ -8,7 +8,7 @@ interface Translator
      * @param  string  $key
      * @param  array<string, (\Closure(string): string)|scalar|null>  $replace
      * @param  string|null  $locale
-     * @return __benevolent<array<array-key, mixed>|string>
+     * @return array<array-key, mixed>|string
      */
     public function get($key, array $replace = [], $locale = null);
 }
@@ -21,7 +21,7 @@ class Translator extends \Illuminate\Support\NamespacedItemResolver implements \
      * @param  array<string, (\Closure(string): string)|scalar|null>  $replace
      * @param  string|null  $locale
      * @param  bool  $fallback
-     * @return __benevolent<array<array-key, mixed>|string>
+     * @return array<array-key, mixed>|string
      */
     public function get($key, array $replace = [], $locale = null, $fallback = true)
     {

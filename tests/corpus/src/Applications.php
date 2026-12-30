@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Translation\Translator;
 
 function traits(Invoice $invoice): void
 {
@@ -61,4 +62,17 @@ function authentication(Request $request): void
 function dates(Carbon $date): void
 {
     \Mago\confirm($date->toShopDate(), 'string');
+}
+
+function translations(Translator $translator): void
+{
+    \Mago\confirm(__('auth.failed'), 'array<array-key, mixed>|string');
+    \Mago\confirm(trans('auth.failed'), 'array<array-key, mixed>|string');
+    \Mago\confirm($translator->get('auth.failed'), 'array<array-key, mixed>|string');
+}
+
+function input(Request $request): void
+{
+    \Mago\confirm($request->query('page'), 'array<array-key, mixed>|null|string');
+    \Mago\confirm($request->post('page', 1), 'array<array-key, mixed>|int(1)|string');
 }
