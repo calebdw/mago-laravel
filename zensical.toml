@@ -12,18 +12,19 @@ nav = [
   { "Home" = "index.md" },
   { "Getting started" = [
     { "Installation" = "getting-started/installation.md" },
-    { "Analyzing a package" = "getting-started/packages.md" },
+    { "Working on a package" = "getting-started/packages.md" },
   ]},
   { "Guide" = [
     { "Booting your application" = "guide/booting.md" },
     { "Model properties" = "guide/model-properties.md" },
     { "Queries" = "guide/queries.md" },
+    { "Config" = "guide/config.md" },
   ]},
   { "Reference" = [
     { "Configuration" = "reference/configuration.md" },
   ]},
   { "About" = [
-    { "What is supported" = "about/status.md" },
+    { "What works today" = "about/status.md" },
     { "Troubleshooting" = "about/troubleshooting.md" },
     { "Contributing" = "about/contributing.md" },
   ]},

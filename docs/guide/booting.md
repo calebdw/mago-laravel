@@ -1,43 +1,60 @@
 # Booting your application
 
-Much of Laravel is only decided at runtime: which casts a model has, which
-builder and collection it uses, which table it reads. So each Mago worker boots
-your application once, and then asks real model instances.
+A lot of Laravel only makes sense once it's running. Which casts does this model
+have? Which table does it use? Did a trait swap its collection? You can read the
+source all day and still guess wrong.
 
-## What runs
+So the extension doesn't guess. It boots your application, creates the model,
+and asks it.
 
-The same sequence `php artisan` performs before a command: every service
-provider's `register()` and `boot()`, including those of your dependencies.
-**Whatever your providers do on boot, they do on every analysis.**
+## What that means for you
 
-Models are created with `new`, and their casts and `newCollection()` are read.
-Their classes are autoloaded, so code outside a class in those files runs too.
+It's the same startup `php artisan` goes through before running a command. All
+your service providers get registered and booted, and so do your packages'.
 
-## What does not
+Usually you'll never notice. But if a provider does something on boot that you
+wouldn't want happening on every analysis, like calling an API, now's the time
+to know about it. See [skipping work](#skipping-work-during-analysis) below.
 
-- No migration is run. Migrations and schema dumps are parsed as text.
-- No query is sent by the extension, and no database is needed.
-- No route is handled, and no controller is created.
+Your models are also loaded and created with `new`, so any code in a model's
+constructor runs too.
 
-## When it cannot boot
+## What it leaves alone
 
-The analysis stops and shows the exception:
+- **Your database.** The extension never queries it, and you don't need one
+  running.
+- **Your migrations.** They're read like any other text file, never run.
+- **Your routes and controllers.** Nothing handles a request.
+
+## When your app won't boot
+
+The analysis stops, and you get to see why:
 
 ```text
-Unable to boot the Laravel application in `/srv/app`: ...
+Could not boot your Laravel application in `/srv/app`: ...
 ```
 
-This is deliberate. Carrying on would report hundreds of errors that have
-nothing to do with your code.
+We could carry on without it, but then you'd be staring at hundreds of errors
+about models that are perfectly fine. One real error is a lot more useful.
 
-## A separate environment
+## Skipping work during analysis
 
-If booting needs different settings, give the worker its own variables:
+Give the analysis its own environment in `mago.toml`:
 
 ```toml
 [extension-hosts.laravel]
-environment = { APP_ENV = "testing" }
+environment = { APP_ENV = "analysis" }
 ```
 
-In a provider, `$this->app->environment('testing')` can then skip work the
-analysis does not need.
+Then check for it wherever you need to:
+
+```php
+public function boot(): void
+{
+    if ($this->app->environment('analysis')) {
+        return;
+    }
+
+    // ...
+}
+```

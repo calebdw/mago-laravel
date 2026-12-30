@@ -18,11 +18,11 @@ final class LaravelExtension
     private function __construct() {}
 
     /**
-     * @param string|null  $basePath             The application root, the working directory by default.
-     * @param string|null  $bootstrapFile        Returns the application, `bootstrap/app.php` by default.
-     * @param list<string> $migrationDirectories `database/migrations` by default, globs are expanded.
-     * @param list<string> $schemaDirectories    `database/schema` by default, globs are expanded.
-     * @param string       $sqlParser            One of the `SqlParserManager::DRIVER_*` constants.
+     * @param string|null  $basePath             Where your application lives, if not in the working directory.
+     * @param string|null  $bootstrapFile        The file that returns it, if not `bootstrap/app.php`.
+     * @param list<string> $migrationDirectories Used instead of `database/migrations`, wildcards are fine.
+     * @param list<string> $schemaDirectories    Used instead of `database/schema`, wildcards are fine.
+     * @param string       $sqlParser            A `SqlParserManager::DRIVER_*` constant, picked for you by default.
      */
     public static function create(
         ?string $basePath = null,

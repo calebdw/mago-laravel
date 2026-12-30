@@ -1,28 +1,38 @@
-# What is supported
+# What works today
 
-The extension is young. This is where it stands.
+Here's where things stand, so you can decide if it's ready for you.
 
-| | |
-| --- | --- |
-| Framework types: collections, builders, relations | :material-check: |
-| Columns from migrations and schema dumps | :material-check: |
-| Casts, accessors and relation properties | :material-check: |
-| Queries started on a model | :material-check: |
-| Scopes, soft deletes and dynamic wheres | :material-check: |
-| Custom builders and collections | :material-check: |
-| `$this` in `Artisan::command()` closures | :material-check: |
-| Macros and `resolveRelationUsing()` | Not yet |
-| `pluck()`, `config()`, `validated()` and other results that depend on arguments | Not yet |
-| Model factories | Not yet |
-| Higher order proxies, such as `$users->map->name` | Not yet |
-| Laravel specific rules | Not yet |
+**Works:**
 
-## Compared to phpstan-laravel
+- Columns, casts, accessors and relations on your models
+- Queries that start from a model, like `User::where()`
+- Scopes, soft deletes, and your own builders and collections
+- `pluck()`, `value()` and `config()`
+- Typed collections, builders and relations throughout the framework
+- `$this` inside `Artisan::command()`
 
-[phpstan-laravel](https://phpstan-laravel.dev/) is mature, and understands far
-more of Laravel. Both have the same maintainer and share one set of framework
-types, so an improvement to those reaches both.
+**Not yet:**
 
-Choose phpstan-laravel for the most complete analysis today. Choose this one if
-you already use Mago, or want its speed and can live with the gaps above. You
-can also run both.
+- Macros
+- Model factories
+- `$request->validated()`
+- Shortcuts like `$users->map->name`
+- Checking that the column in `whereEmail()` exists
+- Rules that spot Laravel mistakes, like the ones in phpstan-laravel
+
+Missing something you need?
+[Say so](https://github.com/calebdw/mago-laravel/issues). It helps to know what
+to do next.
+
+## Should I use this or phpstan-laravel?
+
+[phpstan-laravel](https://phpstan-laravel.dev/) has been around longer and
+understands a lot more of Laravel. If you want the most thorough checks you can
+get today, use that one.
+
+If you're already on Mago, or you care most about speed and can live with the
+list above, use this one. Nothing stops you from running both:
+Mago while you work, PHPStan in CI.
+
+They have the same maintainer and share their framework types, so when those get
+better, both do.

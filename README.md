@@ -5,30 +5,32 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/calebdw/mago-laravel" alt="License"></a>
 </p>
 
-Teaches [Mago](https://mago.carthage.software/) about [Laravel](https://laravel.com)'s magic, from the maintainer of [phpstan-laravel](https://github.com/calebdw/phpstan-laravel).
+[Mago](https://mago.carthage.software/) is a really fast PHP analyzer, but it doesn't know Laravel. Ask it about `$user->email` or `User::where()` and it shrugs. This extension teaches it.
 
 ```php
-$user->email;                  // string|null, from the migration
-$user->status;                 // App\Status, from the cast
-$user->emial;                  // reported
+$user->email;                  // string|null, straight from your migration
+$user->status;                 // App\Status, because you cast it
+$user->emial;                  // caught!
 
 User::where('name', 'Caleb');  // Builder<App\Models\User>
-User::find([1, 2]);            // Collection<int, App\Models\User>
-Post::recent()->first();       // App\Models\Post|null, through a scope
+User::pluck('email');          // Collection<int, string|null>
+Post::recent()->first();       // App\Models\Post|null, through your own scope
 ```
 
-None of it needs annotations in your code, or a database.
+You don't have to annotate your columns, and you don't need a database running.
+
+It's built by the maintainer of [phpstan-laravel](https://github.com/calebdw/phpstan-laravel), and the two share their framework types.
 
 > [!WARNING]
-> Early development. See [what is supported](https://calebdw.github.io/mago-laravel/latest/about/status/) before relying on it.
+> This is still young. Models and queries are in good shape, but plenty of Laravel isn't covered yet. Have a look at [what works today](https://calebdw.github.io/mago-laravel/latest/about/status/) first.
 
-## Installation
+## Getting started
 
 ```sh
 composer require --dev calebdw/mago-laravel
 ```
 
-Extend the preset for your Laravel version in `mago.toml`:
+Then point your `mago.toml` at the preset for your Laravel version:
 
 ```toml
 extends = "vendor/calebdw/mago-laravel/presets/laravel-13.toml"
@@ -38,9 +40,9 @@ paths = ["app", "database", "routes"]
 includes = ["vendor"]
 ```
 
-## Documentation
+And run `vendor/bin/mago analyze`. That's it.
 
-Everything else is in the [documentation](https://calebdw.github.io/mago-laravel/).
+The [documentation](https://calebdw.github.io/mago-laravel/) covers the rest.
 
 ## License
 

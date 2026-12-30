@@ -1,37 +1,46 @@
 # Troubleshooting
 
-## The application cannot boot
+## My app won't boot
 
-The error includes the exception your application threw, and where. Mago runs
-workers from the directory of `mago.toml`, so check that `php artisan about`
-works there. See [booting](../guide/booting.md).
+The error tells you what your app threw, and where. A good first check is
+whether `php artisan about` works from the folder your `mago.toml` is in, since
+that's where the extension starts from. [Booting](../guide/booting.md) explains
+what happens there.
 
-## A column is unknown
+## It doesn't know one of my columns
 
-Check that:
+It's usually one of these:
 
-- its migration is in `database/migrations`, or in a
-  [configured directory](../reference/configuration.md#migrationdirectories)
-- a schema dump has [a parser](../getting-started/installation.md#squashed-schema-dumps)
-- the migration does not decide on columns at runtime, as it is only read
+- **The migration lives somewhere else.** Add the folder to
+  [`migrationDirectories`](../reference/configuration.md#migrationdirectories).
+- **It's in a schema dump,** and there's
+  [no parser for it](../getting-started/installation.md#if-you-squash-your-migrations).
+- **The migration is too clever.** We read migrations without running them, so a
+  column that comes from a loop over some config, or from raw SQL, stays
+  invisible.
 
-A `@property` tag on the model settles anything the migrations cannot say.
+If you can't work around it, add a `@property` tag to the model. That always
+wins.
 
-## Everything on a relation is `mixed`
+## My relations are all `mixed`
 
-Add the generic types: `/** @return HasMany<Post, $this> */`.
+They need [that one line](../guide/model-properties.md#relations) saying what
+they relate to: `/** @return HasMany<Post, $this> */`.
 
-## Framework classes are reported as missing methods
+## Laravel's own classes are missing methods
 
-Use the preset that matches your Laravel version. Do not add the package's
-`patches` directory to `includes`, or to `paths`.
+Two things to check. Is your preset for the Laravel version you're actually on?
+And did this package's `patches` folder end up in your `paths` or `includes`? It
+shouldn't be in either.
 
-## See what the extension does
+## I think it's wrong
 
-```bash
-MAGO_LOG=debug vendor/bin/mago analyze
+It might be! Put this in your code and run the analysis to see what Mago thinks:
+
+```php
+\Mago\inspect($user->email);
 ```
 
-`Mago\inspect($expression)` in your code prints the type Mago sees. When it is
-wrong, please [open an issue](https://github.com/calebdw/mago-laravel/issues)
-with the model and the line.
+If that's not what you'd get at runtime, please
+[open an issue](https://github.com/calebdw/mago-laravel/issues). Include the
+model and the line, and we can usually take it from there.

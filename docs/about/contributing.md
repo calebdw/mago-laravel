@@ -1,17 +1,21 @@
 # Contributing
 
+Glad you're here! Getting set up is quick:
+
 ```bash
 composer install
 just check
 ```
 
-`just check` runs the formatter, linter, analyzer and all tests. Without
-[just](https://just.systems/), the commands are in the `Justfile`.
+That second command runs everything CI does. Don't have
+[just](https://just.systems/)? Open the `Justfile` and run the commands
+yourself, there's nothing magic in there.
 
-## Tests
+## Adding a test
 
-`tests/corpus` is a small Laravel application, analyzed by the real Mago binary.
-`Mago\confirm()` asserts an inferred type, and `@mago-expect` an error:
+There's a small Laravel app in `tests/corpus`, and the tests are simply Mago
+analyzing it. To say what a type should be, use `Mago\confirm()`. To say that a
+line should fail, use `@mago-expect`:
 
 ```php
 \Mago\confirm(User::find(1), 'App\Models\User|null');
@@ -20,34 +24,35 @@ just check
 User::where();
 ```
 
-Any change to what the extension infers should come with a line there.
+If you change what the extension understands, add a line there to show it.
 
-## How types get to Mago
+## Where does my change go?
 
-From cheapest to most expensive, so prefer the first that works:
+There are three ways to teach Mago something. Try them in this order, because
+the first ones cost nothing while the analysis runs:
 
-1. **Patches** in `patches/` refine Laravel's own PHPDoc. Mago reads them
-   natively, so they cost nothing at runtime.
-2. **Stubs** in `stubs/` describe the queries a model forwards. The extension
-   adds them when the analysis starts.
-3. **Providers** in `src/Analyzer/Providers` answer questions about your
-   application while it is analyzed.
+1. **`patches/`** corrects the types on Laravel's own classes.
+2. **`stubs/`** lists the query methods you can call on a model.
+3. **`src/Analyzer/Providers`** is for everything that depends on the app being
+   analyzed, like its columns or its config.
 
-## Generated files
+## Changing a framework type
 
-`patches/` and `stubs/` are generated from the stubs of phpstan-laravel. Fix
-types there, then run this for each supported Laravel version:
+Don't edit `patches/` or `stubs/` by hand, as they're generated. Fix the type in
+the phpstan-laravel stubs, so both projects benefit, and then regenerate:
 
 ```bash
 just sync-patches ../phpstan-laravel/stubs <oldest>/vendor/autoload.php
 just sync-queries <newest>/vendor/autoload.php
 ```
 
-`<oldest>` and `<newest>` are projects with the oldest and newest supported
-release of that version. Mago rejects a patch for a method the installed release
-does not have, so patches must come from the oldest.
+Here `<oldest>` and `<newest>` are projects on the oldest and newest Laravel
+release we support. Do this once for each major version.
 
-## Documentation
+Why the oldest for patches? Because Mago complains when a patch mentions a
+method that doesn't exist yet in the version you have installed.
+
+## Working on these docs
 
 ```bash
 just docs

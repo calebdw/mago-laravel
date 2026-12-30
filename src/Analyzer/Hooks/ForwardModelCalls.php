@@ -37,7 +37,7 @@ final class ForwardModelCalls implements InitializationHook
         $major = explode('.', \Illuminate\Foundation\Application::VERSION)[0];
         $queries = dirname(__DIR__, levels: 3) . '/stubs/laravel-' . $major . '/ModelQueries.php';
         if (!is_file($queries)) {
-            throw new RuntimeException('Laravel ' . $major . ' is not supported.');
+            throw new RuntimeException('Laravel ' . $major . ' is not supported yet.');
         }
 
         $count = 0;
@@ -49,7 +49,7 @@ final class ForwardModelCalls implements InitializationHook
             count: $count,
         );
         if ($model === null || $count !== 1) {
-            throw new RuntimeException('The Eloquent model class could not be extended.');
+            throw new RuntimeException('Your version of Laravel has a model class this extension does not recognize.');
         }
 
         $context->addStub('Model.php', $model);

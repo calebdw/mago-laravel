@@ -1,9 +1,12 @@
 # Configuration
 
-The preset is enough for most applications. To change how the extension finds
-things, create your own worker.
+Most people never need this page. The preset looks in the places Laravel puts
+things, and that's that.
 
-## Custom worker
+If your project is laid out differently, write your own version of the small
+script that starts the extension, and pass it some options.
+
+## Using your own script
 
 ```php title=".mago/worker.php"
 <?php
@@ -29,43 +32,27 @@ extends = "vendor/calebdw/mago-laravel/presets/laravel-13.toml"
 command = ["php", ".mago/worker.php"]
 ```
 
-A worker accepts several extensions, so this is also how to run others in the
-same process.
+Running other Mago extensions? You can start those from the same script.
 
 ## Options
 
-### `basePath`
-
-`string|null`, default: the working directory.
-
-The root of your application.
-
-### `bootstrapFile`
-
-`string|null`, default: `bootstrap/app.php`.
-
-A file that returns the application. Without it, and with Testbench installed,
-[a package application](../getting-started/packages.md) is created.
-
 ### `migrationDirectories`
 
-`list<string>`, default: `['database/migrations']`.
+Where your migrations are. It's `database/migrations` unless you say otherwise.
 
-Where to read migrations, relative to `basePath`. Globs are expanded. Setting
-this replaces the default, so list `database/migrations` too if you use it.
+You can use wildcards, which is handy if your app is split into modules. Note
+that your list *replaces* the default, so put `database/migrations` in there too
+if you still use it.
 
 ### `schemaDirectories`
 
-`list<string>`, default: `['database/schema']`.
-
-Where to read squashed schema dumps. Works like `migrationDirectories`.
+Where your squashed schema dumps are. It's `database/schema` by default, and
+works the same way.
 
 ### `sqlParser`
 
-`string`, default: `SqlParserManager::DRIVER_AUTO`.
-
-Which [parser](../getting-started/installation.md#squashed-schema-dumps) reads
-schema dumps. One of the `DRIVER_*` constants of
+Which parser reads those dumps. By default it uses whichever one you have
+installed, so you'd only set this to settle a tie. The options are constants on
 `CalebDW\MagoLaravel\Schema\Sql\SqlParserManager`:
 
 | Constant | Parser |
@@ -75,16 +62,25 @@ schema dumps. One of the `DRIVER_*` constants of
 | `DRIVER_IAMCAL` | `iamcal/sql-parser` |
 | `DRIVER_POSTGRES` | `calebdw/pg-schema-parser` |
 
-## Worker processes
+### `basePath`
 
-Mago decides how many workers to start. Each one boots your application, so if
-memory is tight, or booting is slow, set a number:
+The root of your application. Normally that's wherever `mago.toml` is.
+
+### `bootstrapFile`
+
+The file that returns your application, if it isn't `bootstrap/app.php`.
+
+## If it uses too much memory
+
+Mago starts several copies of the extension to go faster, and each one boots
+your app. For a big app on a small CI machine, that adds up. You can put a cap
+on it:
 
 ```toml
 [extension-hosts.laravel]
 workers = 2
 ```
 
-Mago's own documentation lists [every host option][hosts].
+Mago has [a few more settings like this][hosts].
 
 [hosts]: https://mago.carthage.software/latest/en/extensions/configuration/

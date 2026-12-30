@@ -47,7 +47,7 @@ final class Application
         } catch (Throwable $throwable) {
             throw new RuntimeException(
                 sprintf(
-                    'Unable to boot the Laravel application in `%s`: %s in %s:%d',
+                    'Could not boot your Laravel application in `%s`: %s in %s:%d',
                     $this->basePath,
                     $throwable->getMessage(),
                     $throwable->getFile(),
@@ -78,13 +78,15 @@ final class Application
 
             return $application instanceof ApplicationContract
                 ? $application
-                : throw new RuntimeException(sprintf('`%s` must return the application.', $file));
+                : throw new RuntimeException(sprintf('`%s` should return your Laravel application.', $file));
         }
 
         if (trait_exists(CreatesApplication::class)) {
             return ApplicationResolver::resolve($this->basePath);
         }
 
-        throw new RuntimeException('Neither `bootstrap/app.php` nor orchestra/testbench is available.');
+        throw new RuntimeException(
+            'There is no `bootstrap/app.php` here. Working on a package? Install orchestra/testbench.',
+        );
     }
 }

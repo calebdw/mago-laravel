@@ -1,31 +1,34 @@
 # Teaching Mago about Laravel's magic
 
-Laravel leans on magic: dynamic Eloquent properties, method forwarding, scopes,
-facades. [Mago](https://mago.carthage.software/) is fast, but on its own it sees
-almost none of that, so your models come back as `mixed`.
+[Mago](https://mago.carthage.software/) is a really fast PHP analyzer. Laravel,
+on the other hand, does a lot of its work at runtime: columns that turn into
+properties, static calls that end up on a query builder, scopes that lose their
+prefix. Mago can't see any of that by itself, so your models come back as
+`mixed` and your typos go unnoticed.
 
-This extension closes that gap. It boots your application once per worker, reads
-your migrations, and ships precise types for the framework:
+This extension fills in the gaps:
 
 ```php
-$user->email;                         // string|null, from the migration
-$user->status;                        // App\Status, from the cast
-$user->posts;                         // App\Models\PostCollection<int, App\Models\Post>
-$user->emial;                         // reported
+$user->email;                  // string|null, straight from your migration
+$user->status;                 // App\Status, because you cast it
+$user->posts;                  // PostCollection<int, App\Models\Post>
+$user->emial;                  // caught!
 
-User::where('name', 'Caleb');         // Builder<App\Models\User>
-User::find(1);                        // App\Models\User|null
-User::find([1, 2]);                   // Collection<int, App\Models\User>
-Post::recent()->first();              // App\Models\Post|null, through a scope
+User::where('name', 'Caleb');  // Builder<App\Models\User>
+User::find(1);                 // App\Models\User|null
+User::find([1, 2]);            // Collection<int, App\Models\User>
+User::pluck('email');          // Collection<int, string|null>
+Post::recent()->first();       // App\Models\Post|null, through your own scope
+
+config('app.name');            // string|null
 ```
 
-None of it needs annotations in your code, or a database.
+You don't have to annotate your columns, and you don't need a database running.
 
-!!! warning "Early development"
+!!! warning "It's still young"
 
-    Models, queries and relations are covered. Macros, configuration and
-    validation are not yet, and neither are Laravel specific rules. See
-    [what is supported](about/status.md).
+    Models and queries are in good shape, but plenty of Laravel isn't covered
+    yet. [What works today](about/status.md) has the honest list.
 
 <div class="grid cards" markdown>
 
@@ -33,7 +36,7 @@ None of it needs annotations in your code, or a database.
 
     ---
 
-    One Composer package and one line in `mago.toml`.
+    Install it, add a line to `mago.toml`, and you're off.
 
     [:octicons-arrow-right-24: Installation](getting-started/installation.md)
 
@@ -41,7 +44,7 @@ None of it needs annotations in your code, or a database.
 
     ---
 
-    Columns, casts, accessors and relations.
+    How `$user->email` gets its type, and what to do when it doesn't.
 
     [:octicons-arrow-right-24: Model properties](guide/model-properties.md)
 
@@ -49,7 +52,7 @@ None of it needs annotations in your code, or a database.
 
     ---
 
-    Forwarded calls, scopes, custom builders and collections.
+    `User::where()`, scopes, `pluck()`, and your own builders and collections.
 
     [:octicons-arrow-right-24: Queries](guide/queries.md)
 
@@ -57,11 +60,11 @@ None of it needs annotations in your code, or a database.
 
     ---
 
-    Migration paths, SQL parsers and workers.
+    For when your migrations live somewhere unusual.
 
     [:octicons-arrow-right-24: Configuration](reference/configuration.md)
 
 </div>
 
-From the maintainer of [phpstan-laravel](https://phpstan-laravel.dev/), whose
-types it shares.
+It's built by the maintainer of [phpstan-laravel](https://phpstan-laravel.dev/),
+and the two share their framework types.

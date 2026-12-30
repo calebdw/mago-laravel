@@ -1,52 +1,82 @@
 # Queries
 
+`User::where()` isn't a real method. Neither is `User::find()`. Your model
+quietly passes them on to a query builder, which is lovely to write and
+impossible to follow for an analyzer. Here's what you get with the extension.
+
 ## Starting from a model
 
-A model passes calls it does not know to its query builder. Those calls have the
-builder's own parameters and return types:
-
 ```php
-User::where('name', 'Caleb')->first();   // App\Models\User|null
-User::find(1);                           // App\Models\User|null
-User::find([1, 2]);                      // Collection<int, App\Models\User>
-User::count();                           // non-negative-int
-
-User::where();                           // reported: too few arguments
-User::missing();                         // reported
+User::where('name', 'Caleb')->first();  // App\Models\User|null
+User::find(1);                          // App\Models\User|null
+User::find([1, 2]);                     // Collection<int, App\Models\User>
+User::count();                          // non-negative-int
 ```
 
-A method or relation of your own with the same name, such as `latest()`, takes
-precedence, as it does in Laravel.
+The arguments are checked too:
+
+```php
+User::where();     // caught: where() needs a column
+User::wehre('a');  // caught: no such method
+```
+
+What if your model has its own `latest()` relation, or its own `find()`? Then
+yours is used, exactly as Laravel would.
 
 ## Scopes
 
-Both styles work on models, builders and relations. The first parameter is left
-out, and the rest are checked:
+Old style or new style, both work:
 
 ```php
-public function scopeTitled(Builder $query, string $title): void { /* ... */ }
+public function scopeTitled(Builder $query, string $title): void
+{
+    $query->where('title', $title);
+}
 
 #[Scope]
-protected function recent(Builder $query, int $days = 7): void { /* ... */ }
+protected function recent(Builder $query, int $days = 7): void
+{
+    $query->where('created_at', '>', now()->subDays($days));
+}
 ```
+
+Use them from the model, from a query, or from a relation:
 
 ```php
-Post::titled('Mago');               // Builder<App\Models\Post>
+Post::titled('Hello');              // Builder<App\Models\Post>
 $user->posts()->recent()->first();  // App\Models\Post|null
 
-Post::recent('yesterday');          // reported
+Post::recent('yesterday');          // caught: $days is an int
 ```
 
-`withTrashed()`, `restore()` and the other soft delete methods are available
-when the model uses `SoftDeletes`.
+Soft deletes come along for free. If your model uses the trait, `withTrashed()`
+and friends are there. If it doesn't, you'll hear about it.
 
-Dynamic wheres such as `whereEmail()` are accepted, but the column is **not**
-checked.
+!!! note
 
-## Custom builders
+    Shortcuts like `whereEmail('...')` are accepted, but we don't check yet that
+    there's an `email` column. A typo there will slip through.
 
-`#[UseEloquentBuilder]`, `$builder` and `newEloquentBuilder()` are all
-recognized. Give the builder a template, so it knows its model:
+## Plucking
+
+`pluck()` and `value()` know your columns, casts and accessors:
+
+```php
+User::pluck('email');                     // Collection<int, string|null>
+User::pluck('status', 'name');            // Collection<string, App\Status>
+User::where('id', 1)->value('email');     // string|null
+
+Post::all()->pluck('user.name');          // Collection<int, string|null>
+```
+
+Pass a column we don't know, or a variable we can't see into, and you're back to
+`mixed`.
+
+## Your own builders
+
+However you hook up a custom builder, whether with `#[UseEloquentBuilder]`, the
+`$builder` property or `newEloquentBuilder()`, it's picked up. Just let the
+builder know which model it's for, using a template:
 
 ```php
 /**
@@ -65,16 +95,16 @@ class PostBuilder extends Builder
 ```
 
 ```php
-Article::popular(5);           // App\Models\PostBuilder<App\Models\Article>
-Article::popular(5)->first();  // App\Models\Article|null
+Post::popular(5);           // PostBuilder<App\Models\Post>
+Post::popular(5)->first();  // App\Models\Post|null
 ```
 
-## Custom collections
+## Your own collections
 
-`#[CollectedBy]`, `$collectionClass` and `newCollection()` are recognized
-wherever a query or relation returns a collection:
+Same story. Use `#[CollectedBy]`, `$collectionClass` or `newCollection()`, and
+you'll get your collection back everywhere Laravel hands you one:
 
 ```php
-Post::all();             // App\Models\PostCollection<int, App\Models\Post>
-$user->posts()->get();   // App\Models\PostCollection<int, App\Models\Post>
+Post::all();            // PostCollection<int, App\Models\Post>
+$user->posts()->get();  // PostCollection<int, App\Models\Post>
 ```

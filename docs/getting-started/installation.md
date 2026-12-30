@@ -1,24 +1,18 @@
 # Installation
 
-## Requirements
+You'll need PHP 8.3 or newer, and Laravel 12.67+ or 13.38+.
 
-| | Supported |
-| --- | --- |
-| PHP | 8.3+ |
-| Laravel | 12.67+ and 13.38+ |
-| Mago | 1.74+ |
-
-## Install the package
+## Install it
 
 ```bash
 composer require --dev calebdw/mago-laravel
 ```
 
-This installs Mago as well, if your project does not have it yet.
+Don't have Mago yet? This brings it along (version 1.74 or newer).
 
-## Extend the preset
+## Point Mago at it
 
-Extend the preset for your Laravel version in `mago.toml`:
+Each Laravel version has a preset. Extend the one you're on in your `mago.toml`:
 
 === "Laravel 13"
 
@@ -40,33 +34,38 @@ Extend the preset for your Laravel version in `mago.toml`:
     includes = ["vendor"]
     ```
 
-`includes` must contain `vendor`, as the framework's types refine the classes
-Mago finds there.
+Keep `vendor` in `includes`. That's how Mago finds Laravel itself, and without
+it there's nothing for the extension to improve on.
 
-Then analyze as usual:
+## Run it
 
 ```bash
 vendor/bin/mago analyze
 ```
 
-## Check that it works
+If something looks off, ask Mago whether it can start the extension at all:
 
 ```bash
 vendor/bin/mago extension validate
 ```
 
-This starts the extension and lists what it registers, without analyzing your
-code. If it fails, see [troubleshooting](../about/troubleshooting.md).
+Still stuck? [Troubleshooting](../about/troubleshooting.md) covers the usual
+suspects.
 
-## Squashed schema dumps
+## If you squash your migrations
 
-If you have dumps in `database/schema`, reading them needs an SQL parser. None
-is installed for you:
+Migrations work out of the box. But if you've run `schema:dump` and have SQL
+files in `database/schema`, the extension needs a parser to read them. Pick the
+one for your database:
 
 ```bash
-composer require --dev iamcal/sql-parser          # MySQL, MIT
-composer require --dev phpmyadmin/sql-parser      # MySQL, GPL-2.0-or-later
-composer require --dev calebdw/pg-schema-parser   # PostgreSQL, MIT
+# MySQL and MariaDB
+composer require --dev iamcal/sql-parser
+
+# PostgreSQL
+composer require --dev calebdw/pg-schema-parser
 ```
 
-`phpmyadmin/sql-parser` is preferred when both MySQL parsers are installed.
+`phpmyadmin/sql-parser` works for MySQL too, and is used first if you have both.
+It isn't installed for you because it's GPL licensed, and that should be your
+call.
