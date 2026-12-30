@@ -1,16 +1,33 @@
-/.editorconfig export-ignore
-/.gitattributes export-ignore
-/.github export-ignore
-/.gitignore export-ignore
-/Justfile export-ignore
+#
+# Leave these out of releases, so that Composer does not download them.
+#
+/.editorconfig          export-ignore
+/.gitattributes         export-ignore
+/.github                export-ignore
+/.gitignore             export-ignore
 /analysis-baseline.toml export-ignore
-/art export-ignore
-/bin export-ignore
-/docs export-ignore
-/lint-baseline.toml export-ignore
-/mago.toml export-ignore
-/phpunit.xml export-ignore
-/pyproject.toml export-ignore
-/tests export-ignore
-/uv.lock export-ignore
-/zensical.toml export-ignore
+/art                    export-ignore
+/bin                    export-ignore
+/docs                   export-ignore
+/Justfile               export-ignore
+/lint-baseline.toml     export-ignore
+/mago.toml              export-ignore
+/phpunit.xml            export-ignore
+/pyproject.toml         export-ignore
+/README.md              export-ignore
+/tests                  export-ignore
+/uv.lock                export-ignore
+/zensical.toml          export-ignore
+
+#
+# Detect text files, and store them with LF line endings.
+#
+* text=auto
+
+*.png  binary
+*.webp binary
+
+#
+# Written by bin/sync-patches.php, so GitHub folds them in diffs.
+#
+/patches/** linguist-generated
