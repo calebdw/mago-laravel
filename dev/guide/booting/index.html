@@ -364,7 +364,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -499,10 +499,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-runs" class="md-nav__link">
+  <a href="#what-that-means-for-you" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What runs
+        What that means for you
       </span>
     </span>
   </a>
@@ -510,10 +510,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-does-not" class="md-nav__link">
+  <a href="#what-it-leaves-alone" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What does not
+        What it leaves alone
       </span>
     </span>
   </a>
@@ -521,10 +521,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-it-cannot-boot" class="md-nav__link">
+  <a href="#when-your-app-wont-boot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When it cannot boot
+        When your app won't boot
       </span>
     </span>
   </a>
@@ -532,10 +532,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-separate-environment" class="md-nav__link">
+  <a href="#skipping-work-during-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A separate environment
+        Skipping work during analysis
       </span>
     </span>
   </a>
@@ -593,6 +593,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -754,7 +781,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -870,10 +897,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-runs" class="md-nav__link">
+  <a href="#what-that-means-for-you" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What runs
+        What that means for you
       </span>
     </span>
   </a>
@@ -881,10 +908,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-does-not" class="md-nav__link">
+  <a href="#what-it-leaves-alone" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What does not
+        What it leaves alone
       </span>
     </span>
   </a>
@@ -892,10 +919,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-it-cannot-boot" class="md-nav__link">
+  <a href="#when-your-app-wont-boot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When it cannot boot
+        When your app won't boot
       </span>
     </span>
   </a>
@@ -903,10 +930,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-separate-environment" class="md-nav__link">
+  <a href="#skipping-work-during-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A separate environment
+        Skipping work during analysis
       </span>
     </span>
   </a>
@@ -942,34 +969,47 @@
 
 
 <h1 id="booting-your-application">Booting your application<a class="headerlink" href="#booting-your-application" title="Permanent link">&para;</a></h1>
-<p>Much of Laravel is only decided at runtime: which casts a model has, which
-builder and collection it uses, which table it reads. So each Mago worker boots
-your application once, and then asks real model instances.</p>
-<h2 id="what-runs">What runs<a class="headerlink" href="#what-runs" title="Permanent link">&para;</a></h2>
-<p>The same sequence <code>php artisan</code> performs before a command: every service
-provider's <code>register()</code> and <code>boot()</code>, including those of your dependencies.
-<strong>Whatever your providers do on boot, they do on every analysis.</strong></p>
-<p>Models are created with <code>new</code>, and their casts and <code>newCollection()</code> are read.
-Their classes are autoloaded, so code outside a class in those files runs too.</p>
-<h2 id="what-does-not">What does not<a class="headerlink" href="#what-does-not" title="Permanent link">&para;</a></h2>
+<p>A lot of Laravel only makes sense once it's running. Which casts does this model
+have? Which table does it use? Did a trait swap its collection? You can read the
+source all day and still guess wrong.</p>
+<p>So the extension doesn't guess. It boots your application, creates the model,
+and asks it.</p>
+<h2 id="what-that-means-for-you">What that means for you<a class="headerlink" href="#what-that-means-for-you" title="Permanent link">&para;</a></h2>
+<p>It's the same startup <code>php artisan</code> goes through before running a command. All
+your service providers get registered and booted, and so do your packages'.</p>
+<p>Usually you'll never notice. But if a provider does something on boot that you
+wouldn't want happening on every analysis, like calling an API, now's the time
+to know about it. See <a href="#skipping-work-during-analysis">skipping work</a> below.</p>
+<p>Your models are also loaded and created with <code>new</code>, so any code in a model's
+constructor runs too.</p>
+<h2 id="what-it-leaves-alone">What it leaves alone<a class="headerlink" href="#what-it-leaves-alone" title="Permanent link">&para;</a></h2>
 <ul>
-<li>No migration is run. Migrations and schema dumps are parsed as text.</li>
-<li>No query is sent by the extension, and no database is needed.</li>
-<li>No route is handled, and no controller is created.</li>
+<li><strong>Your database.</strong> The extension never queries it, and you don't need one
+  running.</li>
+<li><strong>Your migrations.</strong> They're read like any other text file, never run.</li>
+<li><strong>Your routes and controllers.</strong> Nothing handles a request.</li>
 </ul>
-<h2 id="when-it-cannot-boot">When it cannot boot<a class="headerlink" href="#when-it-cannot-boot" title="Permanent link">&para;</a></h2>
-<p>The analysis stops and shows the exception:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Unable to boot the Laravel application in `/srv/app`: ...
+<h2 id="when-your-app-wont-boot">When your app won't boot<a class="headerlink" href="#when-your-app-wont-boot" title="Permanent link">&para;</a></h2>
+<p>The analysis stops, and you get to see why:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Could not boot your Laravel application in `/srv/app`: ...
 </span></code></pre></div>
-<p>This is deliberate. Carrying on would report hundreds of errors that have
-nothing to do with your code.</p>
-<h2 id="a-separate-environment">A separate environment<a class="headerlink" href="#a-separate-environment" title="Permanent link">&para;</a></h2>
-<p>If booting needs different settings, give the worker its own variables:</p>
+<p>We could carry on without it, but then you'd be staring at hundreds of errors
+about models that are perfectly fine. One real error is a lot more useful.</p>
+<h2 id="skipping-work-during-analysis">Skipping work during analysis<a class="headerlink" href="#skipping-work-during-analysis" title="Permanent link">&para;</a></h2>
+<p>Give the analysis its own environment in <code>mago.toml</code>:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[extension-hosts.laravel]</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">APP_ENV</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"testing"</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">APP_ENV</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"analysis"</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
-<p>In a provider, <code>$this-&gt;app-&gt;environment('testing')</code> can then skip work the
-analysis does not need.</p>
+<p>Then check for it wherever you need to:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">public</span> <span class="k">function</span> <span class="nf">boot</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">app</span><span class="o">-&gt;</span><span class="na">environment</span><span class="p">(</span><span class="s1">'analysis'</span><span class="p">))</span> <span class="p">{</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="k">return</span><span class="p">;</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="p">}</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="c1">// ...</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span>
+</span></code></pre></div>
 
 
 

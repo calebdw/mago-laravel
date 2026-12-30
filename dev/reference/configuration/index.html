@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="../../guide/queries/">
+        <link rel="prev" href="../../guide/config/">
       
       
         <link rel="next" href="../../about/status/">
@@ -364,7 +364,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -512,6 +512,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -634,10 +661,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#custom-worker" class="md-nav__link">
+  <a href="#using-your-own-script" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Custom worker
+        Using your own script
       </span>
     </span>
   </a>
@@ -655,28 +682,6 @@
   
     <nav class="md-nav" aria-label="Options">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basepath" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>basePath</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bootstrapfile" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>bootstrapFile</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#migrationdirectories" class="md-nav__link">
@@ -711,16 +716,38 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#basepath" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>basePath</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bootstrapfile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>bootstrapFile</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#worker-processes" class="md-nav__link">
+  <a href="#if-it-uses-too-much-memory" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Worker processes
+        If it uses too much memory
       </span>
     </span>
   </a>
@@ -804,7 +831,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -920,10 +947,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#custom-worker" class="md-nav__link">
+  <a href="#using-your-own-script" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Custom worker
+        Using your own script
       </span>
     </span>
   </a>
@@ -941,28 +968,6 @@
   
     <nav class="md-nav" aria-label="Options">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basepath" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>basePath</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bootstrapfile" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code>bootstrapFile</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#migrationdirectories" class="md-nav__link">
@@ -997,16 +1002,38 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#basepath" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>basePath</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bootstrapfile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>bootstrapFile</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#worker-processes" class="md-nav__link">
+  <a href="#if-it-uses-too-much-memory" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Worker processes
+        If it uses too much memory
       </span>
     </span>
   </a>
@@ -1042,9 +1069,11 @@
 
 
 <h1 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h1>
-<p>The preset is enough for most applications. To change how the extension finds
-things, create your own worker.</p>
-<h2 id="custom-worker">Custom worker<a class="headerlink" href="#custom-worker" title="Permanent link">&para;</a></h2>
+<p>Most people never need this page. The preset looks in the places Laravel puts
+things, and that's that.</p>
+<p>If your project is laid out differently, write your own version of the small
+script that starts the extension, and pass it some options.</p>
+<h2 id="using-your-own-script">Using your own script<a class="headerlink" href="#using-your-own-script" title="Permanent link">&para;</a></h2>
 <div class="language-php highlight"><span class="filename">.mago/worker.php</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="o">&lt;?</span><span class="nx">php</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
@@ -1065,27 +1094,19 @@ things, create your own worker.</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">[extension-hosts.laravel]</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"php"</span><span class="p">,</span><span class="w"> </span><span class="s2">".mago/worker.php"</span><span class="p">]</span>
 </span></code></pre></div>
-<p>A worker accepts several extensions, so this is also how to run others in the
-same process.</p>
+<p>Running other Mago extensions? You can start those from the same script.</p>
 <h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
-<h3 id="basepath"><code>basePath</code><a class="headerlink" href="#basepath" title="Permanent link">&para;</a></h3>
-<p><code>string|null</code>, default: the working directory.</p>
-<p>The root of your application.</p>
-<h3 id="bootstrapfile"><code>bootstrapFile</code><a class="headerlink" href="#bootstrapfile" title="Permanent link">&para;</a></h3>
-<p><code>string|null</code>, default: <code>bootstrap/app.php</code>.</p>
-<p>A file that returns the application. Without it, and with Testbench installed,
-<a href="../../getting-started/packages/">a package application</a> is created.</p>
 <h3 id="migrationdirectories"><code>migrationDirectories</code><a class="headerlink" href="#migrationdirectories" title="Permanent link">&para;</a></h3>
-<p><code>list&lt;string&gt;</code>, default: <code>['database/migrations']</code>.</p>
-<p>Where to read migrations, relative to <code>basePath</code>. Globs are expanded. Setting
-this replaces the default, so list <code>database/migrations</code> too if you use it.</p>
+<p>Where your migrations are. It's <code>database/migrations</code> unless you say otherwise.</p>
+<p>You can use wildcards, which is handy if your app is split into modules. Note
+that your list <em>replaces</em> the default, so put <code>database/migrations</code> in there too
+if you still use it.</p>
 <h3 id="schemadirectories"><code>schemaDirectories</code><a class="headerlink" href="#schemadirectories" title="Permanent link">&para;</a></h3>
-<p><code>list&lt;string&gt;</code>, default: <code>['database/schema']</code>.</p>
-<p>Where to read squashed schema dumps. Works like <code>migrationDirectories</code>.</p>
+<p>Where your squashed schema dumps are. It's <code>database/schema</code> by default, and
+works the same way.</p>
 <h3 id="sqlparser"><code>sqlParser</code><a class="headerlink" href="#sqlparser" title="Permanent link">&para;</a></h3>
-<p><code>string</code>, default: <code>SqlParserManager::DRIVER_AUTO</code>.</p>
-<p>Which <a href="../../getting-started/installation/#squashed-schema-dumps">parser</a> reads
-schema dumps. One of the <code>DRIVER_*</code> constants of
+<p>Which parser reads those dumps. By default it uses whichever one you have
+installed, so you'd only set this to settle a tie. The options are constants on
 <code>CalebDW\MagoLaravel\Schema\Sql\SqlParserManager</code>:</p>
 <table>
 <thead>
@@ -1113,13 +1134,18 @@ schema dumps. One of the <code>DRIVER_*</code> constants of
 </tr>
 </tbody>
 </table>
-<h2 id="worker-processes">Worker processes<a class="headerlink" href="#worker-processes" title="Permanent link">&para;</a></h2>
-<p>Mago decides how many workers to start. Each one boots your application, so if
-memory is tight, or booting is slow, set a number:</p>
+<h3 id="basepath"><code>basePath</code><a class="headerlink" href="#basepath" title="Permanent link">&para;</a></h3>
+<p>The root of your application. Normally that's wherever <code>mago.toml</code> is.</p>
+<h3 id="bootstrapfile"><code>bootstrapFile</code><a class="headerlink" href="#bootstrapfile" title="Permanent link">&para;</a></h3>
+<p>The file that returns your application, if it isn't <code>bootstrap/app.php</code>.</p>
+<h2 id="if-it-uses-too-much-memory">If it uses too much memory<a class="headerlink" href="#if-it-uses-too-much-memory" title="Permanent link">&para;</a></h2>
+<p>Mago starts several copies of the extension to go faster, and each one boots
+your app. For a big app on a small CI machine, that adds up. You can put a cap
+on it:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[extension-hosts.laravel]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">workers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
 </span></code></pre></div>
-<p>Mago's own documentation lists <a href="https://mago.carthage.software/latest/en/extensions/configuration/">every host option</a>.</p>
+<p>Mago has <a href="https://mago.carthage.software/latest/en/extensions/configuration/">a few more settings like this</a>.</p>
 
 
 

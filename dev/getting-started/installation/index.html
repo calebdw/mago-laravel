@@ -391,10 +391,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
+  <a href="#install-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Requirements
+        Install it
       </span>
     </span>
   </a>
@@ -402,10 +402,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-the-package" class="md-nav__link">
+  <a href="#point-mago-at-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Install the package
+        Point Mago at it
       </span>
     </span>
   </a>
@@ -413,10 +413,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#extend-the-preset" class="md-nav__link">
+  <a href="#run-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Extend the preset
+        Run it
       </span>
     </span>
   </a>
@@ -424,21 +424,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-that-it-works" class="md-nav__link">
+  <a href="#if-you-squash-your-migrations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check that it works
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#squashed-schema-dumps" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Squashed schema dumps
+        If you squash your migrations
       </span>
     </span>
   </a>
@@ -468,7 +457,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -604,6 +593,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -765,7 +781,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -881,10 +897,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
+  <a href="#install-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Requirements
+        Install it
       </span>
     </span>
   </a>
@@ -892,10 +908,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-the-package" class="md-nav__link">
+  <a href="#point-mago-at-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Install the package
+        Point Mago at it
       </span>
     </span>
   </a>
@@ -903,10 +919,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#extend-the-preset" class="md-nav__link">
+  <a href="#run-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Extend the preset
+        Run it
       </span>
     </span>
   </a>
@@ -914,21 +930,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-that-it-works" class="md-nav__link">
+  <a href="#if-you-squash-your-migrations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check that it works
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#squashed-schema-dumps" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Squashed schema dumps
+        If you squash your migrations
       </span>
     </span>
   </a>
@@ -964,35 +969,13 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Supported</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PHP</td>
-<td>8.3+</td>
-</tr>
-<tr>
-<td>Laravel</td>
-<td>12.67+ and 13.38+</td>
-</tr>
-<tr>
-<td>Mago</td>
-<td>1.74+</td>
-</tr>
-</tbody>
-</table>
-<h2 id="install-the-package">Install the package<a class="headerlink" href="#install-the-package" title="Permanent link">&para;</a></h2>
+<p>You'll need PHP 8.3 or newer, and Laravel 12.67+ or 13.38+.</p>
+<h2 id="install-it">Install it<a class="headerlink" href="#install-it" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>calebdw/mago-laravel
 </span></code></pre></div>
-<p>This installs Mago as well, if your project does not have it yet.</p>
-<h2 id="extend-the-preset">Extend the preset<a class="headerlink" href="#extend-the-preset" title="Permanent link">&para;</a></h2>
-<p>Extend the preset for your Laravel version in <code>mago.toml</code>:</p>
+<p>Don't have Mago yet? This brings it along (version 1.74 or newer).</p>
+<h2 id="point-mago-at-it">Point Mago at it<a class="headerlink" href="#point-mago-at-it" title="Permanent link">&para;</a></h2>
+<p>Each Laravel version has a preset. Extend the one you're on in your <code>mago.toml</code>:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Laravel 13</label><label for="__tabbed_1_2">Laravel 12</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1013,24 +996,29 @@
 </div>
 </div>
 </div>
-<p><code>includes</code> must contain <code>vendor</code>, as the framework's types refine the classes
-Mago finds there.</p>
-<p>Then analyze as usual:</p>
+<p>Keep <code>vendor</code> in <code>includes</code>. That's how Mago finds Laravel itself, and without
+it there's nothing for the extension to improve on.</p>
+<h2 id="run-it">Run it<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vendor/bin/mago<span class="w"> </span>analyze
 </span></code></pre></div>
-<h2 id="check-that-it-works">Check that it works<a class="headerlink" href="#check-that-it-works" title="Permanent link">&para;</a></h2>
+<p>If something looks off, ask Mago whether it can start the extension at all:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vendor/bin/mago<span class="w"> </span>extension<span class="w"> </span>validate
 </span></code></pre></div>
-<p>This starts the extension and lists what it registers, without analyzing your
-code. If it fails, see <a href="../../about/troubleshooting/">troubleshooting</a>.</p>
-<h2 id="squashed-schema-dumps">Squashed schema dumps<a class="headerlink" href="#squashed-schema-dumps" title="Permanent link">&para;</a></h2>
-<p>If you have dumps in <code>database/schema</code>, reading them needs an SQL parser. None
-is installed for you:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>iamcal/sql-parser<span class="w">          </span><span class="c1"># MySQL, MIT</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>phpmyadmin/sql-parser<span class="w">      </span><span class="c1"># MySQL, GPL-2.0-or-later</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>calebdw/pg-schema-parser<span class="w">   </span><span class="c1"># PostgreSQL, MIT</span>
+<p>Still stuck? <a href="../../about/troubleshooting/">Troubleshooting</a> covers the usual
+suspects.</p>
+<h2 id="if-you-squash-your-migrations">If you squash your migrations<a class="headerlink" href="#if-you-squash-your-migrations" title="Permanent link">&para;</a></h2>
+<p>Migrations work out of the box. But if you've run <code>schema:dump</code> and have SQL
+files in <code>database/schema</code>, the extension needs a parser to read them. Pick the
+one for your database:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># MySQL and MariaDB</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>iamcal/sql-parser
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># PostgreSQL</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>calebdw/pg-schema-parser
 </span></code></pre></div>
-<p><code>phpmyadmin/sql-parser</code> is preferred when both MySQL parsers are installed.</p>
+<p><code>phpmyadmin/sql-parser</code> works for MySQL too, and is used first if you have both.
+It isn't installed for you because it's GPL licensed, and that should be your
+call.</p>
 
 
 

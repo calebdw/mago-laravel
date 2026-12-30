@@ -31,7 +31,7 @@
     
     
       
-        <title>What is supported - mago-laravel</title>
+        <title>What works today - mago-laravel</title>
       
     
     
@@ -128,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              What is supported
+              What works today
             
           </span>
         </div>
@@ -364,7 +364,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -500,6 +500,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -672,7 +699,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -689,7 +716,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -715,10 +742,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compared-to-phpstan-laravel" class="md-nav__link">
+  <a href="#should-i-use-this-or-phpstan-laravel" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compared to phpstan-laravel
+        Should I use this or phpstan-laravel?
       </span>
     </span>
   </a>
@@ -837,10 +864,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compared-to-phpstan-laravel" class="md-nav__link">
+  <a href="#should-i-use-this-or-phpstan-laravel" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compared to phpstan-laravel
+        Should I use this or phpstan-laravel?
       </span>
     </span>
   </a>
@@ -875,73 +902,38 @@
   
 
 
-<h1 id="what-is-supported">What is supported<a class="headerlink" href="#what-is-supported" title="Permanent link">&para;</a></h1>
-<p>The extension is young. This is where it stands.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Framework types: collections, builders, relations</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Columns from migrations and schema dumps</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Casts, accessors and relation properties</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Queries started on a model</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Scopes, soft deletes and dynamic wheres</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Custom builders and collections</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td><code>$this</code> in <code>Artisan::command()</code> closures</td>
-<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"/></svg></span></td>
-</tr>
-<tr>
-<td>Macros and <code>resolveRelationUsing()</code></td>
-<td>Not yet</td>
-</tr>
-<tr>
-<td><code>pluck()</code>, <code>config()</code>, <code>validated()</code> and other results that depend on arguments</td>
-<td>Not yet</td>
-</tr>
-<tr>
-<td>Model factories</td>
-<td>Not yet</td>
-</tr>
-<tr>
-<td>Higher order proxies, such as <code>$users-&gt;map-&gt;name</code></td>
-<td>Not yet</td>
-</tr>
-<tr>
-<td>Laravel specific rules</td>
-<td>Not yet</td>
-</tr>
-</tbody>
-</table>
-<h2 id="compared-to-phpstan-laravel">Compared to phpstan-laravel<a class="headerlink" href="#compared-to-phpstan-laravel" title="Permanent link">&para;</a></h2>
-<p><a href="https://phpstan-laravel.dev/">phpstan-laravel</a> is mature, and understands far
-more of Laravel. Both have the same maintainer and share one set of framework
-types, so an improvement to those reaches both.</p>
-<p>Choose phpstan-laravel for the most complete analysis today. Choose this one if
-you already use Mago, or want its speed and can live with the gaps above. You
-can also run both.</p>
+<h1 id="what-works-today">What works today<a class="headerlink" href="#what-works-today" title="Permanent link">&para;</a></h1>
+<p>Here's where things stand, so you can decide if it's ready for you.</p>
+<p><strong>Works:</strong></p>
+<ul>
+<li>Columns, casts, accessors and relations on your models</li>
+<li>Queries that start from a model, like <code>User::where()</code></li>
+<li>Scopes, soft deletes, and your own builders and collections</li>
+<li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
+<li>Typed collections, builders and relations throughout the framework</li>
+<li><code>$this</code> inside <code>Artisan::command()</code></li>
+</ul>
+<p><strong>Not yet:</strong></p>
+<ul>
+<li>Macros</li>
+<li>Model factories</li>
+<li><code>$request-&gt;validated()</code></li>
+<li>Shortcuts like <code>$users-&gt;map-&gt;name</code></li>
+<li>Checking that the column in <code>whereEmail()</code> exists</li>
+<li>Rules that spot Laravel mistakes, like the ones in phpstan-laravel</li>
+</ul>
+<p>Missing something you need?
+<a href="https://github.com/calebdw/mago-laravel/issues">Say so</a>. It helps to know what
+to do next.</p>
+<h2 id="should-i-use-this-or-phpstan-laravel">Should I use this or phpstan-laravel?<a class="headerlink" href="#should-i-use-this-or-phpstan-laravel" title="Permanent link">&para;</a></h2>
+<p><a href="https://phpstan-laravel.dev/">phpstan-laravel</a> has been around longer and
+understands a lot more of Laravel. If you want the most thorough checks you can
+get today, use that one.</p>
+<p>If you're already on Mago, or you care most about speed and can live with the
+list above, use this one. Nothing stops you from running both:
+Mago while you work, PHPStan in CI.</p>
+<p>They have the same maintainer and share their framework types, so when those get
+better, both do.</p>
 
 
 

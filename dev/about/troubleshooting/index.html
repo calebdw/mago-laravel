@@ -364,7 +364,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -500,6 +500,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -663,7 +690,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -742,10 +769,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-application-cannot-boot" class="md-nav__link">
+  <a href="#my-app-wont-boot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The application cannot boot
+        My app won't boot
       </span>
     </span>
   </a>
@@ -753,10 +780,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-column-is-unknown" class="md-nav__link">
+  <a href="#it-doesnt-know-one-of-my-columns" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A column is unknown
+        It doesn't know one of my columns
       </span>
     </span>
   </a>
@@ -764,10 +791,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#everything-on-a-relation-is-mixed" class="md-nav__link">
+  <a href="#my-relations-are-all-mixed" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Everything on a relation is <code>mixed</code>
+        My relations are all <code>mixed</code>
       </span>
     </span>
   </a>
@@ -775,10 +802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#framework-classes-are-reported-as-missing-methods" class="md-nav__link">
+  <a href="#laravels-own-classes-are-missing-methods" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Framework classes are reported as missing methods
+        Laravel's own classes are missing methods
       </span>
     </span>
   </a>
@@ -786,10 +813,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-what-the-extension-does" class="md-nav__link">
+  <a href="#i-think-its-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        See what the extension does
+        I think it's wrong
       </span>
     </span>
   </a>
@@ -881,10 +908,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-application-cannot-boot" class="md-nav__link">
+  <a href="#my-app-wont-boot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The application cannot boot
+        My app won't boot
       </span>
     </span>
   </a>
@@ -892,10 +919,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-column-is-unknown" class="md-nav__link">
+  <a href="#it-doesnt-know-one-of-my-columns" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A column is unknown
+        It doesn't know one of my columns
       </span>
     </span>
   </a>
@@ -903,10 +930,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#everything-on-a-relation-is-mixed" class="md-nav__link">
+  <a href="#my-relations-are-all-mixed" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Everything on a relation is <code>mixed</code>
+        My relations are all <code>mixed</code>
       </span>
     </span>
   </a>
@@ -914,10 +941,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#framework-classes-are-reported-as-missing-methods" class="md-nav__link">
+  <a href="#laravels-own-classes-are-missing-methods" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Framework classes are reported as missing methods
+        Laravel's own classes are missing methods
       </span>
     </span>
   </a>
@@ -925,10 +952,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-what-the-extension-does" class="md-nav__link">
+  <a href="#i-think-its-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        See what the extension does
+        I think it's wrong
       </span>
     </span>
   </a>
@@ -964,30 +991,38 @@
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<h2 id="the-application-cannot-boot">The application cannot boot<a class="headerlink" href="#the-application-cannot-boot" title="Permanent link">&para;</a></h2>
-<p>The error includes the exception your application threw, and where. Mago runs
-workers from the directory of <code>mago.toml</code>, so check that <code>php artisan about</code>
-works there. See <a href="../../guide/booting/">booting</a>.</p>
-<h2 id="a-column-is-unknown">A column is unknown<a class="headerlink" href="#a-column-is-unknown" title="Permanent link">&para;</a></h2>
-<p>Check that:</p>
+<h2 id="my-app-wont-boot">My app won't boot<a class="headerlink" href="#my-app-wont-boot" title="Permanent link">&para;</a></h2>
+<p>The error tells you what your app threw, and where. A good first check is
+whether <code>php artisan about</code> works from the folder your <code>mago.toml</code> is in, since
+that's where the extension starts from. <a href="../../guide/booting/">Booting</a> explains
+what happens there.</p>
+<h2 id="it-doesnt-know-one-of-my-columns">It doesn't know one of my columns<a class="headerlink" href="#it-doesnt-know-one-of-my-columns" title="Permanent link">&para;</a></h2>
+<p>It's usually one of these:</p>
 <ul>
-<li>its migration is in <code>database/migrations</code>, or in a
-  <a href="../../reference/configuration/#migrationdirectories">configured directory</a></li>
-<li>a schema dump has <a href="../../getting-started/installation/#squashed-schema-dumps">a parser</a></li>
-<li>the migration does not decide on columns at runtime, as it is only read</li>
+<li><strong>The migration lives somewhere else.</strong> Add the folder to
+  <a href="../../reference/configuration/#migrationdirectories"><code>migrationDirectories</code></a>.</li>
+<li><strong>It's in a schema dump,</strong> and there's
+  <a href="../../getting-started/installation/#if-you-squash-your-migrations">no parser for it</a>.</li>
+<li><strong>The migration is too clever.</strong> We read migrations without running them, so a
+  column that comes from a loop over some config, or from raw SQL, stays
+  invisible.</li>
 </ul>
-<p>A <code>@property</code> tag on the model settles anything the migrations cannot say.</p>
-<h2 id="everything-on-a-relation-is-mixed">Everything on a relation is <code>mixed</code><a class="headerlink" href="#everything-on-a-relation-is-mixed" title="Permanent link">&para;</a></h2>
-<p>Add the generic types: <code>/** @return HasMany&lt;Post, $this&gt; */</code>.</p>
-<h2 id="framework-classes-are-reported-as-missing-methods">Framework classes are reported as missing methods<a class="headerlink" href="#framework-classes-are-reported-as-missing-methods" title="Permanent link">&para;</a></h2>
-<p>Use the preset that matches your Laravel version. Do not add the package's
-<code>patches</code> directory to <code>includes</code>, or to <code>paths</code>.</p>
-<h2 id="see-what-the-extension-does">See what the extension does<a class="headerlink" href="#see-what-the-extension-does" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">MAGO_LOG</span><span class="o">=</span>debug<span class="w"> </span>vendor/bin/mago<span class="w"> </span>analyze
+<p>If you can't work around it, add a <code>@property</code> tag to the model. That always
+wins.</p>
+<h2 id="my-relations-are-all-mixed">My relations are all <code>mixed</code><a class="headerlink" href="#my-relations-are-all-mixed" title="Permanent link">&para;</a></h2>
+<p>They need <a href="../../guide/model-properties/#relations">that one line</a> saying what
+they relate to: <code>/** @return HasMany&lt;Post, $this&gt; */</code>.</p>
+<h2 id="laravels-own-classes-are-missing-methods">Laravel's own classes are missing methods<a class="headerlink" href="#laravels-own-classes-are-missing-methods" title="Permanent link">&para;</a></h2>
+<p>Two things to check. Is your preset for the Laravel version you're actually on?
+And did this package's <code>patches</code> folder end up in your <code>paths</code> or <code>includes</code>? It
+shouldn't be in either.</p>
+<h2 id="i-think-its-wrong">I think it's wrong<a class="headerlink" href="#i-think-its-wrong" title="Permanent link">&para;</a></h2>
+<p>It might be! Put this in your code and run the analysis to see what Mago thinks:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">\Mago\inspect</span><span class="p">(</span><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">email</span><span class="p">);</span>
 </span></code></pre></div>
-<p><code>Mago\inspect($expression)</code> in your code prints the type Mago sees. When it is
-wrong, please <a href="https://github.com/calebdw/mago-laravel/issues">open an issue</a>
-with the model and the line.</p>
+<p>If that's not what you'd get at runtime, please
+<a href="https://github.com/calebdw/mago-laravel/issues">open an issue</a>. Include the
+model and the line, and we can usually take it from there.</p>
 
 
 

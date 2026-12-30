@@ -31,7 +31,7 @@
     
     
       
-        <title>Analyzing a package - mago-laravel</title>
+        <title>Working on a package - mago-laravel</title>
       
     
     
@@ -128,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Analyzing a package
+              Working on a package
             
           </span>
         </div>
@@ -375,7 +375,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -512,6 +512,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -673,7 +700,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -803,22 +830,25 @@
   
 
 
-<h1 id="analyzing-a-package">Analyzing a package<a class="headerlink" href="#analyzing-a-package" title="Permanent link">&para;</a></h1>
-<p>A package has no application to boot, so <a href="https://packages.tools/testbench">Testbench</a>
-supplies one:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>orchestra/testbench<span class="w"> </span>calebdw/mago-laravel
+<h1 id="working-on-a-package">Working on a package<a class="headerlink" href="#working-on-a-package" title="Permanent link">&para;</a></h1>
+<p>A package doesn't have an application to boot, so you need something to stand in
+for one. If you test your package with
+<a href="https://packages.tools/testbench">Testbench</a>, you already have it. If not:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>require<span class="w"> </span>--dev<span class="w"> </span>orchestra/testbench
 </span></code></pre></div>
+<p>The rest is the same as for an application, only with your package's folders:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"vendor/calebdw/mago-laravel/presets/laravel-13.toml"</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">[source]</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">paths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">,</span><span class="w"> </span><span class="s2">"database"</span><span class="p">]</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">includes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"vendor"</span><span class="p">]</span>
 </span></code></pre></div>
-<p>Testbench is used whenever there is no <code>bootstrap/app.php</code>. Service providers
-listed under <code>extra.laravel.providers</code> in your <code>composer.json</code> are registered as
-they would be in an application.</p>
-<p>Migrations are read from <code>database/migrations</code>. If yours live elsewhere, set
-<a href="../../reference/configuration/#migrationdirectories"><code>migrationDirectories</code></a>.</p>
+<p>There's nothing to switch on. When there's no <code>bootstrap/app.php</code>, the extension
+reaches for Testbench. It also registers the service providers you've listed
+under <code>extra.laravel.providers</code> in <code>composer.json</code>, just like an application
+that installs your package would.</p>
+<p>Keep your migrations somewhere other than <code>database/migrations</code>? Tell the
+extension <a href="../../reference/configuration/#migrationdirectories">where to look</a>.</p>
 
 
 

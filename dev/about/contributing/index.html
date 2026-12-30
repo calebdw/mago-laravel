@@ -362,7 +362,7 @@
   <span class="md-ellipsis">
     
   
-  Analyzing a package
+  Working on a package
 
     
   </span>
@@ -498,6 +498,33 @@
     
   
   Queries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config
 
     
   </span>
@@ -661,7 +688,7 @@
   <span class="md-ellipsis">
     
   
-  What is supported
+  What works today
 
     
   </span>
@@ -767,10 +794,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#tests" class="md-nav__link">
+  <a href="#adding-a-test" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Tests
+        Adding a test
       </span>
     </span>
   </a>
@@ -778,10 +805,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-types-get-to-mago" class="md-nav__link">
+  <a href="#where-does-my-change-go" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        How types get to Mago
+        Where does my change go?
       </span>
     </span>
   </a>
@@ -789,10 +816,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#generated-files" class="md-nav__link">
+  <a href="#changing-a-framework-type" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Generated files
+        Changing a framework type
       </span>
     </span>
   </a>
@@ -800,10 +827,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#working-on-these-docs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Documentation
+        Working on these docs
       </span>
     </span>
   </a>
@@ -868,10 +895,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#tests" class="md-nav__link">
+  <a href="#adding-a-test" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Tests
+        Adding a test
       </span>
     </span>
   </a>
@@ -879,10 +906,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-types-get-to-mago" class="md-nav__link">
+  <a href="#where-does-my-change-go" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        How types get to Mago
+        Where does my change go?
       </span>
     </span>
   </a>
@@ -890,10 +917,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#generated-files" class="md-nav__link">
+  <a href="#changing-a-framework-type" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Generated files
+        Changing a framework type
       </span>
     </span>
   </a>
@@ -901,10 +928,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
+  <a href="#working-on-these-docs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Documentation
+        Working on these docs
       </span>
     </span>
   </a>
@@ -940,40 +967,43 @@
 
 
 <h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
+<p>Glad you're here! Getting set up is quick:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>install
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>just<span class="w"> </span>check
 </span></code></pre></div>
-<p><code>just check</code> runs the formatter, linter, analyzer and all tests. Without
-<a href="https://just.systems/">just</a>, the commands are in the <code>Justfile</code>.</p>
-<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
-<p><code>tests/corpus</code> is a small Laravel application, analyzed by the real Mago binary.
-<code>Mago\confirm()</code> asserts an inferred type, and <code>@mago-expect</code> an error:</p>
+<p>That second command runs everything CI does. Don't have
+<a href="https://just.systems/">just</a>? Open the <code>Justfile</code> and run the commands
+yourself, there's nothing magic in there.</p>
+<h2 id="adding-a-test">Adding a test<a class="headerlink" href="#adding-a-test" title="Permanent link">&para;</a></h2>
+<p>There's a small Laravel app in <code>tests/corpus</code>, and the tests are simply Mago
+analyzing it. To say what a type should be, use <code>Mago\confirm()</code>. To say that a
+line should fail, use <code>@mago-expect</code>:</p>
 <div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">\Mago\confirm</span><span class="p">(</span><span class="nx">User</span><span class="o">::</span><span class="na">find</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'App\Models\User|null'</span><span class="p">);</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">// @mago-expect analysis:too-few-arguments</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">();</span>
 </span></code></pre></div>
-<p>Any change to what the extension infers should come with a line there.</p>
-<h2 id="how-types-get-to-mago">How types get to Mago<a class="headerlink" href="#how-types-get-to-mago" title="Permanent link">&para;</a></h2>
-<p>From cheapest to most expensive, so prefer the first that works:</p>
+<p>If you change what the extension understands, add a line there to show it.</p>
+<h2 id="where-does-my-change-go">Where does my change go?<a class="headerlink" href="#where-does-my-change-go" title="Permanent link">&para;</a></h2>
+<p>There are three ways to teach Mago something. Try them in this order, because
+the first ones cost nothing while the analysis runs:</p>
 <ol>
-<li><strong>Patches</strong> in <code>patches/</code> refine Laravel's own PHPDoc. Mago reads them
-   natively, so they cost nothing at runtime.</li>
-<li><strong>Stubs</strong> in <code>stubs/</code> describe the queries a model forwards. The extension
-   adds them when the analysis starts.</li>
-<li><strong>Providers</strong> in <code>src/Analyzer/Providers</code> answer questions about your
-   application while it is analyzed.</li>
+<li><strong><code>patches/</code></strong> corrects the types on Laravel's own classes.</li>
+<li><strong><code>stubs/</code></strong> lists the query methods you can call on a model.</li>
+<li><strong><code>src/Analyzer/Providers</code></strong> is for everything that depends on the app being
+   analyzed, like its columns or its config.</li>
 </ol>
-<h2 id="generated-files">Generated files<a class="headerlink" href="#generated-files" title="Permanent link">&para;</a></h2>
-<p><code>patches/</code> and <code>stubs/</code> are generated from the stubs of phpstan-laravel. Fix
-types there, then run this for each supported Laravel version:</p>
+<h2 id="changing-a-framework-type">Changing a framework type<a class="headerlink" href="#changing-a-framework-type" title="Permanent link">&para;</a></h2>
+<p>Don't edit <code>patches/</code> or <code>stubs/</code> by hand, as they're generated. Fix the type in
+the phpstan-laravel stubs, so both projects benefit, and then regenerate:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>just<span class="w"> </span>sync-patches<span class="w"> </span>../phpstan-laravel/stubs<span class="w"> </span>&lt;oldest&gt;/vendor/autoload.php
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>just<span class="w"> </span>sync-queries<span class="w"> </span>&lt;newest&gt;/vendor/autoload.php
 </span></code></pre></div>
-<p><code>&lt;oldest&gt;</code> and <code>&lt;newest&gt;</code> are projects with the oldest and newest supported
-release of that version. Mago rejects a patch for a method the installed release
-does not have, so patches must come from the oldest.</p>
-<h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
+<p>Here <code>&lt;oldest&gt;</code> and <code>&lt;newest&gt;</code> are projects on the oldest and newest Laravel
+release we support. Do this once for each major version.</p>
+<p>Why the oldest for patches? Because Mago complains when a patch mentions a
+method that doesn't exist yet in the version you have installed.</p>
+<h2 id="working-on-these-docs">Working on these docs<a class="headerlink" href="#working-on-these-docs" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>just<span class="w"> </span>docs
 </span></code></pre></div>
 
