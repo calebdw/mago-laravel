@@ -29,6 +29,7 @@ use function explode;
 use function implode;
 use function is_a;
 use function str_ends_with;
+use function strlen;
 use function substr;
 
 final class ModelRelationHelper
@@ -41,13 +42,18 @@ final class ModelRelationHelper
 
     public function getProperty(string $class, string $property, Codebase $codebase): ?PropertyType
     {
-        if (str_ends_with($property, '_count')) {
-            $relation = substr($property, 0, -6);
+        // `withCount('posts')` and `withExists('posts')` add these.
+        foreach (['_count' => Type::nonNegativeInt(), '_exists' => Type::bool()] as $suffix => $type) {
+            if (!str_ends_with($property, $suffix)) {
+                continue;
+            }
+
+            $relation = substr($property, 0, -strlen($suffix));
             $exists =
                 $this->getRelations($class, Str::camel($relation), $codebase) !== []
                 || $this->getRelations($class, $relation, $codebase) !== [];
 
-            return $exists ? new PropertyType(Type::nonNegativeInt()) : null;
+            return $exists ? new PropertyType($type) : null;
         }
 
         $types = [];

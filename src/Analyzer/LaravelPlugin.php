@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer;
 
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
@@ -138,6 +139,7 @@ final class LaravelPlugin implements Plugin
         $calls = new BuilderCallHelper($builderHelper, $methods, new DynamicWhereHelper($modelHelper, $schema));
         $declaredReturnType = new DeclaredReturnType($builderHelper);
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
+        $registry->registerIssueFilterHook(new ResourceOverrideFilter());
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
         $columns = new ColumnHelper($properties);

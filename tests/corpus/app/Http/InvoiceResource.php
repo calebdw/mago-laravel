@@ -18,6 +18,10 @@ final class InvoiceResource extends JsonResource
         \Mago\confirm($this->ownerLabel, 'string');
 
         // @mago-expect analysis:non-documented-property
+        \Mago\confirm($this->resource, 'App\Models\Invoice');
+        $this->resource->load('owner');
+        \Mago\confirm($this->resource->owner, 'App\Models\User|null');
+
         return ['total' => $this->total, 'typo' => $this->totl];
     }
 }

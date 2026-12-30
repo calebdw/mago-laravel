@@ -52,6 +52,7 @@ function relations(User $user, Post $post): void
 {
     \Mago\confirm($user->posts, 'App\Models\PostCollection<int, App\Models\Post>');
     \Mago\confirm($user->posts_count, 'non-negative-int');
+    \Mago\confirm($user->posts_exists, 'bool');
     \Mago\confirm($user->latestPost, 'App\Models\Post|null');
     \Mago\confirm($post->user, 'App\Models\User|null');
 }

@@ -114,3 +114,25 @@ public function members(): BelongsToMany
     return $this->belongsToMany(User::class)->using(Membership::class);
 }
 ```
+
+## API resources
+
+Tell a resource which model it wraps, and both `$this->title` and
+`$this->resource->title` get their types from it:
+
+```php
+/** @mixin Post */
+final class PostResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'title' => $this->title,                   // string
+            'author' => $this->resource->user?->name,  // string|null
+        ];
+    }
+}
+```
+
+If you have your own base resource with a template, `@extends BaseResource<Post>`
+works as well. So does `@property Post $resource`.

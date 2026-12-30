@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -49,6 +50,10 @@ final class ResourcePropertyProvider implements PropertyTypeProvider
         $wrapped = $this->getWrapped($class, $codebase);
         if ($wrapped === []) {
             return new PropertyType(Type::mixed());
+        }
+
+        if ($property === 'resource') {
+            return new PropertyType(TypeParser::plainObject($wrapped[0]), Type::mixed());
         }
 
         foreach ($wrapped as $candidate) {

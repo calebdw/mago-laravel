@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Generator\ModelQueriesGenerator;
 use CalebDW\MagoLaravel\Generator\PatchIndex;
 use CalebDW\MagoLaravel\Support\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\HigherOrderCollectionProxy;
 use Mago\Sdk\Analyzer\InitializationContext;
 use Mago\Sdk\Analyzer\InitializationHook;
@@ -52,6 +53,17 @@ final class AddStubs implements InitializationHook
                 '/^ \* @mixin .*\R/m',
                 replacement: '',
                 subject: $this->read((string) (new ReflectionClass(HigherOrderCollectionProxy::class))->getFileName()),
+            ),
+        );
+
+        // Mago does not ask for the type of a declared property at the start of a
+        // method, and all that is declared for this one is `mixed`.
+        $context->addStub(
+            'JsonResource.php',
+            (string) preg_replace(
+                ['/^\h+public \$resource;\R/m', '/\(public \$resource\)/'],
+                replacement: ['', '(\$resource)'],
+                subject: $this->read((string) (new ReflectionClass(JsonResource::class))->getFileName()),
             ),
         );
 
