@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Support\BuilderCall;
-use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use CalebDW\MagoLaravel\Support\MethodHelper;
 use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\CallableSignatureProvider;
 use Mago\Sdk\Analyzer\CallableSignatureProviderContext;
@@ -39,7 +39,7 @@ final class ModelCounterProvider implements CallableSignatureProvider, MethodRet
     ];
 
     public function __construct(
-        private readonly BuilderCallHelper $calls,
+        private readonly MethodHelper $methods,
     ) {}
 
     public function getTargets(): array
@@ -65,7 +65,7 @@ final class ModelCounterProvider implements CallableSignatureProvider, MethodRet
         $model = $invocation->receiverType->atomicTypes[0] ?? null;
 
         return $model instanceof NamedObjectType && is_a($model->name, Model::class, allow_string: true)
-            ? $this->calls->findModelMethod($model, $invocation->name, $codebase)
+            ? $this->methods->findModelMethod($model, $invocation->name, $codebase)
             : null;
     }
 }

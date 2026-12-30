@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Support\BuilderCall;
-use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
+use CalebDW\MagoLaravel\Support\MethodHelper;
 use Faker\Generator;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Manager;
@@ -34,7 +34,7 @@ final class DelegatedCallProvider implements
 {
     public function __construct(
         private readonly DelegateHelper $delegates,
-        private readonly BuilderCallHelper $calls,
+        private readonly MethodHelper $methods,
     ) {}
 
     public function getTargets(): array
@@ -67,6 +67,6 @@ final class DelegatedCallProvider implements
 
         $method = $this->delegates->findMethod($receiver->name, $invocation->name, $codebase);
 
-        return $method === null ? null : $this->calls->describe($method, $receiver, $codebase);
+        return $method === null ? null : $this->methods->describe($method, $receiver, $codebase);
     }
 }

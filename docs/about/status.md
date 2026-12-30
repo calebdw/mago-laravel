@@ -10,6 +10,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - Scopes, soft deletes, and your own builders and collections
 - The query inside `whereHas('posts', fn ($query) => ...)` and friends
 - `pluck()`, `value()` and `config()`
+- Shortcuts like `$users->map->name` and `$users->each->delete()`
+- Your own pivot classes
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
 - API and Nova resources that read from the model they wrap
@@ -22,7 +24,6 @@ Here's where things stand, so you can decide if it's ready for you.
 **Not yet:**
 
 - `$request->validated()`
-- Shortcuts like `$users->map->name`
 - Checking that the column in `whereEmail()` exists
 - Most of phpstan-laravel's rules. [Two of them](../reference/rules.md) are here
 

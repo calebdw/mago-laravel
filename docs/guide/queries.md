@@ -143,3 +143,14 @@ you'll get your collection back everywhere Laravel hands you one:
 Post::all();            // PostCollection<int, App\Models\Post>
 $user->posts()->get();  // PostCollection<int, App\Models\Post>
 ```
+
+## Shortcuts on collections
+
+Laravel's `map->name` style works for properties and methods:
+
+```php
+$users->map->email;                 // Collection<int, string|null>
+$users->each->delete();             // Collection<int, App\Models\User>
+$users->reject->is_admin->first();  // App\Models\User|null
+$users->flatMap->posts;             // Collection<array-key, App\Models\Post>
+```

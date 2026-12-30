@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\EffectiveCallableSignature;
 use Mago\Sdk\Analyzer\Metadata\FunctionLikeMetadata;
-use Mago\Sdk\Analyzer\Metadata\MetadataFlags;
-use Mago\Sdk\Analyzer\Metadata\ParameterMetadata;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\AtomicType;
 use Mago\Sdk\Analyzer\Type\CallableParameter;
@@ -21,7 +19,6 @@ use Mago\Sdk\Analyzer\Type\GenericParameterType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\Visibility;
 
-use function array_map;
 use function array_slice;
 use function class_uses_recursive;
 use function in_array;
@@ -46,6 +43,7 @@ final class BuilderCallHelper
 
     public function __construct(
         private readonly ModelBuilderHelper $builderHelper,
+        private readonly MethodHelper $methods,
     ) {}
 
     /** @param string $method In lowercase, as Mago reports every method name. */
@@ -102,22 +100,6 @@ final class BuilderCallHelper
             : null;
     }
 
-    /** Describes a method the model itself has, whether it is public or not. */
-    public function findModelMethod(NamedObjectType $model, string $method, Codebase $codebase): ?BuilderCall
-    {
-        $metadata = $codebase->getDeclaringMethod(Model::class, $method);
-
-        return $metadata === null ? null : $this->describe($metadata, $model, $codebase);
-    }
-
-    public function describe(FunctionLikeMetadata $method, NamedObjectType $receiver, Codebase $codebase): BuilderCall
-    {
-        return new BuilderCall(
-            $this->getSignature($method->originalName, $method->parameters, $receiver, $codebase),
-            $method->returnType->type ?? Type::mixed(),
-        );
-    }
-
     public function findScope(NamedObjectType $model, string $method, Type $forwarder, Codebase $codebase): ?BuilderCall
     {
         $scope = $codebase->getDeclaringMethod($model->name, 'scope' . ucfirst($method));
@@ -129,7 +111,7 @@ final class BuilderCallHelper
         }
 
         return new BuilderCall(
-            $this->getSignature($method, array_slice($scope->parameters, offset: 1), $model, $codebase),
+            $this->methods->getSignature($method, array_slice($scope->parameters, offset: 1), $model, $codebase),
             $forwarder,
         );
     }
@@ -169,10 +151,10 @@ final class BuilderCallHelper
         $returnType = $metadata->returnType?->type;
 
         return new BuilderCall(
-            $this->getSignature($method, $metadata->parameters, $model, $codebase),
+            $this->methods->getSignature($method, $metadata->parameters, $model, $codebase),
             $returnType === null || $this->returnsItself($returnType, $builder)
                 ? $forwarder
-                : $this->specialize($returnType, $model, $codebase),
+                : $this->methods->specialize($returnType, $model, $codebase),
         );
     }
 
@@ -231,32 +213,5 @@ final class BuilderCallHelper
             new CallableParameter('$value', Type::mixed()),
             new CallableParameter('$values', Type::mixed(), variadic: true),
         ], displayName: 'Builder::' . $method), $forwarder);
-    }
-
-    /** @param list<ParameterMetadata> $parameters */
-    private function getSignature(
-        string $method,
-        array $parameters,
-        NamedObjectType $model,
-        Codebase $codebase,
-    ): EffectiveCallableSignature {
-        return new EffectiveCallableSignature(
-            array_map(
-                fn(ParameterMetadata $parameter): CallableParameter => new CallableParameter(
-                    $parameter->name,
-                    $parameter->type === null ? null : $this->specialize($parameter->type->type, $model, $codebase),
-                    byReference: $parameter->flags->contains(MetadataFlags::BY_REFERENCE),
-                    variadic: $parameter->flags->contains(MetadataFlags::VARIADIC),
-                    hasDefault: $parameter->flags->contains(MetadataFlags::HAS_DEFAULT),
-                ),
-                $parameters,
-            ),
-            displayName: 'Builder::' . $method,
-        );
-    }
-
-    private function specialize(Type $type, NamedObjectType $model, Codebase $codebase): Type
-    {
-        return $this->builderHelper->specialize($type, ['TModel' => Type::fromAtomic($model)], $codebase);
     }
 }

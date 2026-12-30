@@ -104,3 +104,13 @@ $post->user;         // App\Models\User|null
 ```
 
 If a model has its own collection class, that's what you'll get back.
+
+Do you have your own pivot model? Name it third, and `pivot` knows your methods:
+
+```php
+/** @return BelongsToMany<User, $this, Membership> */
+public function members(): BelongsToMany
+{
+    return $this->belongsToMany(User::class)->using(Membership::class);
+}
+```

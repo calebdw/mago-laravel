@@ -77,6 +77,10 @@ final class ColumnHelper
             return $this->properties->getReadType($row->name, $column, $codebase);
         }
 
+        if ($row instanceof NamedObjectType) {
+            return $codebase->getDeclaringProperty($row->name, '$' . $column)?->type?->type;
+        }
+
         if ($row instanceof KeyedArrayType) {
             foreach ($row->knownItems ?? [] as $item) {
                 if ((string) $item->key->value === $column) {

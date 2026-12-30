@@ -8,15 +8,19 @@ use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ObjectProperty;
+use Mago\Sdk\Analyzer\Type\ObjectShapeType;
 
 use function count;
 use function explode;
@@ -88,6 +92,36 @@ final class ModelRelationHelper
         return $relations;
     }
 
+    /** Only a pivot of the application's own, as every model is taken to have a plain one. */
+    private function addPivot(NamedObjectType $model, NamedObjectType $relation): NamedObjectType
+    {
+        $pivot = $relation->parameters[2] ?? null;
+        $class = $pivot->atomicTypes[0] ?? null;
+        if (
+            $pivot === null
+            || !is_a($relation->name, BelongsToMany::class, allow_string: true)
+            || !$class instanceof NamedObjectType
+            || $class->name === Pivot::class
+        ) {
+            return $model;
+        }
+
+        $accessor = ($relation->parameters[3] ?? null)?->getLiteralString() ?? 'pivot';
+
+        return new NamedObjectType(
+            $model->name,
+            $model->parameters,
+            $model->variances,
+            $model->static,
+            $model->isThis,
+            [
+                ...($model->intersections ?? []),
+                new ObjectShapeType([new ObjectProperty($accessor, optional: false, type: $pivot)], sealed: false),
+            ],
+            $model->remappedParameters,
+        );
+    }
+
     private function getResultType(NamedObjectType $relation, Codebase $codebase): Type
     {
         $related = $relation->parameters[0] ?? Type::namedObject(Model::class);
@@ -101,7 +135,7 @@ final class ModelRelationHelper
         $types = [];
         foreach ($related->atomicTypes as $model) {
             $types[] = $model instanceof NamedObjectType && is_a($model->name, Model::class, allow_string: true)
-                ? $this->builderHelper->getCollectionType($model, $codebase)
+                ? $this->builderHelper->getCollectionType($this->addPivot($model, $relation), $codebase)
                 : Type::namedObject(Collection::class, Type::int(), Type::namedObject(Model::class));
         }
 

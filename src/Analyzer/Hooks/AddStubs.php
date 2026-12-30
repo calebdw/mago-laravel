@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Generator\ModelQueriesGenerator;
 use CalebDW\MagoLaravel\Generator\PatchIndex;
 use CalebDW\MagoLaravel\Support\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HigherOrderCollectionProxy;
 use Mago\Sdk\Analyzer\InitializationContext;
 use Mago\Sdk\Analyzer\InitializationHook;
 use ReflectionClass;
@@ -42,6 +43,16 @@ final class AddStubs implements InitializationHook
         $context->addStub(
             'CountedFactory.php',
             "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",
+        );
+
+        // Its mixins claim that `$users->each->delete()` returns what `delete()` does.
+        $context->addStub(
+            'HigherOrderCollectionProxy.php',
+            (string) preg_replace(
+                '/^ \* @mixin .*\R/m',
+                replacement: '',
+                subject: $this->read((string) (new ReflectionClass(HigherOrderCollectionProxy::class))->getFileName()),
+            ),
         );
 
         if ($this->forwardModelCalls) {
