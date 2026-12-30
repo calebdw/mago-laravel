@@ -33,7 +33,8 @@ use function method_exists;
  */
 final class ModelCallProvider implements CallableSignatureProvider, MethodReturnTypeProvider
 {
-    private const QUERIES = 'CalebDW\MagoLaravel\Stubs\ModelQueries';
+    /** The generated class with the queries a model forwards. */
+    public const QUERIES = 'CalebDW\MagoLaravel\Stubs\ModelQueries';
 
     /** @var array<string, bool> */
     private array $overridden = [];

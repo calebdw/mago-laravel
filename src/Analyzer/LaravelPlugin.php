@@ -10,8 +10,11 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Providers\ArtisanCommandProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
 use CalebDW\MagoLaravel\Schema\SchemaDumpParser;
@@ -20,12 +23,15 @@ use CalebDW\MagoLaravel\Schema\Type\PostgresDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Schema\Type\SqlDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Support\Application;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
+use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use Mago\Sdk\Analyzer\Plugin;
@@ -62,12 +68,11 @@ final class LaravelPlugin implements Plugin
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new ForwardModelCalls($this->application));
-        $registry->registerPropertyTypeProvider(
-            new ModelPropertyProvider(
-                new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
-                new ModelRelationHelper($builderHelper),
-            ),
+        $properties = new ModelPropertyResolver(
+            new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
+            new ModelRelationHelper($builderHelper),
         );
+        $registry->registerPropertyTypeProvider(new ModelPropertyProvider($properties));
         $registry->enableProviderMemoization();
 
         $calls = new BuilderCallHelper($builderHelper);
@@ -81,6 +86,11 @@ final class LaravelPlugin implements Plugin
             $builderHelper,
             $declaredReturnType,
         ));
+        $registry->registerMethodReturnTypeProvider(new PluckProvider($calls, new ColumnHelper($properties)));
+
+        $config = new ConfigHelper($this->application);
+        $registry->registerFunctionReturnTypeProvider(new ConfigFunctionProvider($config));
+        $registry->registerMethodReturnTypeProvider(new ConfigMethodProvider($config));
     }
 
     private function createSchema(ModelHelper $modelHelper): ModelSchema
