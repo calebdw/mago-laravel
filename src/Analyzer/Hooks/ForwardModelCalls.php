@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 
+use CalebDW\MagoLaravel\Generator\ModelQueriesGenerator;
+use CalebDW\MagoLaravel\Generator\PatchIndex;
 use CalebDW\MagoLaravel\Support\Application;
 use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\InitializationContext;
@@ -14,7 +16,7 @@ use RuntimeException;
 use function dirname;
 use function explode;
 use function file_get_contents;
-use function is_file;
+use function is_dir;
 use function preg_replace;
 
 /**
@@ -35,8 +37,8 @@ final class ForwardModelCalls implements InitializationHook
         $this->application->boot();
 
         $major = explode('.', \Illuminate\Foundation\Application::VERSION)[0];
-        $queries = dirname(__DIR__, levels: 3) . '/stubs/laravel-' . $major . '/ModelQueries.php';
-        if (!is_file($queries)) {
+        $patches = dirname(__DIR__, levels: 3) . '/patches/laravel-' . $major;
+        if (!is_dir($patches)) {
             throw new RuntimeException('Laravel ' . $major . ' is not supported yet.');
         }
 
@@ -53,7 +55,7 @@ final class ForwardModelCalls implements InitializationHook
         }
 
         $context->addStub('Model.php', $model);
-        $context->addStub('ModelQueries.php', $this->read($queries));
+        $context->addStub('ModelQueries.php', (new ModelQueriesGenerator(new PatchIndex($patches)))->generate());
         $context->addStub(
             'CountedFactory.php',
             "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",

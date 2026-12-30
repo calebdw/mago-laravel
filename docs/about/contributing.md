@@ -28,29 +28,35 @@ If you change what the extension understands, add a line there to show it.
 
 ## Where does my change go?
 
-There are three ways to teach Mago something. Try them in this order, because
-the first ones cost nothing while the analysis runs:
+There are two places to teach Mago something. Try the first one first, because it
+costs nothing while the analysis runs:
 
 1. **`patches/`** corrects the types on Laravel's own classes.
-2. **`stubs/`** lists the query methods you can call on a model.
-3. **`src/Analyzer/Providers`** is for everything that depends on the app being
+2. **`src/Analyzer/Providers`** is for everything that depends on the app being
    analyzed, like its columns or its config.
+
+Coming from PHPStan? What PHPStan calls a stub, Mago calls a patch. The one
+difference is that a patch can't add anything, only correct what's already there.
+
+You won't find the query methods of a model anywhere, like `where()` in
+`User::where()`. Laravel forwards those to a query builder, so we read them from
+the builder of whichever Laravel is installed. A new method in Laravel works
+right away.
 
 ## Changing a framework type
 
-Don't edit `patches/` or `stubs/` by hand, as they're generated. Fix the type in
-the phpstan-laravel stubs, so both projects benefit, and then regenerate:
+Don't edit `patches/` by hand, as it's generated. Fix the type in the
+phpstan-laravel stubs, so both projects benefit, and then regenerate:
 
 ```bash
 just sync-patches ../phpstan-laravel/stubs <oldest>/vendor/autoload.php
-just sync-queries <newest>/vendor/autoload.php
 ```
 
-Here `<oldest>` and `<newest>` are projects on the oldest and newest Laravel
-release we support. Do this once for each major version.
+Here `<oldest>` is a project on the oldest Laravel release we support. Do this
+once for each major version.
 
-Why the oldest for patches? Because Mago complains when a patch mentions a
-method that doesn't exist yet in the version you have installed.
+Why the oldest? Because Mago complains when a patch mentions a method that
+doesn't exist yet in the version you have installed.
 
 ## Working on these docs
 

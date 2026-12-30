@@ -33,7 +33,7 @@ use function method_exists;
  */
 final class ModelCallProvider implements CallableSignatureProvider, MethodReturnTypeProvider
 {
-    /** The generated class with the queries a model forwards. */
+    /** The class, generated during the analysis, with the queries a model forwards. */
     public const QUERIES = 'CalebDW\MagoLaravel\Stubs\ModelQueries';
 
     /** @var array<string, bool> */
