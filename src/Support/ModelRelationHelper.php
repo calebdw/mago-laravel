@@ -53,7 +53,7 @@ final class ModelRelationHelper
     private function getRelations(string $class, string $method, Codebase $codebase): array
     {
         $relations = [];
-        foreach ($codebase->getMethod($class, $method)?->returnType?->type->atomicTypes ?? [] as $atomicType) {
+        foreach ($codebase->getDeclaringMethod($class, $method)?->returnType?->type->atomicTypes ?? [] as $atomicType) {
             if (
                 !$atomicType instanceof NamedObjectType || !is_a($atomicType->name, Relation::class, allow_string: true)
             ) {

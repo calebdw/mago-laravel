@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use App\Models\Invoice;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Invoice */
+final class InvoiceResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        \Mago\confirm($this->total, 'int');
+        \Mago\confirm($this->ownerLabel, 'string');
+
+        // @mago-expect analysis:non-documented-property
+        return ['total' => $this->total, 'typo' => $this->totl];
+    }
+}

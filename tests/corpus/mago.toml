@@ -2,7 +2,7 @@ version = "1"
 php-version = "8.3"
 
 [source]
-paths = ["src", "app"]
+paths = ["src", "app", "database/factories"]
 includes = ["../../vendor"]
 patches = ["../../patches/laravel-13"]
 

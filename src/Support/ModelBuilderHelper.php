@@ -35,6 +35,7 @@ final class ModelBuilderHelper
 
     public function __construct(
         private readonly ModelHelper $modelHelper,
+        private readonly ExtendsHelper $extends,
     ) {}
 
     /** @return class-string<Builder<Model>> */
@@ -47,6 +48,14 @@ final class ModelBuilderHelper
     public function getCollectionClass(string $model): string
     {
         return $this->collections[$model] ??= $this->resolveCollectionClass($model);
+    }
+
+    /** Finds the model of a builder that names it in `@extends` instead of a template. */
+    public function getModelOfBuilder(string $builder): ?string
+    {
+        $model = $this->extends->getArgument($builder, Builder::class);
+
+        return $model !== null && is_a($model, Model::class, allow_string: true) ? $model : null;
     }
 
     public function isCustomized(string $model): bool

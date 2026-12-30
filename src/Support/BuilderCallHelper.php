@@ -86,6 +86,12 @@ final class BuilderCallHelper
             return null;
         }
 
+        if (($receiver->parameters ?? []) === [] && is_a($receiver->name, Builder::class, allow_string: true)) {
+            $model = $this->builderHelper->getModelOfBuilder($receiver->name);
+
+            return $model === null ? null : new NamedObjectType($model, null, null, false, false, null, false);
+        }
+
         $model = $receiver->parameters[0]->atomicTypes[0] ?? null;
         if ($model instanceof GenericParameterType) {
             $model = $model->constraint->atomicTypes[0];

@@ -7,12 +7,12 @@ namespace App\Models;
 use App\Casts\Reversed;
 use App\Status;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /** @property numeric-string $documented */
-class User extends Model
+class User extends Authenticatable
 {
     /** @return HasMany<Post, $this> */
     public function posts(): HasMany

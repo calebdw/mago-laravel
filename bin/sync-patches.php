@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Builder;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Name\FullyQualified;
@@ -67,6 +68,8 @@ function convert_types(string $doc): string
             ...$arguments,
         ),
     );
+    // Mago does not resolve a condition within a parameter.
+    $doc = (string) preg_replace('/\(\$operator is null \? static : [^)]+\)/', 'static', $doc);
     $doc = replace_generic($doc, 'model-property', static fn(array $_): string => 'string');
     $doc = replace_generic($doc, 'eager-load-of', static fn(array $_): string => 'array<array-key, mixed>|string');
     $doc = replace_generic(
@@ -123,6 +126,16 @@ $visitor = new class extends NodeVisitorAbstract {
             $this->dropped[] = $name;
 
             return NodeVisitor::REMOVE_NODE;
+        }
+
+        // Without it, the macros of Eloquent look like those of the query it mixes in.
+        if ($name === Builder::class) {
+            $doc = $node->getDocComment()?->getText() ?? "/**\n */";
+            $node->setDocComment(new Doc((string) preg_replace(
+                '#\s*\*/$#',
+                "\n * @method static void macro(string \$name, object|callable \$macro)\n */",
+                $doc,
+            )));
         }
 
         /** @var class-string $name */

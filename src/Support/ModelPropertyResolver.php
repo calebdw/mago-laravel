@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Support;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphPivot;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
@@ -54,6 +57,19 @@ final class ModelPropertyResolver
             $this->propertyHelper->getAccessor($class, $property, $codebase)
             ?? $this->propertyHelper->getColumn($class, $property, $codebase)
             ?? $this->relationHelper->getProperty($class, $property, $codebase)
+            ?? $this->getDynamic($class, $property)
         );
+    }
+
+    /** Neither a pivot nor the base model says which attributes it has. */
+    private function getDynamic(string $class, string $property): ?PropertyType
+    {
+        return match (true) {
+            $class === Model::class, $class === Pivot::class, $class === MorphPivot::class => new PropertyType(
+                Type::mixed(),
+            ),
+            $property === 'pivot' => new PropertyType(Type::namedObject(Pivot::class)),
+            default => null,
+        };
     }
 }

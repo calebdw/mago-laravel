@@ -8,13 +8,15 @@ Here's where things stand, so you can decide if it's ready for you.
 - Queries that start from a model, like `User::where()`
 - Scopes, soft deletes, and your own builders and collections
 - `pluck()`, `value()` and `config()`
+- Factories, including your own states and `hasPosts()`
+- `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
+- API and Nova resources that read from the model they wrap
+- Macros and mixins, including `$this` inside them
 - Typed collections, builders and relations throughout the framework
 - `$this` inside `Artisan::command()`
 
 **Not yet:**
 
-- Macros
-- Model factories
 - `$request->validated()`
 - Shortcuts like `$users->map->name`
 - Checking that the column in `whereEmail()` exists

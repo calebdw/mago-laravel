@@ -7,6 +7,7 @@ namespace Illuminate\Database\Eloquent;
  * @property-read static $orWhere
  * @property-read static $whereNot
  * @property-read static $orWhereNot
+ * @method static void macro(string $name, object|callable $macro)
  */
 class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
 {
@@ -612,7 +613,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
     /**
      * Add a basic where clause to the query.
      *
-     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  (\Closure(static): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
      * @param  mixed  $operator
      * @param  mixed  $value
      * @param  string  $boolean
@@ -624,7 +625,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
     /**
      * Add an "or where" clause to the query.
      *
-     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  (\Closure(static): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
      * @param  mixed  $operator
      * @param  mixed  $value
      * @return $this
@@ -635,7 +636,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
     /**
      * Add a basic where clause to the query, and return the first result.
      *
-     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  (\Closure(static): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
      * @param  mixed  $operator
      * @param  mixed  $value
      * @param  string  $boolean
@@ -647,7 +648,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
     /**
      * Add a basic "where not" clause to the query.
      *
-     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  (\Closure(static): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
      * @param  mixed  $operator
      * @param  mixed  $value
      * @param  string  $boolean
@@ -659,7 +660,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
     /**
      * Add an "or where not" clause to the query.
      *
-     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  (\Closure(static): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
      * @param  mixed  $operator
      * @param  mixed  $value
      * @return $this

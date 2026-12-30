@@ -34,7 +34,7 @@ final class ModelPropertyHelper
 
     public function getAccessor(string $class, string $property, Codebase $codebase): ?PropertyType
     {
-        $method = $codebase->getMethod($class, Str::camel($property));
+        $method = $codebase->getDeclaringMethod($class, Str::camel($property));
 
         if ($method !== null && $method->visibility === Visibility::Protected && !$method->static) {
             foreach ($method->returnType?->type->atomicTypes ?? [] as $atomicType) {
@@ -44,7 +44,7 @@ final class ModelPropertyHelper
             }
         }
 
-        $legacy = $codebase->getMethod($class, 'get' . Str::studly($property) . 'Attribute');
+        $legacy = $codebase->getDeclaringMethod($class, 'get' . Str::studly($property) . 'Attribute');
         if ($legacy === null) {
             return null;
         }

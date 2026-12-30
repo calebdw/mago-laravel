@@ -8,13 +8,22 @@ use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Providers\ArtisanCommandProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\AuthFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\AuthMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\FindProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
 use CalebDW\MagoLaravel\Schema\SchemaDumpParser;
@@ -22,17 +31,21 @@ use CalebDW\MagoLaravel\Schema\Sql\SqlParserManager;
 use CalebDW\MagoLaravel\Schema\Type\PostgresDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Schema\Type\SqlDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Support\Application;
+use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
+use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
+use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
+use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use Mago\Sdk\Analyzer\Plugin;
 use Mago\Sdk\Analyzer\PluginDefinition;
@@ -64,7 +77,8 @@ final class LaravelPlugin implements Plugin
     public function register(PluginRegistry $registry): void
     {
         $modelHelper = new ModelHelper($this->application);
-        $builderHelper = new ModelBuilderHelper($modelHelper);
+        $extends = new ExtendsHelper();
+        $builderHelper = new ModelBuilderHelper($modelHelper, $extends);
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new ForwardModelCalls($this->application));
@@ -79,7 +93,22 @@ final class LaravelPlugin implements Plugin
         $declaredReturnType = new DeclaredReturnType($builderHelper);
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
+        $macros = new MacroHelper($this->application, $builderHelper);
+        $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
+        // Laravel looks for a macro before it looks for a scope.
+        $registry->registerMethodReturnTypeProvider(
+            new MacroProvider($macros, new ReflectionTypeHelper(), $builderHelper),
+        );
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new FactoryProvider());
+        $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
+        $registry->registerPropertyTypeProvider(new RequestPropertyProvider());
+        $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $extends));
+
+        $auth = new AuthHelper($this->application);
+        $registry->registerFunctionReturnTypeProvider(new AuthFunctionProvider($auth));
+        $registry->registerMethodReturnTypeProvider(new AuthMethodProvider($auth));
         $registry->registerMethodReturnTypeProvider(new ModelCallProvider($calls, $builderHelper, $declaredReturnType));
         $registry->registerMethodReturnTypeProvider(new CollectionCallProvider(
             $calls,
