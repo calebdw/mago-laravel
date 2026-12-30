@@ -27,11 +27,14 @@ final class PresetTest extends TestCase
         foreach ($versions as $version) {
             $preset = (string) file_get_contents($root . '/presets/' . $version . '.toml');
 
+            self::assertStringContainsString('"vendor/calebdw/mago-laravel/stubs"', $preset);
+            self::assertFileExists($root . '/stubs/' . $version . '/ModelQueries.php');
+
             foreach ($versions as $other) {
                 $setting = $other === $version ? 'patches' : 'excludes';
 
                 self::assertStringContainsString(
-                    $setting . ' = ["vendor/calebdw/mago-laravel/patches/' . $other . '"]',
+                    $setting . ' = ["vendor/calebdw/mago-laravel/patches/' . $other . '"',
                     $preset,
                 );
             }

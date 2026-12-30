@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Tag extends Model
 {
+    /** @var list<string> */
+    protected $fillable = ['name'];
+
+    /** @var string[] */
+    protected $hidden = ['secret'];
+
+    /**
+     * @mago-expect analysis:incompatible-property-type
+     *
+     * @var int
+     */
+    protected $visible = 1;
+
     public static function find(int $id): string
     {
         return 'tag-' . $id;

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer;
 
+use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
+use CalebDW\MagoLaravel\Analyzer\Providers\ArtisanCommandProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
@@ -70,6 +72,8 @@ final class LaravelPlugin implements Plugin
 
         $calls = new BuilderCallHelper($builderHelper);
         $declaredReturnType = new DeclaredReturnType($builderHelper);
+        $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
+        $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls));
         $registry->registerMethodReturnTypeProvider(new ModelCallProvider($calls, $builderHelper, $declaredReturnType));
         $registry->registerMethodReturnTypeProvider(new CollectionCallProvider(
