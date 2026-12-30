@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Support;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
+use CalebDW\MagoLaravel\Validation\Rules;
 use CalebDW\MagoLaravel\Validation\RulesReader;
 use CalebDW\MagoLaravel\Validation\ShapeBuilder;
+use CalebDW\MagoLaravel\Validation\TypeRulesReader;
 use Illuminate\Foundation\Http\FormRequest;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\ArrayItem;
@@ -33,6 +35,7 @@ final class ValidationHelper
 
     public function __construct(
         private readonly RulesReader $rules,
+        private readonly TypeRulesReader $typeRules,
         private readonly ShapeBuilder $builder,
     ) {}
 
@@ -44,11 +47,22 @@ final class ValidationHelper
         }
 
         $rules = is_a($class, FormRequest::class, allow_string: true) ? $this->rules->read($class) : [];
-        $hasFields = array_filter($rules, static fn($return): bool => $return->fields !== []) !== [];
 
-        return $this->shapes[$class] = $hasFields
-            ? TypeParser::union(...array_map($this->builder->build(...), $rules))
-            : null;
+        return $this->shapes[$class] = $this->build($rules);
+    }
+
+    /** The data that passes rules like `['title' => 'required']`, or null when they cannot be read. */
+    public function getShapeOfRules(Type $rules): ?Type
+    {
+        return $this->build($this->typeRules->read($rules));
+    }
+
+    /** @param list<Rules> $rules */
+    private function build(array $rules): ?Type
+    {
+        $hasFields = array_filter($rules, static fn(Rules $set): bool => $set->fields !== []) !== [];
+
+        return $hasFields ? TypeParser::union(...array_map($this->builder->build(...), $rules)) : null;
     }
 
     /** The type of `$request->name`, which is null for a field that was not sent. */

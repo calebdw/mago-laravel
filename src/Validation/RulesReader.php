@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Validation;
 
-use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
-use CalebDW\MagoLaravel\Support\Application;
-use Illuminate\Contracts\Validation\Factory;
 use PhpParser\ConstExprEvaluationException;
 use PhpParser\Error;
 use PhpParser\Node;
@@ -21,7 +18,6 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\Parser;
 use ReflectionClass;
-use Throwable;
 
 use function count;
 use function file_get_contents;
@@ -36,15 +32,11 @@ use function method_exists;
  */
 final class RulesReader
 {
-    private ?bool $stripsArrays = null;
-
     public function __construct(
         private readonly Parser $parser,
-        private readonly Application $application,
         private readonly ExpressionReader $expressions,
-        private readonly RuleBranches $branches,
         private readonly RuleParser $rules,
-        private readonly ValueTypes $values,
+        private readonly FieldFactory $fields,
     ) {}
 
     /**
@@ -132,7 +124,7 @@ final class RulesReader
                 continue;
             }
 
-            $fields[$path] = $this->readField($item->value, $class);
+            $fields[$path] = $this->fields->create(...$this->rules->parseAll($item->value, $class));
         }
 
         return new Rules($fields, $open);
@@ -172,48 +164,5 @@ final class RulesReader
         $returns = $this->read($parent->getName());
 
         return count($returns) === 1 ? $returns[0] : null;
-    }
-
-    /** @param class-string $class */
-    private function readField(Expr $rules, string $class): Field
-    {
-        $isRequired = true;
-        $isNullable = false;
-        $isStrippable = false;
-        $isExcludable = false;
-        $types = [];
-        foreach ($this->branches->split($rules, $class) as $branch) {
-            $tokens = $this->rules->parse($branch, $class);
-            $isRequired = $isRequired && $tokens->isRequired();
-            $isNullable = $isNullable || $tokens->has('nullable');
-            $isStrippable = $isStrippable || $tokens->strippable;
-            $isExcludable = $isExcludable || $tokens->isExcludable();
-            if (!$tokens->has('exclude', 'missing')) {
-                $types[] = $this->values->getType($tokens);
-            }
-        }
-
-        return new Field(
-            type: TypeParser::union(...$types),
-            required: $isRequired,
-            nullable: $isNullable,
-            strippable: $isStrippable && $this->stripsArrays(),
-            excludable: $isExcludable,
-        );
-    }
-
-    /** Whether `validated()` leaves out the keys of an array that have no rules. An app can turn that off. */
-    private function stripsArrays(): bool
-    {
-        if ($this->stripsArrays === null) {
-            try {
-                $validator = $this->application->boot()->make(Factory::class)->make([], []);
-                $this->stripsArrays = (bool) ($validator->excludeUnvalidatedArrayKeys ?? true);
-            } catch (Throwable) {
-                $this->stripsArrays = true;
-            }
-        }
-
-        return $this->stripsArrays;
     }
 }

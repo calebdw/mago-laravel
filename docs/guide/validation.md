@@ -1,4 +1,4 @@
-# Form requests
+# Validation
 
 Your rules already say what the data looks like, so there's nothing to write
 twice:
@@ -29,6 +29,16 @@ $request->safe()->only(['title']);    // array{title: string}
 $request->title;                      // string
 ```
 
+It works without a form request too:
+
+```php
+$data = $request->validate(['title' => 'required|string']);
+// array{title: string}
+
+Validator::make($input, ['title' => 'required|string'])->validated();
+// array{title: string}
+```
+
 A few of these may surprise you, but it's what Laravel does:
 
 - **`integer` can still be a string.** A form sends `'5'`, and Laravel checks it
@@ -39,9 +49,9 @@ A few of these may surprise you, but it's what Laravel does:
 
 ## What we can read
 
-We read the code of `rules()` without running it, because it often needs a real
-request. Constants, `parent::rules()`, ternaries, `Rule::when()` and more than
-one `return` are all fine.
+For a form request, we read the code of `rules()` without running it, because it
+often needs a real request. Constants, `parent::rules()`, ternaries,
+`Rule::when()` and more than one `return` are all fine.
 
 If part of the array comes from somewhere else, you still get the keys we can
 see:
@@ -54,5 +64,8 @@ return [
 // array{title: string, ...}
 ```
 
-But if you build the rules up in a variable and return that, you'll get
+If `rules()` builds the array up in a variable and returns that, you'll get
 `array<string, mixed>`. Return the array directly and the types come back.
+
+One difference: with `$request->validate([...])`, we don't know which enum
+`Rule::enum()` checks, so that field is `mixed`.

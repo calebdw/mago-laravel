@@ -34,7 +34,10 @@ use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidatorFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidatorProvider;
 use CalebDW\MagoLaravel\Rule;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
@@ -65,11 +68,13 @@ use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use CalebDW\MagoLaravel\Validation\ExpressionReader;
+use CalebDW\MagoLaravel\Validation\FieldFactory;
 use CalebDW\MagoLaravel\Validation\RuleBranches;
 use CalebDW\MagoLaravel\Validation\RuleBuilders;
 use CalebDW\MagoLaravel\Validation\RuleParser;
 use CalebDW\MagoLaravel\Validation\RulesReader;
 use CalebDW\MagoLaravel\Validation\ShapeBuilder;
+use CalebDW\MagoLaravel\Validation\TypeRulesReader;
 use CalebDW\MagoLaravel\Validation\ValueTypes;
 use Mago\Sdk\Analyzer\Plugin;
 use Mago\Sdk\Analyzer\PluginDefinition;
@@ -123,6 +128,9 @@ final class LaravelPlugin implements Plugin
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
+        $columns = new ColumnHelper($properties);
+        // `$request->validate()` is a macro as well, and it can only say `array`.
+        $this->registerValidation($registry, $columns);
         // Laravel looks for a macro before it looks for a scope.
         $registry->registerMethodReturnTypeProvider(
             new MacroProvider($macros, new ReflectionTypeHelper(), $builderHelper),
@@ -148,9 +156,7 @@ final class LaravelPlugin implements Plugin
             $builderHelper,
             $declaredReturnType,
         ));
-        $columns = new ColumnHelper($properties);
         $this->registerCollections($registry, $columns, $calls, $methods);
-        $this->registerValidation($registry, $columns);
         $this->registerApplication($registry);
 
         if ($this->rules !== []) {
@@ -175,17 +181,20 @@ final class LaravelPlugin implements Plugin
     private function registerValidation(PluginRegistry $registry, ColumnHelper $columns): void
     {
         $expressions = new ExpressionReader();
+        $fields = new FieldFactory($this->application, new ValueTypes());
         $validation = new ValidationHelper(
             new RulesReader(
                 (new ParserFactory())->createForNewestSupportedVersion(),
-                $this->application,
                 $expressions,
-                new RuleBranches($expressions),
-                new RuleParser($expressions, new RuleBuilders($expressions)),
-                new ValueTypes(),
+                new RuleParser($expressions, new RuleBuilders($expressions), new RuleBranches($expressions)),
+                $fields,
             ),
+            new TypeRulesReader($fields),
             new ShapeBuilder(),
         );
+        $registry->registerFunctionReturnTypeProvider(new ValidatorFunctionProvider($validation));
+        $registry->registerMethodReturnTypeProvider(new ValidateCallProvider($validation));
+        $registry->registerMethodReturnTypeProvider(new ValidatorProvider($validation));
         $registry->registerPropertyTypeProvider(new RequestPropertyProvider($validation));
         $registry->registerMethodReturnTypeProvider(new FormRequestProvider($validation, $columns));
         $registry->registerMethodReturnTypeProvider(new ValidatedInputProvider($validation, $columns));

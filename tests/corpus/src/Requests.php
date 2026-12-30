@@ -10,6 +10,11 @@ use App\Http\Requests\NestedRequest;
 use App\Http\Requests\OpenRequest;
 use App\Http\Requests\PatchRequest;
 use App\Http\Requests\StoreInvoiceRequest;
+use Illuminate\Contracts\Validation\Factory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
 
 function requests_validated(
     NestedRequest $nested,
@@ -56,4 +61,30 @@ function requests_safe(StoreInvoiceRequest $request, OpenRequest $open): void
     \Mago\confirm($request->safe()->input('title'), 'string');
     \Mago\confirm($open->safe()->except('title'), "array{'any'?: mixed, 'level': mixed, 'limit': int|numeric-string, 'section': int|numeric-string, ...<string, mixed>}");
     \Mago\confirm($open->safe()->all(), "array{'any'?: mixed, 'level': mixed, 'limit': int|numeric-string, 'section': int|numeric-string, 'title': string, ...<string, mixed>}");
+}
+
+/** @param array<string, string> $more */
+function requests_inline(Request $request, Factory $factory, array $more, bool $isNew): void
+{
+    \Mago\confirm($request->validate([
+        StoreInvoiceRequest::TITLE => 'required|string',
+        'body' => ['nullable', 'string'],
+        'scan' => ['required', File::types(['pdf'])->max('25mb')],
+        'tags' => ['required', Rule::array()],
+        'tags.*' => 'required|integer',
+        'kind' => [$isNew ? 'required' : 'nullable', 'string'],
+        'code' => ['required', 'string', fn(string $attribute, mixed $value): null => null],
+    ]), "array{'body'?: null|string, 'code': string, 'kind'?: null|string, 'scan': Illuminate\\Http\\UploadedFile, 'tags': array<array-key, int|numeric-string>, 'title': string}");
+    \Mago\confirm($request->validateWithBag('post', ['title' => 'required|string']), "array{'title': string}");
+    \Mago\confirm($request->validate(['title' => 'required|string', ...$more]), "array{'title'?: mixed, ...<string, mixed>}");
+    \Mago\confirm($request->validate($more), 'array<array-key, mixed>');
+
+    \Mago\confirm(Validator::make([], ['title' => 'required|string']), "Illuminate\\Validation\\Validator<array{'title': string}>");
+    \Mago\confirm(Validator::make([], ['title' => 'required|string'])->validated(), "array{'title': string}");
+    \Mago\confirm(Validator::make([], ['title' => 'required|string'])->safe()->all(), "array{'title': string}");
+    \Mago\confirm(Validator::make([], ['title' => 'required|string'])->safe(['title']), "array{'title': string}");
+    \Mago\confirm(Validator::make($more, $more)->validated(), 'array<string, mixed>');
+    \Mago\confirm(Validator::validate([], ['title' => 'required|string']), "array{'title': string}");
+    \Mago\confirm($factory->make([], ['title' => 'required|string'])->validate(), "array{'title': string}");
+    \Mago\confirm(validator([], ['title' => 'required|string'])->validated(), "array{'title': string}");
 }
