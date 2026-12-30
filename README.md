@@ -42,10 +42,6 @@ includes = ["vendor"]
 
 Everything else is in the [documentation](https://calebdw.github.io/mago-laravel/).
 
-## Acknowledgments
-
-The schema parsing and the framework types come from phpstan-laravel, and so in part from [Larastan](https://github.com/larastan/larastan) by Can Vural and Nuno Maduro.
-
 ## License
 
 [MIT](LICENSE)
