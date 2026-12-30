@@ -25,5 +25,8 @@ test-corpus:
 
 check: validate format-check test lint analyze test-corpus
 
-sync-patches stubs laravel="vendor/autoload.php":
+sync-patches stubs laravel:
     php bin/sync-patches.php {{stubs}} {{laravel}}
+
+sync-queries laravel:
+    php bin/sync-model-queries.php {{laravel}}

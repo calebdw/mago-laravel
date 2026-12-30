@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer;
 
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
@@ -51,6 +52,7 @@ final class LaravelPlugin implements Plugin
         $modelHelper = new ModelHelper($this->application);
 
         $registry->registerInitializationHook(new BootApplication($this->application));
+        $registry->registerInitializationHook(new ForwardModelCalls($this->application));
         $registry->registerPropertyTypeProvider(
             new ModelPropertyProvider(
                 new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),

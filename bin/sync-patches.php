@@ -58,6 +58,15 @@ function replace_generic(string $text, string $name, Closure $replace): string
 
 function convert_types(string $doc): string
 {
+    $doc = (string) preg_replace('/^\h*\*\h*@phpstan-type MorphTypes<.*\R/m', '', $doc);
+    $doc = replace_generic(
+        $doc,
+        'MorphTypes',
+        static fn(array $arguments): string => sprintf(
+            'class-string<%1$s>|%2$s|array<int, class-string<%1$s>|%2$s>',
+            ...$arguments,
+        ),
+    );
     $doc = replace_generic($doc, 'model-property', static fn(array $_): string => 'string');
     $doc = replace_generic($doc, 'eager-load-of', static fn(array $_): string => 'array<array-key, mixed>|string');
     $doc = replace_generic(

@@ -4,7 +4,6 @@ namespace Illuminate\Database\Eloquent;
 
 /**
  * @template TModel of Model
- * @phpstan-type MorphTypes<TMorphModel of Model, TType of string> class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType>
  * @property-read static $orWhere
  * @property-read static $whereNot
  * @property-read static $orWhereNot
@@ -90,7 +89,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param string $operator
      * @param \Illuminate\Contracts\Database\Query\Expression|int $count
      * @param string $boolean
@@ -105,7 +104,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param string $boolean
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
      * @return $this
@@ -118,7 +117,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
      * @param string $operator
      * @param \Illuminate\Contracts\Database\Query\Expression|int $count
@@ -132,7 +131,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
      * @param string $operator
      * @param \Illuminate\Contracts\Database\Query\Expression|int $count
@@ -146,7 +145,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
      * @return $this
      */
@@ -158,7 +157,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
      * @return $this
      */
@@ -222,7 +221,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
      * @param mixed $operator
      * @param mixed $value
@@ -236,7 +235,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
      * @param mixed $operator
      * @param mixed $value
@@ -250,7 +249,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
      * @param mixed $operator
      * @param mixed $value
@@ -264,7 +263,7 @@ class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
      * @template TType of string
      *
      * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
-     * @param MorphTypes<TMorphModel, TType> $types
+     * @param class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType> $types
      * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
      * @param mixed $operator
      * @param mixed $value

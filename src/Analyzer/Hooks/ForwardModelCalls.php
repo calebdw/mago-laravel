@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CalebDW\MagoLaravel\Analyzer\Hooks;
+
+use CalebDW\MagoLaravel\Support\Application;
+use Illuminate\Database\Eloquent\Model;
+use Mago\Sdk\Analyzer\InitializationContext;
+use Mago\Sdk\Analyzer\InitializationHook;
+use ReflectionClass;
+use RuntimeException;
+
+use function dirname;
+use function explode;
+use function file_get_contents;
+use function is_file;
+use function preg_replace;
+
+/**
+ * Lets Mago see the builder methods a model forwards through `__callStatic()`.
+ *
+ * Patches cannot add a `@mixin`, so the installed model class is replaced by a
+ * copy of itself that has one. The mixin is a class of its own because the
+ * `static` of a mixed in builder would turn into the model.
+ */
+final class ForwardModelCalls implements InitializationHook
+{
+    public function __construct(
+        private readonly Application $application,
+    ) {}
+
+    public function initialize(InitializationContext $context): void
+    {
+        $this->application->boot();
+
+        $major = explode('.', \Illuminate\Foundation\Application::VERSION)[0];
+        $queries = dirname(__DIR__, levels: 3) . '/stubs/laravel-' . $major . '/ModelQueries.php';
+        if (!is_file($queries)) {
+            throw new RuntimeException('Laravel ' . $major . ' is not supported.');
+        }
+
+        $count = 0;
+        $model = preg_replace(
+            '/^abstract class Model\b/m',
+            replacement: "/** @mixin \\CalebDW\\MagoLaravel\\Stubs\\ModelQueries<static> */\n$0",
+            subject: $this->read((string) (new ReflectionClass(Model::class))->getFileName()),
+            limit: 1,
+            count: $count,
+        );
+        if ($model === null || $count !== 1) {
+            throw new RuntimeException('The Eloquent model class could not be extended.');
+        }
+
+        $context->addStub('Model.php', $model);
+        $context->addStub('ModelQueries.php', $this->read($queries));
+    }
+
+    private function read(string $file): string
+    {
+        $contents = file_get_contents($file);
+        if ($contents === false) {
+            throw new RuntimeException('Unable to read ' . $file . '.');
+        }
+
+        return $contents;
+    }
+}

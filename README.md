@@ -30,12 +30,12 @@ Laravel 12.67+ and 13.38+ are supported, on PHP 8.3 or newer.
 - **Casts**, including enums, `Castable` classes and custom casts, with separate read and write types.
 - **Accessors**, both `Attribute` and `getFooAttribute()`.
 - **Relation properties**, including custom collections and `*_count`.
+- **Queries started on a model**, such as `User::where()` and `User::find()`, with the builder's own signatures.
 
 `@property` tags always win over inferred types.
 
 ## Not supported yet
 
-- Query builder calls forwarded from a model, such as `User::where()`. Use `User::query()->where()`.
 - Local scopes, custom builders, macros and `resolveRelationUsing()`.
 - Argument dependent return types, such as `pluck()`, `config()` and `validated()`.
 - The phpstan-laravel rules.
@@ -76,10 +76,11 @@ command = ["php", ".mago/worker.php"]
 
 `just check` runs everything. `tests/corpus` is a small application analyzed by the real Mago binary, where `Mago\confirm()` asserts inferred types.
 
-`patches/` is generated, so fix types in the phpstan-laravel stubs and run:
+`patches/` and `stubs/` are generated, so fix types in the phpstan-laravel stubs and run this for each supported Laravel version:
 
 ```sh
-just sync-patches ../phpstan-laravel/stubs
+just sync-patches ../phpstan-laravel/stubs <oldest>/vendor/autoload.php
+just sync-queries <newest>/vendor/autoload.php
 ```
 
-Run it once per supported Laravel version, passing that version's `vendor/autoload.php` as the second argument.
+Patches come from the oldest supported release of a major version, as Mago rejects a patch for a method the installed release does not have yet. The queries a model forwards have no such limit and come from the newest.
