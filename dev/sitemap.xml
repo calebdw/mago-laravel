@@ -1,45 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/</loc>
+        <loc>https://mago-laravel.dev/dev/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/about/contributing/</loc>
+        <loc>https://mago-laravel.dev/dev/about/contributing/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/about/status/</loc>
+        <loc>https://mago-laravel.dev/dev/about/status/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/about/troubleshooting/</loc>
+        <loc>https://mago-laravel.dev/dev/about/troubleshooting/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/getting-started/installation/</loc>
+        <loc>https://mago-laravel.dev/dev/getting-started/installation/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/getting-started/packages/</loc>
+        <loc>https://mago-laravel.dev/dev/getting-started/packages/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/booting/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/booting/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/config/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/config/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/factories-auth-macros/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/factories-auth-macros/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/model-properties/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/model-properties/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/queries/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/queries/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/guide/validation/</loc>
+        <loc>https://mago-laravel.dev/dev/guide/validation/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/reference/configuration/</loc>
+        <loc>https://mago-laravel.dev/dev/reference/configuration/</loc>
       </url>
       <url>
-        <loc>https://calebdw.github.io/mago-laravel/dev/reference/rules/</loc>
+        <loc>https://mago-laravel.dev/dev/reference/rules/</loc>
       </url>
 </urlset>
