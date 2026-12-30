@@ -15,6 +15,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionProxyCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionProxyPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
@@ -44,6 +45,7 @@ use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
@@ -163,6 +165,7 @@ final class LaravelPlugin implements Plugin
     private function registerApplication(PluginRegistry $registry): void
     {
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
+        $registry->registerMethodReturnTypeProvider(new CommandInputProvider(new CommandHelper($this->application)));
 
         $config = new ConfigHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new ConfigFunctionProvider($config));
