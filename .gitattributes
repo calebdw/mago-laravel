@@ -11,6 +11,7 @@
 /Justfile               export-ignore
 /lint-baseline.toml     export-ignore
 /mago.toml              export-ignore
+/overrides              export-ignore
 /phpunit.xml            export-ignore
 /pyproject.toml         export-ignore
 /README.md              export-ignore
