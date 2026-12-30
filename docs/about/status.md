@@ -9,7 +9,8 @@ Here's where things stand, so you can decide if it's ready for you.
   [turn it on](../reference/configuration.md#forwardmodelcalls)
 - Scopes, soft deletes, and your own builders and collections
 - Calls like `whereEmail()`, including whether that column exists
-- The query inside `whereHas('posts', fn ($query) => ...)` and friends
+- The query inside `whereHas('posts', fn ($query) => ...)` and
+  `with(['posts' => fn ($query) => ...])`
 - `pluck()`, `value()` and `config()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
 - Your own pivot classes

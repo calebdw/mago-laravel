@@ -90,6 +90,14 @@ User::query()->whereHas('posts.comments', fn ($query) => $query->approved());
 
 `whereHasMorph()` works too, with a query for the models you list.
 
+So do the closures you use while eager loading and counting:
+
+```php
+$user->load(['posts' => fn ($query) => $query->recent()]);      // HasMany<Post, User>
+User::with(['posts.comments' => fn ($query) => $query->approved()]);
+User::query()->withCount(['posts' => fn ($query) => $query->recent()]);  // Builder<Post>
+```
+
 This needs the relation's name written out. If it's in a variable, we can't tell
 which model you mean.
 

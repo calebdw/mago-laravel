@@ -6,9 +6,9 @@ namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Rule;
-use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\CallReceiverHelper;
 use CalebDW\MagoLaravel\Support\LiteralHelper;
+use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MissingRelation;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
 use CalebDW\MagoLaravel\Support\RelationNameHelper;
@@ -27,7 +27,6 @@ use Mago\Sdk\Syntax\CallArgument;
 use Mago\Sdk\Syntax\CallExpression;
 
 use function in_array;
-use function is_a;
 use function preg_match;
 use function preg_replace;
 use function sprintf;
@@ -91,7 +90,7 @@ final class ReportMissingRelations implements MethodCallAnalysisHook
 
     public function __construct(
         private readonly CallReceiverHelper $receivers,
-        private readonly BuilderCallHelper $calls,
+        private readonly LoadedModelHelper $models,
         private readonly MissingRelationHelper $relations,
     ) {}
 
@@ -167,10 +166,8 @@ final class ReportMissingRelations implements MethodCallAnalysisHook
     {
         $models = [];
         foreach ($this->receivers->get($call, $context) as $receiver) {
-            $model = is_a($receiver->name, Collection::class, allow_string: true)
-                ? $receiver->parameters[1]->atomicTypes[0] ?? null
-                : $this->calls->getModel($receiver, $context->codebase);
-            if (!$model instanceof NamedObjectType) {
+            $model = $this->models->get($receiver, $context->codebase);
+            if ($model === null) {
                 continue;
             }
 

@@ -22,8 +22,11 @@ use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\ObjectProperty;
 use Mago\Sdk\Analyzer\Type\ObjectShapeType;
 
+use function array_map;
+use function array_pop;
 use function count;
 use function explode;
+use function implode;
 use function is_a;
 use function str_ends_with;
 use function substr;
@@ -73,6 +76,28 @@ final class ModelRelationHelper
         }
 
         return $model;
+    }
+
+    /** Follows a path such as `posts.comments` to its last relation. */
+    public function getRelation(NamedObjectType $model, string $path, Codebase $codebase): ?Type
+    {
+        $names = explode('.', $path);
+        $name = array_pop($names);
+        $parent = $names === [] ? $model : $this->getRelated($model, implode('.', $names), $codebase);
+        $relations = $parent === null ? [] : $this->getRelations($parent->name, $name, $codebase);
+        if ($parent === null || count($relations) !== 1) {
+            return null;
+        }
+
+        // Outside of the model `$this` is just the model.
+        $parameters = array_map(static function (Type $type) use ($parent): Type {
+            $declared = $type->atomicTypes[0];
+            $isThis = $declared instanceof NamedObjectType && ($declared->isThis || $declared->static);
+
+            return $isThis ? TypeParser::plainObject($parent->name) : $type;
+        }, $relations[0]->parameters ?? []);
+
+        return Type::namedObject($relations[0]->name, ...$parameters);
     }
 
     /** @return list<NamedObjectType> */

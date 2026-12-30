@@ -23,6 +23,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\EagerLoadProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryResultProvider;
@@ -53,6 +54,7 @@ use CalebDW\MagoLaravel\Support\Application;
 use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\CallReceiverHelper;
+use CalebDW\MagoLaravel\Support\ClosureKeyReader;
 use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\CommandHelper;
@@ -62,6 +64,7 @@ use CalebDW\MagoLaravel\Support\DelegateHelper;
 use CalebDW\MagoLaravel\Support\DynamicWhereHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
+use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
@@ -152,6 +155,14 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new PivotProvider());
         $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $builderHelper, $relations));
+        $registry->registerMethodReturnTypeProvider(
+            new EagerLoadProvider(
+                new LoadedModelHelper($calls),
+                $builderHelper,
+                $relations,
+                new ClosureKeyReader((new ParserFactory())->createForNewestSupportedVersion()),
+            ),
+        );
         $registry->registerMethodReturnTypeProvider(new FactoryProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
@@ -177,7 +188,11 @@ final class LaravelPlugin implements Plugin
         );
         $this->registerRule(
             $registry,
-            new ReportMissingRelations($receivers, $calls, new MissingRelationHelper($relations, $modelHelper)),
+            new ReportMissingRelations(
+                $receivers,
+                new LoadedModelHelper($calls),
+                new MissingRelationHelper($relations, $modelHelper),
+            ),
             Rule::RelationExistence,
         );
         $this->registerRule($registry, new ReportModelMake($receivers), Rule::ModelMake);
