@@ -564,6 +564,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-about-userwhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What about <code>User::where()</code>?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scopes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -623,6 +634,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Your own collections
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shortcuts-on-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shortcuts on collections
       </span>
     </span>
   </a>
@@ -761,6 +783,33 @@
     
   
   Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rules
 
     
   </span>
@@ -968,6 +1017,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-about-userwhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What about <code>User::where()</code>?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scopes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1033,6 +1093,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#shortcuts-on-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shortcuts on collections
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1062,39 +1133,49 @@
 
 
 <h1 id="queries">Queries<a class="headerlink" href="#queries" title="Permanent link">&para;</a></h1>
-<p><code>User::where()</code> isn't a real method. Neither is <code>User::find()</code>. Your model
-quietly passes them on to a query builder, which is lovely to write and
-impossible to follow for an analyzer. Here's what you get with the extension.</p>
+<p>Start a query from a model, and Mago follows it all the way to the result.</p>
 <h2 id="starting-from-a-model">Starting from a model<a class="headerlink" href="#starting-from-a-model" title="Permanent link">&para;</a></h2>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="s1">'Caleb'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\User|null</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">find</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>                          <span class="c1">// App\Models\User|null</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">find</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]);</span>                     <span class="c1">// Collection&lt;int, App\Models\User&gt;</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nx">User</span><span class="o">::</span><span class="na">count</span><span class="p">();</span>                          <span class="c1">// non-negative-int</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="s1">'Caleb'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\User|null</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>                          <span class="c1">// App\Models\User|null</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]);</span>                     <span class="c1">// Collection&lt;int, App\Models\User&gt;</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nx">User</span><span class="o">::</span><span class="na">with</span><span class="p">(</span><span class="s1">'posts'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span>                      <span class="c1">// Collection&lt;int, App\Models\User&gt;</span>
 </span></code></pre></div>
 <p>The arguments are checked too:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">();</span>     <span class="c1">// caught: where() needs a column</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">wehre</span><span class="p">(</span><span class="s1">'a'</span><span class="p">);</span>  <span class="c1">// caught: no such method</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">();</span>     <span class="c1">// caught: where() needs a column</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">wehre</span><span class="p">(</span><span class="s1">'a'</span><span class="p">);</span>  <span class="c1">// caught: no such method</span>
+</span></code></pre></div>
+<h2 id="what-about-userwhere">What about <code>User::where()</code>?<a class="headerlink" href="#what-about-userwhere" title="Permanent link">&para;</a></h2>
+<p><code>query()</code>, <code>with()</code> and <code>all()</code> are real methods on your model. <code>where()</code> isn't,
+and neither is <code>find()</code>. Your model quietly passes those on to a new query.</p>
+<p>We don't follow that unless you ask, because it makes every run a little slower
+and plenty of people prefer <code>User::query()-&gt;where()</code> anyway. Until you do, Mago
+reports an <em>ambiguous method call</em>.</p>
+<p>If your app is full of <code>User::where()</code>, that's fine. Turn on
+<a href="../../reference/configuration/#forwardmodelcalls"><code>forwardModelCalls</code></a> and it
+works the same as the examples above:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="s1">'Caleb'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\User|null</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nx">Post</span><span class="o">::</span><span class="na">recent</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span>                  <span class="c1">// Collection&lt;int, App\Models\Post&gt;</span>
 </span></code></pre></div>
 <p>What if your model has its own <code>latest()</code> relation, or its own <code>find()</code>? Then
 yours is used, exactly as Laravel would.</p>
 <h2 id="scopes">Scopes<a class="headerlink" href="#scopes" title="Permanent link">&para;</a></h2>
 <p>Old style or new style, both work:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">public</span> <span class="k">function</span> <span class="nf">scopeTitled</span><span class="p">(</span><span class="nx">Builder</span> <span class="nv">$query</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$title</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="nv">$title</span><span class="p">);</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">#[</span><span class="nd">Scope</span><span class="p">]</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">protected</span> <span class="k">function</span> <span class="nf">recent</span><span class="p">(</span><span class="nx">Builder</span> <span class="nv">$query</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$days</span> <span class="o">=</span> <span class="mi">7</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">{</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="nx">now</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">subDays</span><span class="p">(</span><span class="nv">$days</span><span class="p">));</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">public</span> <span class="k">function</span> <span class="nf">scopeTitled</span><span class="p">(</span><span class="nx">Builder</span> <span class="nv">$query</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$title</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">{</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="nv">$title</span><span class="p">);</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">}</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">#[</span><span class="nd">Scope</span><span class="p">]</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">protected</span> <span class="k">function</span> <span class="nf">recent</span><span class="p">(</span><span class="nx">Builder</span> <span class="nv">$query</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$days</span> <span class="o">=</span> <span class="mi">7</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">{</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="nx">now</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">subDays</span><span class="p">(</span><span class="nv">$days</span><span class="p">));</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>Use them from the model, from a query, or from a relation:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">titled</span><span class="p">(</span><span class="s1">'Hello'</span><span class="p">);</span>              <span class="c1">// Builder&lt;App\Models\Post&gt;</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">posts</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">recent</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\Post|null</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nx">Post</span><span class="o">::</span><span class="na">recent</span><span class="p">(</span><span class="s1">'yesterday'</span><span class="p">);</span>          <span class="c1">// caught: $days is an int</span>
+<p>Use them from a query or from a relation:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">titled</span><span class="p">(</span><span class="s1">'Hello'</span><span class="p">);</span>              <span class="c1">// Builder&lt;App\Models\Post&gt;</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">posts</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">recent</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>           <span class="c1">// App\Models\Post|null</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">recent</span><span class="p">(</span><span class="s1">'yesterday'</span><span class="p">);</span>          <span class="c1">// caught: $days is an int</span>
 </span></code></pre></div>
 <p>Soft deletes come along for free. If your model uses the trait, <code>withTrashed()</code>
 and friends are there. If it doesn't, you'll hear about it.</p>
@@ -1106,8 +1187,8 @@ there's an <code>email</code> column. A typo there will slip through.</p>
 <h2 id="querying-relations">Querying relations<a class="headerlink" href="#querying-relations" title="Permanent link">&para;</a></h2>
 <p>Inside the closure you get a query for the related model, so its scopes and
 builder methods are all there:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts'</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="nv">$query</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">recent</span><span class="p">());</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts.comments'</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="nv">$query</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">approved</span><span class="p">());</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts'</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="nv">$query</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">recent</span><span class="p">());</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts.comments'</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="nv">$query</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$query</span><span class="o">-&gt;</span><span class="na">approved</span><span class="p">());</span>
 </span></code></pre></div>
 <p>This needs the relation's name written out. If it's in a variable, we can't tell
 which model you mean.</p>
@@ -1117,11 +1198,11 @@ the id is <code>mixed</code>, we assume it's a single one. That's nearly always 
 the alternative is a pile of errors about collections you never asked for.</p>
 <h2 id="plucking">Plucking<a class="headerlink" href="#plucking" title="Permanent link">&para;</a></h2>
 <p><code>pluck()</code> and <code>value()</code> know your columns, casts and accessors:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'email'</span><span class="p">);</span>                     <span class="c1">// Collection&lt;int, string|null&gt;</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'status'</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">);</span>            <span class="c1">// Collection&lt;string, App\Status&gt;</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">value</span><span class="p">(</span><span class="s1">'email'</span><span class="p">);</span>     <span class="c1">// string|null</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nx">Post</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'user.name'</span><span class="p">);</span>          <span class="c1">// Collection&lt;int, string|null&gt;</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'email'</span><span class="p">);</span>                     <span class="c1">// Collection&lt;int, string|null&gt;</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'status'</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">);</span>            <span class="c1">// Collection&lt;string, App\Status&gt;</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">value</span><span class="p">(</span><span class="s1">'email'</span><span class="p">);</span>     <span class="c1">// string|null</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nx">Post</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'user.name'</span><span class="p">);</span>                   <span class="c1">// Collection&lt;int, string|null&gt;</span>
 </span></code></pre></div>
 <p>Pass a column we don't know, or a variable we can't see into, and you're back to
 <code>mixed</code>.</p>
@@ -1129,28 +1210,35 @@ the alternative is a pile of errors about collections you never asked for.</p>
 <p>However you hook up a custom builder, whether with <code>#[UseEloquentBuilder]</code>, the
 <code>$builder</code> property or <code>newEloquentBuilder()</code>, it's picked up. Just let the
 builder know which model it's for, using a template:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="sd">/**</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="sd"> * @template TModel of Model</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="sd"> *</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="sd"> * @extends Builder&lt;TModel&gt;</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="sd"> */</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">class</span> <span class="nc">PostBuilder</span> <span class="k">extends</span> <span class="nx">Builder</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">{</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="sd">/** @return $this */</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">popular</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$likes</span><span class="p">)</span><span class="o">:</span> <span class="k">static</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="p">{</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="nv">$likes</span><span class="p">);</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="p">}</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">}</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="sd">/**</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="sd"> * @template TModel of Model</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="sd"> *</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="sd"> * @extends Builder&lt;TModel&gt;</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="sd"> */</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="k">class</span> <span class="nc">PostBuilder</span> <span class="k">extends</span> <span class="nx">Builder</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p">{</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="sd">/** @return $this */</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">popular</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$likes</span><span class="p">)</span><span class="o">:</span> <span class="k">static</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="p">{</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="nv">$likes</span><span class="p">);</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="p">}</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="p">}</span>
 </span></code></pre></div>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">popular</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>           <span class="c1">// PostBuilder&lt;App\Models\Post&gt;</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nx">Post</span><span class="o">::</span><span class="na">popular</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\Post|null</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">popular</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>           <span class="c1">// PostBuilder&lt;App\Models\Post&gt;</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">popular</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\Post|null</span>
 </span></code></pre></div>
 <h2 id="your-own-collections">Your own collections<a class="headerlink" href="#your-own-collections" title="Permanent link">&para;</a></h2>
 <p>Same story. Use <code>#[CollectedBy]</code>, <code>$collectionClass</code> or <code>newCollection()</code>, and
 you'll get your collection back everywhere Laravel hands you one:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">all</span><span class="p">();</span>            <span class="c1">// PostCollection&lt;int, App\Models\Post&gt;</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">posts</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span>  <span class="c1">// PostCollection&lt;int, App\Models\Post&gt;</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">all</span><span class="p">();</span>            <span class="c1">// PostCollection&lt;int, App\Models\Post&gt;</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">posts</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span>  <span class="c1">// PostCollection&lt;int, App\Models\Post&gt;</span>
+</span></code></pre></div>
+<h2 id="shortcuts-on-collections">Shortcuts on collections<a class="headerlink" href="#shortcuts-on-collections" title="Permanent link">&para;</a></h2>
+<p>Laravel's <code>map-&gt;name</code> style works for properties and methods:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">$users</span><span class="o">-&gt;</span><span class="na">map</span><span class="o">-&gt;</span><span class="na">email</span><span class="p">;</span>                 <span class="c1">// Collection&lt;int, string|null&gt;</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$users</span><span class="o">-&gt;</span><span class="na">each</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">();</span>             <span class="c1">// Collection&lt;int, App\Models\User&gt;</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">$users</span><span class="o">-&gt;</span><span class="na">reject</span><span class="o">-&gt;</span><span class="na">is_admin</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>  <span class="c1">// App\Models\User|null</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nv">$users</span><span class="o">-&gt;</span><span class="na">flatMap</span><span class="o">-&gt;</span><span class="na">posts</span><span class="p">;</span>             <span class="c1">// Collection&lt;array-key, App\Models\Post&gt;</span>
 </span></code></pre></div>
 
 

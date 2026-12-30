@@ -645,6 +645,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -1005,31 +1032,35 @@ yourself, there's nothing magic in there.</p>
 <p>There's a small Laravel app in <code>tests/corpus</code>, and the tests are simply Mago
 analyzing it. To say what a type should be, use <code>Mago\confirm()</code>. To say that a
 line should fail, use <code>@mago-expect</code>:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">\Mago\confirm</span><span class="p">(</span><span class="nx">User</span><span class="o">::</span><span class="na">find</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'App\Models\User|null'</span><span class="p">);</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">\Mago\confirm</span><span class="p">(</span><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'App\Models\User|null'</span><span class="p">);</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">// @mago-expect analysis:too-few-arguments</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nx">User</span><span class="o">::</span><span class="na">where</span><span class="p">();</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">();</span>
 </span></code></pre></div>
 <p>If you change what the extension understands, add a line there to show it.</p>
 <h2 id="where-does-my-change-go">Where does my change go?<a class="headerlink" href="#where-does-my-change-go" title="Permanent link">&para;</a></h2>
-<p>There are three ways to teach Mago something. Try them in this order, because
-the first ones cost nothing while the analysis runs:</p>
+<p>There are two places to teach Mago something. Try the first one first, because it
+costs nothing while the analysis runs:</p>
 <ol>
 <li><strong><code>patches/</code></strong> corrects the types on Laravel's own classes.</li>
-<li><strong><code>stubs/</code></strong> lists the query methods you can call on a model.</li>
 <li><strong><code>src/Analyzer/Providers</code></strong> is for everything that depends on the app being
    analyzed, like its columns or its config.</li>
 </ol>
+<p>Coming from PHPStan? What PHPStan calls a stub, Mago calls a patch. The one
+difference is that a patch can't add anything, only correct what's already there.</p>
+<p>You won't find the query methods of a model anywhere, like <code>where()</code> in
+<code>User::where()</code>. When <code>forwardModelCalls</code> is on, we read them from the query
+builder of whichever Laravel is installed. A new method in Laravel works right
+away.</p>
 <h2 id="changing-a-framework-type">Changing a framework type<a class="headerlink" href="#changing-a-framework-type" title="Permanent link">&para;</a></h2>
-<p>Don't edit <code>patches/</code> or <code>stubs/</code> by hand, as they're generated. Fix the type in
-the phpstan-laravel stubs, so both projects benefit, and then regenerate:</p>
+<p>Don't edit <code>patches/</code> by hand, as it's generated. Fix the type in the
+phpstan-laravel stubs, so both projects benefit, and then regenerate:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>just<span class="w"> </span>sync-patches<span class="w"> </span>../phpstan-laravel/stubs<span class="w"> </span>&lt;oldest&gt;/vendor/autoload.php
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>just<span class="w"> </span>sync-queries<span class="w"> </span>&lt;newest&gt;/vendor/autoload.php
 </span></code></pre></div>
-<p>Here <code>&lt;oldest&gt;</code> and <code>&lt;newest&gt;</code> are projects on the oldest and newest Laravel
-release we support. Do this once for each major version.</p>
-<p>Why the oldest for patches? Because Mago complains when a patch mentions a
-method that doesn't exist yet in the version you have installed.</p>
+<p>Here <code>&lt;oldest&gt;</code> is a project on the oldest Laravel release we support. Do this
+once for each major version.</p>
+<p>Why the oldest? Because Mago complains when a patch mentions a method that
+doesn't exist yet in the version you have installed.</p>
 <h2 id="working-on-these-docs">Working on these docs<a class="headerlink" href="#working-on-these-docs" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>just<span class="w"> </span>docs
 </span></code></pre></div>

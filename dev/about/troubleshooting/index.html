@@ -647,6 +647,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -807,6 +834,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ambiguous-method-call-to-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        "Ambiguous method call to <code>where</code>"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#it-doesnt-know-one-of-my-columns" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -946,6 +984,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ambiguous-method-call-to-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        "Ambiguous method call to <code>where</code>"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#it-doesnt-know-one-of-my-columns" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1023,6 +1072,9 @@
 whether <code>php artisan about</code> works from the folder your <code>mago.toml</code> is in, since
 that's where the extension starts from. <a href="../../guide/booting/">Booting</a> explains
 what happens there.</p>
+<h2 id="ambiguous-method-call-to-where">"Ambiguous method call to <code>where</code>"<a class="headerlink" href="#ambiguous-method-call-to-where" title="Permanent link">&para;</a></h2>
+<p>You're calling <code>User::where()</code> without <code>query()</code>, and we only follow that when
+<a href="../../guide/queries/#what-about-userwhere">you ask us to</a>.</p>
 <h2 id="it-doesnt-know-one-of-my-columns">It doesn't know one of my columns<a class="headerlink" href="#it-doesnt-know-one-of-my-columns" title="Permanent link">&para;</a></h2>
 <p>It's usually one of these:</p>
 <ul>
