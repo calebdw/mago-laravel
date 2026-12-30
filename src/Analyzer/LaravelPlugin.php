@@ -23,6 +23,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryResultProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FindProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\FormRequestProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
@@ -33,6 +34,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
 use CalebDW\MagoLaravel\Rule;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
@@ -61,6 +63,14 @@ use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
+use CalebDW\MagoLaravel\Support\ValidationHelper;
+use CalebDW\MagoLaravel\Validation\ExpressionReader;
+use CalebDW\MagoLaravel\Validation\RuleBranches;
+use CalebDW\MagoLaravel\Validation\RuleBuilders;
+use CalebDW\MagoLaravel\Validation\RuleParser;
+use CalebDW\MagoLaravel\Validation\RulesReader;
+use CalebDW\MagoLaravel\Validation\ShapeBuilder;
+use CalebDW\MagoLaravel\Validation\ValueTypes;
 use Mago\Sdk\Analyzer\Plugin;
 use Mago\Sdk\Analyzer\PluginDefinition;
 use Mago\Sdk\Analyzer\PluginRegistry;
@@ -128,7 +138,6 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
-        $registry->registerPropertyTypeProvider(new RequestPropertyProvider());
         $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $extends));
 
         $registry->registerMethodReturnTypeProvider(
@@ -139,7 +148,9 @@ final class LaravelPlugin implements Plugin
             $builderHelper,
             $declaredReturnType,
         ));
-        $this->registerCollections($registry, new ColumnHelper($properties), $calls, $methods);
+        $columns = new ColumnHelper($properties);
+        $this->registerCollections($registry, $columns, $calls, $methods);
+        $this->registerValidation($registry, $columns);
         $this->registerApplication($registry);
 
         if ($this->rules !== []) {
@@ -159,6 +170,25 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new PluckProvider($calls, $columns));
         $registry->registerPropertyTypeProvider(new CollectionProxyPropertyProvider($proxies, $columns));
         $registry->registerMethodReturnTypeProvider(new CollectionProxyCallProvider($proxies, $methods));
+    }
+
+    private function registerValidation(PluginRegistry $registry, ColumnHelper $columns): void
+    {
+        $expressions = new ExpressionReader();
+        $validation = new ValidationHelper(
+            new RulesReader(
+                (new ParserFactory())->createForNewestSupportedVersion(),
+                $this->application,
+                $expressions,
+                new RuleBranches($expressions),
+                new RuleParser($expressions, new RuleBuilders($expressions)),
+                new ValueTypes(),
+            ),
+            new ShapeBuilder(),
+        );
+        $registry->registerPropertyTypeProvider(new RequestPropertyProvider($validation));
+        $registry->registerMethodReturnTypeProvider(new FormRequestProvider($validation, $columns));
+        $registry->registerMethodReturnTypeProvider(new ValidatedInputProvider($validation, $columns));
     }
 
     /** What is not about models. */

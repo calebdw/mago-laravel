@@ -12,6 +12,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - `pluck()`, `value()` and `config()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
 - Your own pivot classes
+- `validated()` and `safe()` on your [form requests](../guide/form-requests.md)
 - `$this->argument()` and `$this->option()` in your commands
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
@@ -24,7 +25,7 @@ Here's where things stand, so you can decide if it's ready for you.
 
 **Not yet:**
 
-- `$request->validated()`
+- The array you get from `$request->validate([...])` and `Validator::make()`
 - Checking that the column in `whereEmail()` exists
 - Most of phpstan-laravel's rules. [Two of them](../reference/rules.md) are here
 

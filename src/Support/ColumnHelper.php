@@ -31,17 +31,22 @@ final class ColumnHelper
         private readonly ModelPropertyResolver $properties,
     ) {}
 
-    /** @return Type|null Null when any of the rows has no such column. */
-    public function getType(Type $row, string $path, Codebase $codebase): ?Type
+    /**
+     * @param Type|null $default What to give for a key that may be missing, `null` by default.
+     *
+     * @return Type|null Null when any of the rows has no such column.
+     */
+    public function getType(Type $row, string $path, Codebase $codebase, ?Type $default = null): ?Type
     {
+        $default ??= Type::null();
         $segments = explode('.', $path);
         $rest = implode('.', array_slice($segments, offset: 1));
 
         $types = [];
         foreach ($row->atomicTypes as $atomicType) {
-            $type = $this->read($atomicType, $segments[0], $codebase);
+            $type = $this->read($atomicType, $segments[0], $codebase, $default);
             if ($type !== null && $rest !== '') {
-                $type = $this->getType($type, $rest, $codebase);
+                $type = $this->getType($type, $rest, $codebase, $default);
             }
 
             if ($type === null) {
@@ -71,7 +76,7 @@ final class ColumnHelper
         return $value ?? TypeParser::arrayKey();
     }
 
-    private function read(AtomicType $row, string $column, Codebase $codebase): ?Type
+    private function read(AtomicType $row, string $column, Codebase $codebase, Type $default): ?Type
     {
         if ($row instanceof NamedObjectType && is_a($row->name, Model::class, allow_string: true)) {
             return $this->properties->getReadType($row->name, $column, $codebase);
@@ -84,11 +89,11 @@ final class ColumnHelper
         if ($row instanceof KeyedArrayType) {
             foreach ($row->knownItems ?? [] as $item) {
                 if ((string) $item->key->value === $column) {
-                    return $item->optional ? TypeParser::nullable($item->type) : $item->type;
+                    return $item->optional ? Type::union($item->type, $default) : $item->type;
                 }
             }
         }
 
-        return $row instanceof SimpleAtomicType && $row->kind === SimpleAtomicTypeKind::Null ? Type::null() : null;
+        return $row instanceof SimpleAtomicType && $row->kind === SimpleAtomicTypeKind::Null ? $default : null;
     }
 }

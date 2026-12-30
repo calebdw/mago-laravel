@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Support\ValidationHelper;
 use Illuminate\Http\Request;
 use Mago\Sdk\Analyzer\PropertyTarget;
 use Mago\Sdk\Analyzer\PropertyType;
@@ -16,6 +17,10 @@ use Mago\Sdk\Analyzer\Type;
  */
 final class RequestPropertyProvider implements PropertyTypeProvider
 {
+    public function __construct(
+        private readonly ValidationHelper $validation,
+    ) {}
+
     public function getTargets(): array
     {
         return [PropertyTarget::allProperties(Request::class)];
@@ -29,6 +34,6 @@ final class RequestPropertyProvider implements PropertyTypeProvider
         return $context->codebase->propertyExists($class, $property)
         || $context->codebase->magicPropertyExists($class, $property)
             ? null
-            : new PropertyType(Type::mixed());
+            : new PropertyType($this->validation->getInputType($class, $context->access->property) ?? Type::mixed());
     }
 }

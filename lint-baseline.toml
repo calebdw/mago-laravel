@@ -13,12 +13,6 @@ message = "Use of the `isset` construct."
 count = 1
 
 [[issues]]
-file = "src/Schema/MigrationFileParser.php"
-code = "excessive-parameter-list"
-message = "Parameter list is too long."
-count = 1
-
-[[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
 code = "cyclomatic-complexity"
 message = "Class has high complexity."
@@ -113,12 +107,6 @@ file = "src/Schema/Sql/ColumnConstraintParser.php"
 code = "no-insecure-comparison"
 message = "Insecure comparison of sensitive data."
 count = 5
-
-[[issues]]
-file = "src/Schema/Sql/ColumnDefinition.php"
-code = "excessive-parameter-list"
-message = "Parameter list is too long."
-count = 1
 
 [[issues]]
 file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
@@ -293,3 +281,15 @@ file = "src/Support/TestbenchManifestHelper.php"
 code = "no-isset"
 message = "Use of the `isset` construct."
 count = 1
+
+[[issues]]
+file = "src/Validation/RuleParser.php"
+code = "cyclomatic-complexity"
+message = "Class has high complexity."
+count = 1
+
+[[issues]]
+file = "src/Validation/ShapeBuilder.php"
+code = "no-boolean-flag-parameter"
+message = "Avoid boolean flag parameters."
+count = 2

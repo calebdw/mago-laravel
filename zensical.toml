@@ -18,6 +18,7 @@ nav = [
     { "Booting your application" = "guide/booting.md" },
     { "Model properties" = "guide/model-properties.md" },
     { "Queries" = "guide/queries.md" },
+    { "Form requests" = "guide/form-requests.md" },
     { "Config" = "guide/config.md" },
     { "Factories, auth and macros" = "guide/factories-auth-macros.md" },
   ]},
