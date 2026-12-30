@@ -6,6 +6,9 @@ namespace CalebDW\MagoLaravel\Analyzer;
 
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ForwardModelCalls;
+use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
@@ -14,7 +17,10 @@ use CalebDW\MagoLaravel\Schema\Sql\SqlParserManager;
 use CalebDW\MagoLaravel\Schema\Type\PostgresDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Schema\Type\SqlDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Support\Application;
+use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\FileHelper;
+use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
@@ -50,15 +56,27 @@ final class LaravelPlugin implements Plugin
     public function register(PluginRegistry $registry): void
     {
         $modelHelper = new ModelHelper($this->application);
+        $builderHelper = new ModelBuilderHelper($modelHelper);
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new ForwardModelCalls($this->application));
         $registry->registerPropertyTypeProvider(
             new ModelPropertyProvider(
                 new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
-                new ModelRelationHelper($modelHelper),
+                new ModelRelationHelper($builderHelper),
             ),
         );
+        $registry->enableProviderMemoization();
+
+        $calls = new BuilderCallHelper($builderHelper);
+        $declaredReturnType = new DeclaredReturnType($builderHelper);
+        $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new ModelCallProvider($calls, $builderHelper, $declaredReturnType));
+        $registry->registerMethodReturnTypeProvider(new CollectionCallProvider(
+            $calls,
+            $builderHelper,
+            $declaredReturnType,
+        ));
     }
 
     private function createSchema(ModelHelper $modelHelper): ModelSchema

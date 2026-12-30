@@ -31,12 +31,14 @@ Laravel 12.67+ and 13.38+ are supported, on PHP 8.3 or newer.
 - **Accessors**, both `Attribute` and `getFooAttribute()`.
 - **Relation properties**, including custom collections and `*_count`.
 - **Queries started on a model**, such as `User::where()` and `User::find()`, with the builder's own signatures.
+- **Scopes**, both `scopeActive()` and `#[Scope]`, plus soft deletes and dynamic wheres, on models, builders and relations.
+- **Custom builders and collections**, however the model declares them.
 
 `@property` tags always win over inferred types.
 
 ## Not supported yet
 
-- Local scopes, custom builders, macros and `resolveRelationUsing()`.
+- Macros and `resolveRelationUsing()`.
 - Argument dependent return types, such as `pluck()`, `config()` and `validated()`.
 - The phpstan-laravel rules.
 

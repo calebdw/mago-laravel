@@ -24,6 +24,7 @@ final class TypeParser
 {
     public static function parse(string $type): Type
     {
+        $matches = [];
         preg_match_all("/'(?:[^'\\\\]|\\\\.)*'|[^|]+/", $type, $matches);
 
         return self::union(...array_map(self::parseMember(...), $matches[0]));

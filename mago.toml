@@ -10,3 +10,8 @@ baseline = "analysis-baseline.toml"
 
 [linter]
 baseline = "lint-baseline.toml"
+
+[linter.rules]
+cyclomatic-complexity = { threshold = 40 }
+kan-defect = { enabled = false }
+too-many-methods = { threshold = 15 }

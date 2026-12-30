@@ -50,12 +50,6 @@ count = 2
 
 [[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
-code = "kan-defect"
-message = "Class has a high kan defect score."
-count = 1
-
-[[issues]]
-file = "src/Schema/MigrationSchemaParser.php"
 code = "literal-named-argument"
 message = "Literal argument `'create'` should be passed as a named argument for clarity."
 count = 1
@@ -109,12 +103,6 @@ message = "Use of the `isset` construct."
 count = 5
 
 [[issues]]
-file = "src/Schema/ModelSchema.php"
-code = "too-many-methods"
-message = "Class has too many methods."
-count = 1
-
-[[issues]]
 file = "src/Schema/Sql/ColumnConstraintParser.php"
 code = "no-else-clause"
 message = "Avoid `elseif` clauses."
@@ -130,18 +118,6 @@ count = 5
 file = "src/Schema/Sql/ColumnDefinition.php"
 code = "excessive-parameter-list"
 message = "Parameter list is too long."
-count = 1
-
-[[issues]]
-file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
-code = "cyclomatic-complexity"
-message = "Class has high complexity."
-count = 1
-
-[[issues]]
-file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
-code = "kan-defect"
-message = "Class has a high kan defect score."
 count = 1
 
 [[issues]]
@@ -236,18 +212,6 @@ count = 1
 
 [[issues]]
 file = "src/Support/ModelCastHelper.php"
-code = "cyclomatic-complexity"
-message = "Class has high complexity."
-count = 1
-
-[[issues]]
-file = "src/Support/ModelCastHelper.php"
-code = "kan-defect"
-message = "Class has a high kan defect score."
-count = 1
-
-[[issues]]
-file = "src/Support/ModelCastHelper.php"
 code = "literal-named-argument"
 message = "Literal argument `10` should be passed as a named argument for clarity."
 count = 1
@@ -271,12 +235,6 @@ message = "The nullsafe operator (`?->`) is redundant when used with `??`."
 count = 2
 
 [[issues]]
-file = "src/Support/ModelCastHelper.php"
-code = "too-many-methods"
-message = "Class has too many methods."
-count = 1
-
-[[issues]]
 file = "src/Support/ModelHelper.php"
 code = "literal-named-argument"
 message = "Literal argument `false` should be passed as a named argument for clarity."
@@ -293,12 +251,6 @@ file = "src/Support/ModelHelper.php"
 code = "prefer-first-class-callable"
 message = "Use first-class callable syntax `...` instead of a arrow function."
 count = 2
-
-[[issues]]
-file = "src/Support/ModelPropertyHelper.php"
-code = "cyclomatic-complexity"
-message = "Class has high complexity."
-count = 1
 
 [[issues]]
 file = "src/Support/ModelPropertyHelper.php"
@@ -326,21 +278,9 @@ count = 1
 
 [[issues]]
 file = "src/Support/ModelRelationHelper.php"
-code = "cyclomatic-complexity"
-message = "Class has high complexity."
-count = 1
-
-[[issues]]
-file = "src/Support/ModelRelationHelper.php"
 code = "literal-named-argument"
 message = "Literal argument `0` should be passed as a named argument for clarity."
 count = 1
-
-[[issues]]
-file = "src/Support/ModelRelationHelper.php"
-code = "literal-named-argument"
-message = "Literal argument `true` should be passed as a named argument for clarity."
-count = 2
 
 [[issues]]
 file = "src/Support/TestbenchManifestHelper.php"

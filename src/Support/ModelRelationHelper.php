@@ -18,9 +18,7 @@ use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
-use function count;
 use function is_a;
-use function rescue;
 use function str_ends_with;
 use function substr;
 
@@ -29,7 +27,7 @@ final class ModelRelationHelper
     private const SINGLE = [BelongsTo::class, HasOne::class, HasOneThrough::class, MorphOne::class];
 
     public function __construct(
-        private readonly ModelHelper $modelHelper,
+        private readonly ModelBuilderHelper $builderHelper,
     ) {}
 
     public function getProperty(string $class, string $property, Codebase $codebase): ?PropertyType
@@ -56,7 +54,9 @@ final class ModelRelationHelper
     {
         $relations = [];
         foreach ($codebase->getMethod($class, $method)?->returnType?->type->atomicTypes ?? [] as $atomicType) {
-            if (!$atomicType instanceof NamedObjectType || !is_a($atomicType->name, Relation::class, true)) {
+            if (
+                !$atomicType instanceof NamedObjectType || !is_a($atomicType->name, Relation::class, allow_string: true)
+            ) {
                 return [];
             }
 
@@ -71,33 +71,18 @@ final class ModelRelationHelper
         $related = $relation->parameters[0] ?? Type::namedObject(Model::class);
 
         foreach (self::SINGLE as $single) {
-            if (is_a($relation->name, $single, true)) {
+            if (is_a($relation->name, $single, allow_string: true)) {
                 return $relation->parameters[2] ?? TypeParser::nullable($related);
             }
         }
 
         $types = [];
         foreach ($related->atomicTypes as $model) {
-            $types[] = $this->getCollectionType(
-                $model instanceof NamedObjectType ? $model->name : Model::class,
-                $codebase,
-            );
+            $types[] = $model instanceof NamedObjectType && is_a($model->name, Model::class, allow_string: true)
+                ? $this->builderHelper->getCollectionType($model, $codebase)
+                : Type::namedObject(Collection::class, Type::int(), Type::namedObject(Model::class));
         }
 
         return TypeParser::union(...$types);
-    }
-
-    private function getCollectionType(string $model, Codebase $codebase): Type
-    {
-        $instance = $this->modelHelper->getModelInstance($model);
-        $collection = $instance === null
-            ? Collection::class
-            : rescue(static fn() => $instance->newCollection()::class, Collection::class, report: false);
-
-        return match (count($codebase->getClass($collection)->templates ?? [])) {
-            0 => Type::namedObject($collection),
-            1 => Type::namedObject($collection, Type::namedObject($model)),
-            default => Type::namedObject($collection, Type::int(), Type::namedObject($model)),
-        };
     }
 }

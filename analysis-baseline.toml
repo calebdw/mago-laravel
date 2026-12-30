@@ -1,12 +1,6 @@
 variant = "loose"
 
 [[issues]]
-file = "src/Analyzer/Types/TypeParser.php"
-code = "reference-to-undefined-variable"
-message = "Reference created from a previously undefined variable `$matches`."
-count = 1
-
-[[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #1 of `CalebDW\MagoLaravel\Schema\MigrationSchemaParser::addClassStatements`: expected `array<int, PhpParser\Node\Stmt>`, but provided type `array<array-key, PhpParser\Node\Stmt>` is less specific.'
