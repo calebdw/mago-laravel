@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="Mago Laravel" width="640">
+  <img src="docs/assets/mago-laravel.jpg" alt="Mago Laravel" width="640">
 </p>
 
 <p align="center">
