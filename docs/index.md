@@ -1,4 +1,4 @@
-![Mago Laravel](assets/banner.jpg){ .banner width="1270" height="790" }
+![Mago Laravel](assets/banner.jpg){ .banner width="1404" height="804" }
 
 # Teaching Mago about Laravel's magic
 
