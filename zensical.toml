@@ -4,7 +4,7 @@ site_description = "A Mago extension for analysis of Laravel applications and pa
 site_url = "https://calebdw.github.io/mago-laravel/"
 repo_url = "https://github.com/calebdw/mago-laravel"
 repo_name = "calebdw/mago-laravel"
-edit_uri = "edit/main/docs/"
+edit_uri = "edit/master/docs/"
 copyright = "Released under the MIT license."
 extra_css = ["assets/extra.css"]
 
