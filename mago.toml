@@ -4,3 +4,9 @@ php-version = "8.3"
 [source]
 paths = ["src", "tests/Unit"]
 includes = ["vendor"]
+
+[analyzer]
+baseline = "analysis-baseline.toml"
+
+[linter]
+baseline = "lint-baseline.toml"

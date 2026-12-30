@@ -1,8 +1,11 @@
-/.github export-ignore
-/tests export-ignore
+/analysis-baseline.toml export-ignore
+/bin export-ignore
 /.editorconfig export-ignore
 /.gitattributes export-ignore
+/.github export-ignore
 /.gitignore export-ignore
 /Justfile export-ignore
+/lint-baseline.toml export-ignore
 /mago.toml export-ignore
 /phpunit.xml export-ignore
+/tests export-ignore

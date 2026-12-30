@@ -21,6 +21,9 @@ format-check:
     {{mago}} --config mago.toml format --check
 
 test-corpus:
-    {{mago}} --workspace tests/corpus analyze --reporting-format count
+    {{mago}} --workspace tests/corpus analyze --minimum-report-level warning --minimum-fail-level warning
 
 check: validate format-check test lint analyze test-corpus
+
+sync-patches stubs laravel="vendor/autoload.php":
+    php bin/sync-patches.php {{stubs}} {{laravel}}

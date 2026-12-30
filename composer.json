@@ -19,10 +19,25 @@
   "require": {
     "php": "^8.3",
     "carthage-software/mago": "^1.47.4",
-    "nikic/php-parser": "^5.6"
+    "illuminate/contracts": "^12.67.0 || ^13.38.0",
+    "illuminate/database": "^12.67.0 || ^13.38.0",
+    "illuminate/support": "^12.67.0 || ^13.38.0",
+    "nikic/php-parser": "^5.6",
+    "symfony/finder": "^7.2 || ^8.0"
   },
   "require-dev": {
+    "calebdw/pg-schema-parser": "^1.0",
+    "iamcal/sql-parser": "^0.8.0",
+    "laravel/framework": "^12.67.0 || ^13.38.0",
+    "orchestra/testbench-core": "^10.0 || ^11",
+    "phpmyadmin/sql-parser": "^5.9.0",
     "phpunit/phpunit": "^11.5 || ^12.0 || ^13.0"
+  },
+  "suggest": {
+    "calebdw/pg-schema-parser": "Required to parse PostgreSQL schema dumps (MIT)",
+    "iamcal/sql-parser": "Required to parse MySQL schema dumps (MIT)",
+    "orchestra/testbench": "Required to analyze packages",
+    "phpmyadmin/sql-parser": "Required to parse MySQL schema dumps, preferred over iamcal/sql-parser (GPL-2.0-or-later)"
   },
   "autoload": {
     "psr-4": {

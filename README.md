@@ -1,27 +1,54 @@
 # Mago Laravel
 
-A [Mago](https://mago.carthage.software/) extension for analyzing Laravel applications and packages.
+A [Mago](https://mago.carthage.software/) extension for analyzing Laravel applications and packages, from the maintainer of [phpstan-laravel](https://github.com/calebdw/phpstan-laravel).
 
-## Current support
-
-The initial analyzer plugin provides types for modern Eloquent accessor properties. A protected accessor such as:
-
-```php
-/** @return Attribute<string, int> */
-protected function displayName(): Attribute
-{
-    return Attribute::make(
-        get: fn (mixed $value): string => (string) $value,
-        set: fn (int $value): int => $value,
-    );
-}
-```
-
-establishes `$model->display_name` with a `string` read type and an `int` write type. Read-only and write-only accessors declared with `never` are also supported.
+> [!WARNING]
+> Early development. See [what is missing](#not-supported-yet) before relying on it.
 
 ## Installation
 
-Install the package with Composer, then create a worker entrypoint in the consuming project:
+```sh
+composer require --dev calebdw/mago-laravel
+```
+
+Extend the preset for your Laravel version in `mago.toml`:
+
+```toml
+extends = "vendor/calebdw/mago-laravel/presets/laravel-13.toml"
+
+[source]
+paths = ["app", "database", "routes"]
+includes = ["vendor"]
+```
+
+Laravel 12.67+ and 13.38+ are supported, on PHP 8.3 or newer.
+
+## What it understands
+
+- **Framework types.** Generics and precise signatures for collections, builders, relations and more, as Mago patches generated from the phpstan-laravel stubs.
+- **Columns**, read from migrations and squashed schema dumps.
+- **Casts**, including enums, `Castable` classes and custom casts, with separate read and write types.
+- **Accessors**, both `Attribute` and `getFooAttribute()`.
+- **Relation properties**, including custom collections and `*_count`.
+
+`@property` tags always win over inferred types.
+
+## Not supported yet
+
+- Query builder calls forwarded from a model, such as `User::where()`. Use `User::query()->where()`.
+- Local scopes, custom builders, macros and `resolveRelationUsing()`.
+- Argument dependent return types, such as `pluck()`, `config()` and `validated()`.
+- The phpstan-laravel rules.
+
+## How it works
+
+Each Mago worker boots your application once, from `bootstrap/app.php` or [Testbench](https://packages.tools/testbench) for packages, and answers questions about it. The analysis stops with an error when the application cannot boot.
+
+Migrations are parsed and never run. Reading schema dumps needs one of `phpmyadmin/sql-parser`, `iamcal/sql-parser` or `calebdw/pg-schema-parser`.
+
+## Configuration
+
+To change the defaults, or to share the worker with other extensions, create your own worker:
 
 ```php
 <?php
@@ -33,22 +60,26 @@ use Mago\Sdk\Worker;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-(new Worker(LaravelExtension::create()))->run();
+(new Worker(
+    LaravelExtension::create(
+        migrationDirectories: ['database/migrations', 'modules/*/migrations'],
+    ),
+))->run();
 ```
-
-Configure the worker in `mago.toml`:
 
 ```toml
 [extension-hosts.laravel]
-command = ["php", ".mago/extensions.php"]
+command = ["php", ".mago/worker.php"]
 ```
 
-## Stubs
+## Development
 
-Laravel's `Attribute` class does not currently declare its getter and setter generic types. The plugin contributes a complete Mago initialization stub so `Attribute<TGet, TSet>` can drive property reads and writes.
+`just check` runs everything. `tests/corpus` is a small application analyzed by the real Mago binary, where `Mago\confirm()` asserts inferred types.
 
-PHPStan stub files are partial PHPDoc overlays, while Mago initialization stubs replace vendored declarations. They should not be shared byte-for-byte. A future standalone stub package can distribute separate, tested `phpstan/` and `mago/` representations if more metadata needs to be shared between analyzers.
+`patches/` is generated, so fix types in the phpstan-laravel stubs and run:
 
-## Roadmap
+```sh
+just sync-patches ../phpstan-laravel/stubs
+```
 
-The next model-property layer is schema-derived columns and casts. That requires deterministic discovery and parsing of migrations or schema dumps, followed by Laravel cast-aware read and write type mapping. It is intentionally separate from accessor properties.
+Run it once per supported Laravel version, passing that version's `vendor/autoload.php` as the second argument.

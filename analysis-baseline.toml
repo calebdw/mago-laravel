@@ -1,0 +1,253 @@
+variant = "loose"
+
+[[issues]]
+file = "src/Analyzer/Types/TypeParser.php"
+code = "reference-to-undefined-variable"
+message = "Reference created from a previously undefined variable `$matches`."
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "less-specific-argument"
+message = 'Argument type mismatch for argument #1 of `CalebDW\MagoLaravel\Schema\MigrationSchemaParser::addClassStatements`: expected `array<int, PhpParser\Node\Stmt>`, but provided type `array<array-key, PhpParser\Node\Stmt>` is less specific.'
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "less-specific-nested-argument-type"
+message = 'Argument type mismatch for argument #4 of `CalebDW\MagoLaravel\Schema\Column::__construct`: expected `array<int, string>|null`, but provided type `array<int, mixed>|null` is less specific.'
+count = 2
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-argument"
+message = "Invalid argument type for argument #1 of `array_key_exists`: expected `bool|float|int|string`, but found `mixed`."
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-argument"
+message = "Invalid argument type for argument #1 of `strtolower`: expected `string`, but found `mixed`."
+count = 3
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-argument"
+message = "Invalid argument type for argument #1 of `strtolower`: expected `string`, but found `nonnull`."
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #4 of `CalebDW\MagoLaravel\Schema\MigrationSchemaParser::processStatementAlterMethod`: expected `string`, but found `nonnull`.'
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-array-access"
+message = "Unsafe array access on type `mixed`."
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 2
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "mixed-property-access"
+message = "Attempting to access property `$var` on a non-object type (`mixed`)."
+count = 1
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "non-existent-property"
+message = 'Property `$name` does not exist on class `PhpParser\Node\Expr`.'
+count = 4
+
+[[issues]]
+file = "src/Schema/MigrationSchemaParser.php"
+code = "redundant-docblock-type"
+message = "Redundant docblock type for variable `$methodCallArgument`."
+count = 1
+
+[[issues]]
+file = "src/Schema/ModelSchema.php"
+code = "mixed-property-type-coercion"
+message = "A value with a less specific type `mixed` is being assigned to property `$defaultConnection` (string)."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "invalid-iterator"
+message = "The expression provided to `foreach` is not iterable. It resolved to type `mixed`, which is not iterable."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `CalebDW\MagoLaravel\Schema\Sql\IamcalSqlParser::resolveNullable`: expected `array<string, mixed>`, but found `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `CalebDW\MagoLaravel\Schema\Sql\IamcalSqlParser::resolveTypeOptions`: expected `array<string, mixed>`, but found `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #5 of `CalebDW\MagoLaravel\Schema\Sql\ColumnDefinition::__construct`: expected `list<string>`, but found `nonnull`.'
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 7
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-operand"
+message = "Casting `mixed` to `bool`."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/IamcalSqlParser.php"
+code = "mixed-operand"
+message = "Right operand in `&&` operation has `mixed` type."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "mixed-argument"
+message = "Invalid argument type for argument #1 of `strtolower`: expected `string`, but found `mixed`."
+count = 2
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 3
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "mixed-assignment"
+message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "possibly-null-argument"
+message = 'Argument #1 of method `CalebDW\MagoLaravel\Schema\Sql\TableDefinition::__construct` is possibly `null`, but parameter type `string` does not accept it.'
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "possibly-null-array-index"
+message = "Possibly using `null` as an array index to access element."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/PhpMyAdminSqlParser.php"
+code = "possibly-null-property-access"
+message = "Attempting to access a property on a possibly `null` value."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/SchemaColumnParser.php"
+code = "mixed-array-assignment"
+message = "Unsafe array assignment on type `mixed`."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/SchemaColumnParser.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Schema/Sql/SchemaColumnParser.php"
+code = "mixed-return-statement"
+message = 'Could not infer a precise return type for function `CalebDW\MagoLaravel\Schema\Sql\SchemaColumnParser::parse_field`. Saw type `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Support/Application.php"
+code = "ambiguous-object-method-access"
+message = "Cannot statically verify method call on a generic `object` type."
+count = 1
+
+[[issues]]
+file = "src/Support/Application.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Support/ApplicationResolver.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `CalebDW\MagoLaravel\Support\TestbenchManifestHelper::isolate`: expected `string`, but found `nonnull`.'
+count = 1
+
+[[issues]]
+file = "src/Support/ApplicationResolver.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `Orchestra\Testbench\Foundation\Application::create`: expected `null|string`, but found `mixed`.'
+count = 2
+
+[[issues]]
+file = "src/Support/ApplicationResolver.php"
+code = "mixed-assignment"
+message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Support/ComposerHelper.php"
+code = "mixed-argument"
+message = "Invalid argument type for argument #1 of `trim`: expected `string`, but found `nonnull`."
+count = 1
+
+[[issues]]
+file = "src/Support/ComposerHelper.php"
+code = "mixed-assignment"
+message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Support/ComposerHelper.php"
+code = "mixed-return-statement"
+message = 'Could not infer a precise return type for function `CalebDW\MagoLaravel\Support\ComposerHelper::getComposerConfig`. Saw type `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Support/ModelHelper.php"
+code = "mixed-return-statement"
+message = 'Could not infer a precise return type for function `CalebDW\MagoLaravel\Support\ModelHelper::createInstance`. Saw type `mixed`.'
+count = 1
+
+[[issues]]
+file = "src/Support/ModelPropertyHelper.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `CalebDW\MagoLaravel\Support\ModelCastHelper::getReadableType`: expected `string`, but found `nonnull`.'
+count = 1
+
+[[issues]]
+file = "src/Support/ModelPropertyHelper.php"
+code = "mixed-argument"
+message = 'Invalid argument type for argument #1 of `CalebDW\MagoLaravel\Support\ModelCastHelper::getWritableType`: expected `string`, but found `nonnull`.'
+count = 1
+
+[[issues]]
+file = "src/Support/ModelPropertyHelper.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 1
+
+[[issues]]
+file = "src/Support/TestbenchManifestHelper.php"
+code = "mixed-assignment"
+message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
+count = 1
