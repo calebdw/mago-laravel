@@ -740,6 +740,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#let-mago-fix-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Let Mago fix it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#relation-existence" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1064,6 +1075,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#let-mago-fix-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Let Mago fix it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#relation-existence" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1243,13 +1265,66 @@ like:</p>
 </span></code></pre></div>
 <p>Want them all, including the ones we add later? Use <code>Rule::cases()</code>.</p>
 <p>Not sure where that script goes? See <a href="../configuration/">Configuration</a>.</p>
+<h2 id="let-mago-fix-it">Let Mago fix it<a class="headerlink" href="#let-mago-fix-it" title="Permanent link">&para;</a></h2>
+<p>Some rules know the answer as well as the problem. Have a look at what would
+change, and then let Mago do it:</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vendor/bin/mago<span class="w"> </span>analyze<span class="w"> </span>--fix<span class="w"> </span>--dry-run
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vendor/bin/mago<span class="w"> </span>analyze<span class="w"> </span>--fix
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Post::where('likes', 5)</code></td>
+<td><code>Post::query()-&gt;where('likes', 5)</code></td>
+</tr>
+<tr>
+<td><code>Post::make(['title' =&gt; 'Hi'])</code></td>
+<td><code>new Post(['title' =&gt; 'Hi'])</code></td>
+</tr>
+<tr>
+<td><code>$names-&gt;toArray()</code></td>
+<td><code>$names-&gt;all()</code></td>
+</tr>
+<tr>
+<td><code>value('a')</code></td>
+<td><code>'a'</code></td>
+</tr>
+<tr>
+<td><code>$query-&gt;get()-&gt;count()</code></td>
+<td><code>$query-&gt;count()</code></td>
+</tr>
+<tr>
+<td><code>$query-&gt;get()-&gt;first()</code></td>
+<td><code>$query-&gt;first()</code></td>
+</tr>
+<tr>
+<td><code>$query-&gt;get()-&gt;isEmpty()</code></td>
+<td><code>$query-&gt;doesntExist()</code></td>
+</tr>
+<tr>
+<td><code>$query-&gt;get()-&gt;isNotEmpty()</code></td>
+<td><code>$query-&gt;exists()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The ones that drop a <code>get()</code> need <code>--potentially-unsafe</code> too. If <code>$query</code> got a
+limit or a <code>groupBy()</code> somewhere else, the result could change, so give those a
+quick look.</p>
+<p>It only fixes what a rule reports, so turn on the rules you want first. Mago's
+own fixes run along with them.</p>
 <h2 id="relation-existence">Relation existence<a class="headerlink" href="#relation-existence" title="Permanent link">&para;</a></h2>
 <p><code>Rule::RelationExistence</code>, always on</p>
 <p>Catches relations your model doesn't have:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">with</span><span class="p">(</span><span class="s1">'psots'</span><span class="p">);</span>                            <span class="c1">// caught</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts.coments'</span><span class="p">);</span>       <span class="c1">// caught, on Post</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">load</span><span class="p">([</span><span class="s1">'posts:id,title'</span><span class="p">,</span> <span class="s1">'invoices'</span><span class="p">]);</span>    <span class="c1">// fine</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">loadCount</span><span class="p">(</span><span class="s1">'posts as total'</span><span class="p">);</span>             <span class="c1">// fine</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">with</span><span class="p">(</span><span class="s1">'psots'</span><span class="p">);</span>                            <span class="c1">// caught</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">whereHas</span><span class="p">(</span><span class="s1">'posts.coments'</span><span class="p">);</span>       <span class="c1">// caught, on Post</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">load</span><span class="p">([</span><span class="s1">'posts:id,title'</span><span class="p">,</span> <span class="s1">'invoices'</span><span class="p">]);</span>    <span class="c1">// fine</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">loadCount</span><span class="p">(</span><span class="s1">'posts as total'</span><span class="p">);</span>             <span class="c1">// fine</span>
 </span></code></pre></div>
 <p>It covers <code>with()</code>, <code>load()</code>, <code>has()</code>, <code>whereHas()</code>, <code>withCount()</code> and the rest of
 the family. Relations you add with <code>resolveRelationUsing()</code> count too. If it can't
@@ -1258,18 +1333,18 @@ tell what a name or a model is, it keeps quiet.</p>
 <h2 id="undefined-config-name">Undefined config name<a class="headerlink" href="#undefined-config-name" title="Permanent link">&para;</a></h2>
 <p><code>Rule::UndefinedConfigName</code></p>
 <p>Catches names that aren't in your config:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">Storage</span><span class="o">::</span><span class="na">disk</span><span class="p">(</span><span class="s1">'s4'</span><span class="p">);</span>           <span class="c1">// caught: not in filesystems.disks</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nx">DB</span><span class="o">::</span><span class="na">connection</span><span class="p">(</span><span class="s1">'mysqll'</span><span class="p">);</span>      <span class="c1">// caught: not in database.connections</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">Storage</span><span class="o">::</span><span class="na">disk</span><span class="p">(</span><span class="s1">'s4'</span><span class="p">);</span>           <span class="c1">// caught: not in filesystems.disks</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nx">DB</span><span class="o">::</span><span class="na">connection</span><span class="p">(</span><span class="s1">'mysqll'</span><span class="p">);</span>      <span class="c1">// caught: not in database.connections</span>
 </span></code></pre></div>
 <p>It also checks cache stores, queue and broadcast connections, mailers, log
 channels and guards.</p>
 <h2 id="undefined-command-input">Undefined command input<a class="headerlink" href="#undefined-command-input" title="Permanent link">&para;</a></h2>
 <p><code>Rule::UndefinedCommandInput</code>, always on</p>
 <p>Catches arguments and options your command doesn't have:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">protected</span> <span class="nv">$signature</span> <span class="o">=</span> <span class="s1">'posts:prune {user} {--force}'</span><span class="p">;</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">argument</span><span class="p">(</span><span class="s1">'usr'</span><span class="p">);</span>   <span class="c1">// caught</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">option</span><span class="p">(</span><span class="s1">'foce'</span><span class="p">);</span>    <span class="c1">// caught</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">protected</span> <span class="nv">$signature</span> <span class="o">=</span> <span class="s1">'posts:prune {user} {--force}'</span><span class="p">;</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">argument</span><span class="p">(</span><span class="s1">'usr'</span><span class="p">);</span>   <span class="c1">// caught</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">option</span><span class="p">(</span><span class="s1">'foce'</span><span class="p">);</span>    <span class="c1">// caught</span>
 </span></code></pre></div>
 <h2 id="env-call-outside-config">Env call outside config<a class="headerlink" href="#env-call-outside-config" title="Permanent link">&para;</a></h2>
 <p><code>Rule::EnvCallOutsideConfig</code></p>
@@ -1279,12 +1354,12 @@ calls return <code>null</code>. That tends to show up in production first.</p>
 <h2 id="unnecessary-collection-call">Unnecessary collection call<a class="headerlink" href="#unnecessary-collection-call" title="Permanent link">&para;</a></h2>
 <p><code>Rule::UnnecessaryCollectionCall</code></p>
 <p>Catches work that your database could have done:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">count</span><span class="p">();</span>              <span class="c1">// caught: loads every user to count them</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'email'</span><span class="p">,</span> <span class="nv">$email</span><span class="p">);</span>        <span class="c1">// caught</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">max</span><span class="p">();</span>          <span class="c1">// caught</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">count</span><span class="p">();</span>                     <span class="c1">// fine</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nx">User</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'initials'</span><span class="p">,</span> <span class="s1">'CW'</span><span class="p">);</span>       <span class="c1">// fine, if that's an accessor</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">count</span><span class="p">();</span>              <span class="c1">// caught: loads every user to count them</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nx">User</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'email'</span><span class="p">,</span> <span class="nv">$email</span><span class="p">);</span>        <span class="c1">// caught</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">pluck</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">max</span><span class="p">();</span>          <span class="c1">// caught</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nx">User</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">count</span><span class="p">();</span>                     <span class="c1">// fine</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nx">User</span><span class="o">::</span><span class="na">all</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'initials'</span><span class="p">,</span> <span class="s1">'CW'</span><span class="p">);</span>       <span class="c1">// fine, if that's an accessor</span>
 </span></code></pre></div>
 <h2 id="unnecessary-to-array">Unnecessary to array<a class="headerlink" href="#unnecessary-to-array" title="Permanent link">&para;</a></h2>
 <p><code>Rule::UnnecessaryToArray</code></p>
@@ -1304,10 +1379,10 @@ anyway.</p>
 <h2 id="model-forwarding-to-builder">Model forwarding to builder<a class="headerlink" href="#model-forwarding-to-builder" title="Permanent link">&para;</a></h2>
 <p><code>Rule::ModelForwardingToBuilder</code></p>
 <p>Catches query methods called on a model you already have:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$post</span> <span class="o">=</span> <span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">findOrFail</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>       <span class="c1">// caught: this is the first post in the table, not this one</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">'user'</span><span class="p">);</span>  <span class="c1">// caught: you probably wanted load()</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">$post</span> <span class="o">=</span> <span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">findOrFail</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>       <span class="c1">// caught: this is the first post in the table, not this one</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">with</span><span class="p">(</span><span class="s1">'user'</span><span class="p">);</span>  <span class="c1">// caught: you probably wanted load()</span>
 </span></code></pre></div>
 <p>It looks like you're asking about <code>$post</code>, but Laravel starts a new query for all
 posts. If that is what you want, write <code>Post::query()-&gt;first()</code>.</p>
@@ -1315,21 +1390,21 @@ posts. If that is what you want, write <code>Post::query()-&gt;first()</code>.</
 <h2 id="model-static-forwarding-to-builder">Model static forwarding to builder<a class="headerlink" href="#model-static-forwarding-to-builder" title="Permanent link">&para;</a></h2>
 <p><code>Rule::ModelStaticForwardingToBuilder</code></p>
 <p>Catches queries that don't start with <code>query()</code>:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>           <span class="c1">// caught</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>  <span class="c1">// fine</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nx">Post</span><span class="o">::</span><span class="na">with</span><span class="p">(</span><span class="s1">'user'</span><span class="p">);</span>                     <span class="c1">// fine, it's a real method</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nx">Post</span><span class="o">::</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>           <span class="c1">// caught</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nx">Post</span><span class="o">::</span><span class="na">query</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">where</span><span class="p">(</span><span class="s1">'likes'</span><span class="p">,</span> <span class="s1">'&gt;'</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>  <span class="c1">// fine</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nx">Post</span><span class="o">::</span><span class="na">with</span><span class="p">(</span><span class="s1">'user'</span><span class="p">);</span>                     <span class="c1">// fine, it's a real method</span>
 </span></code></pre></div>
 <p>This one is about style, for teams that want one way to start a query. Leave
 <code>forwardModelCalls</code> off and Mago already warns about most of these. With it on,
 you get this clearer message, and Mago still knows the type of the result.</p>
 <h2 id="ignoring-a-rule">Ignoring a rule<a class="headerlink" href="#ignoring-a-rule" title="Permanent link">&para;</a></h2>
 <p>Like any other Mago issue, with the rule's code:</p>
-<div class="language-php highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// @mago-expect analysis:laravel/eloquent/laravel-model-forwarding-to-builder</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// @mago-expect analysis:laravel/eloquent/laravel-model-forwarding-to-builder</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$post</span><span class="o">-&gt;</span><span class="na">first</span><span class="p">();</span>
 </span></code></pre></div>
 <p>To turn one off everywhere, including the two that are always on:</p>
-<div class="language-toml highlight"><span class="filename">mago.toml</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">[analyzer]</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">ignore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"laravel/eloquent/laravel-relation-existence"</span><span class="p">]</span>
+<div class="language-toml highlight"><span class="filename">mago.toml</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">[analyzer]</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">ignore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"laravel/eloquent/laravel-relation-existence"</span><span class="p">]</span>
 </span></code></pre></div>
 
 
