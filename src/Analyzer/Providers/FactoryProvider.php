@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
+use CalebDW\MagoLaravel\Support\FactoryCount;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,12 +44,16 @@ final class FactoryProvider implements MethodReturnTypeProvider
         }
 
         $factory = $this->getFactory($model->name);
+        if ($factory === null) {
+            return null;
+        }
 
-        return match (true) {
-            $factory === null => null,
-            ($context->codebase->getClass($factory)->templates ?? []) === [] => Type::namedObject($factory),
-            default => Type::namedObject($factory, Type::fromAtomic($model)),
-        };
+        $type = ($context->codebase->getClass($factory)->templates ?? []) === []
+            ? TypeParser::plainObject($factory)
+            : Type::namedObject($factory, Type::fromAtomic($model));
+        $count = $context->invocation->getArgument(0, '$count', 'count')?->type;
+
+        return $count === null ? $type : FactoryCount::apply($type, $count);
     }
 
     private function getFactory(string $model): ?string

@@ -71,7 +71,7 @@ final class ModelBuilderHelper
         $class = $this->getBuilderClass($model->name);
 
         return ($codebase->getClass($class)->templates ?? []) === []
-            ? Type::namedObject($class)
+            ? TypeParser::plainObject($class)
             : Type::namedObject($class, Type::fromAtomic($model));
     }
 
@@ -80,7 +80,7 @@ final class ModelBuilderHelper
         $class = $this->getCollectionClass($model->name);
 
         return match (count($codebase->getClass($class)->templates ?? [])) {
-            0 => Type::namedObject($class),
+            0 => TypeParser::plainObject($class),
             1 => Type::namedObject($class, Type::fromAtomic($model)),
             default => Type::namedObject($class, $key ?? Type::int(), Type::fromAtomic($model)),
         };

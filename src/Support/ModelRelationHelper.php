@@ -18,6 +18,8 @@ use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
+use function count;
+use function explode;
 use function is_a;
 use function str_ends_with;
 use function substr;
@@ -47,6 +49,26 @@ final class ModelRelationHelper
         }
 
         return $types === [] ? null : new PropertyType(TypeParser::union(...$types));
+    }
+
+    /** Follows a path such as `posts.comments` to the model it ends at. */
+    public function getRelated(NamedObjectType $model, string $path, Codebase $codebase): ?NamedObjectType
+    {
+        foreach (explode('.', $path) as $name) {
+            $relations = $this->getRelations($model->name, $name, $codebase);
+            $related = count($relations) === 1 ? $relations[0]->parameters[0]->atomicTypes ?? [] : [];
+            if (
+                count($related) !== 1
+                || !$related[0] instanceof NamedObjectType
+                || !is_a($related[0]->name, Model::class, allow_string: true)
+            ) {
+                return null;
+            }
+
+            $model = $related[0];
+        }
+
+        return $model;
     }
 
     /** @return list<NamedObjectType> */

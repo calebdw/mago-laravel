@@ -54,6 +54,10 @@ final class ForwardModelCalls implements InitializationHook
 
         $context->addStub('Model.php', $model);
         $context->addStub('ModelQueries.php', $this->read($queries));
+        $context->addStub(
+            'CountedFactory.php',
+            "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",
+        );
     }
 
     private function read(string $file): string

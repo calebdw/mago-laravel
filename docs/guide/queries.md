@@ -57,6 +57,25 @@ and friends are there. If it doesn't, you'll hear about it.
     Shortcuts like `whereEmail('...')` are accepted, but we don't check yet that
     there's an `email` column. A typo there will slip through.
 
+## Querying relations
+
+Inside the closure you get a query for the related model, so its scopes and
+builder methods are all there:
+
+```php
+User::whereHas('posts', fn ($query) => $query->recent());
+User::whereHas('posts.comments', fn ($query) => $query->approved());
+```
+
+This needs the relation's name written out. If it's in a variable, we can't tell
+which model you mean.
+
+## Finding by an id we know nothing about
+
+`find()` gives you one model for one id, and a collection for a list of them. If
+the id is `mixed`, we assume it's a single one. That's nearly always right, and
+the alternative is a pile of errors about collections you never asked for.
+
 ## Plucking
 
 `pluck()` and `value()` know your columns, casts and accessors:

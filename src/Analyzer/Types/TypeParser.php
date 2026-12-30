@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Types;
 
 use Mago\Sdk\Analyzer\Type;
+use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\ScalarType;
 use Mago\Sdk\Analyzer\Type\ScalarTypeKind;
 use Mago\Sdk\Analyzer\Type\StringCasing;
@@ -42,6 +43,12 @@ final class TypeParser
     public static function nullable(Type $type): Type
     {
         return Type::union($type, Type::null());
+    }
+
+    /** An object without type parameters, which `Type::namedObject()` would show as `Name<>`. */
+    public static function plainObject(string $class): Type
+    {
+        return Type::fromAtomic(new NamedObjectType($class, null, null, false, false, null, false));
     }
 
     public static function arrayKey(): Type

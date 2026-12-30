@@ -7,6 +7,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - Columns, casts, accessors and relations on your models
 - Queries that start from a model, like `User::where()`
 - Scopes, soft deletes, and your own builders and collections
+- The query inside `whereHas('posts', fn ($query) => ...)` and friends
 - `pluck()`, `value()` and `config()`
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config

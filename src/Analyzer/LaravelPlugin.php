@@ -16,12 +16,14 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\FactoryResultProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FindProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Schema\MigrationFileParser;
@@ -82,9 +84,10 @@ final class LaravelPlugin implements Plugin
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new ForwardModelCalls($this->application));
+        $relations = new ModelRelationHelper($builderHelper);
         $properties = new ModelPropertyResolver(
             new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
-            new ModelRelationHelper($builderHelper),
+            $relations,
         );
         $registry->registerPropertyTypeProvider(new ModelPropertyProvider($properties));
         $registry->enableProviderMemoization();
@@ -101,8 +104,10 @@ final class LaravelPlugin implements Plugin
         );
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls));
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
+        $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $builderHelper, $relations));
         $registry->registerMethodReturnTypeProvider(new FactoryProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
+        $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
         $registry->registerPropertyTypeProvider(new RequestPropertyProvider());
         $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $extends));
 
