@@ -23,7 +23,6 @@ use function array_slice;
 use function class_uses_recursive;
 use function in_array;
 use function is_a;
-use function preg_match;
 use function strcasecmp;
 use function ucfirst;
 
@@ -44,6 +43,7 @@ final class BuilderCallHelper
     public function __construct(
         private readonly ModelBuilderHelper $builderHelper,
         private readonly MethodHelper $methods,
+        private readonly DynamicWhereHelper $dynamicWheres,
     ) {}
 
     /** @param string $method In lowercase, as Mago reports every method name. */
@@ -58,16 +58,22 @@ final class BuilderCallHelper
             return null;
         }
 
-        $forwarder = is_a($receiver->name, Model::class, allow_string: true)
-            ? $this->builderHelper->getBuilderType($model, $codebase)
-            : Type::fromAtomic($receiver);
+        $forwarder = $this->getForwarder($receiver, $codebase);
 
         return (
             $this->findScope($model, $method, $forwarder, $codebase)
             ?? $this->findBuilderMethod($receiver, $model, $method, $forwarder, $codebase)
             ?? $this->findSoftDeletes($model, $method, $forwarder, $codebase)
-            ?? $this->findDynamicWhere($method, $forwarder)
+            ?? $this->findDynamicWhere($receiver, $model, $method, $forwarder, $codebase)
         );
+    }
+
+    /** A call to a model starts a query, and a query goes on with itself. */
+    private function getForwarder(NamedObjectType $receiver, Codebase $codebase): Type
+    {
+        return is_a($receiver->name, Model::class, allow_string: true)
+            ? $this->builderHelper->getBuilderType($receiver, $codebase)
+            : Type::fromAtomic($receiver);
     }
 
     /** Gets the model a model, builder or relation queries. */
@@ -139,8 +145,14 @@ final class BuilderCallHelper
         Codebase $codebase,
     ): ?BuilderCall {
         $builder = $this->builderHelper->getBuilderClass($model->name);
-        if ($builder === Builder::class || is_a($receiver->name, Builder::class, allow_string: true)) {
+        $isPlain = strcasecmp($receiver->name, Builder::class) === 0;
+        if ($builder === Builder::class || !$isPlain && is_a($receiver->name, Builder::class, allow_string: true)) {
             return null;
+        }
+
+        // A plain builder is only as much as was known, the model still makes its own.
+        if ($isPlain) {
+            $forwarder = $this->builderHelper->getBuilderType($model, $codebase);
         }
 
         $metadata = $codebase->getDeclaringMethod($builder, $method);
@@ -203,9 +215,14 @@ final class BuilderCallHelper
         });
     }
 
-    private function findDynamicWhere(string $method, Type $forwarder): ?BuilderCall
-    {
-        if (preg_match('/^where./', $method) !== 1) {
+    private function findDynamicWhere(
+        NamedObjectType $receiver,
+        NamedObjectType $model,
+        string $method,
+        Type $forwarder,
+        Codebase $codebase,
+    ): ?BuilderCall {
+        if (!$this->dynamicWheres->isDynamicWhere($receiver, $model, $method, $codebase)) {
             return null;
         }
 

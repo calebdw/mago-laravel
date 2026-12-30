@@ -8,6 +8,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - Queries that start with `User::query()`, and `User::where()` too if you
   [turn it on](../reference/configuration.md#forwardmodelcalls)
 - Scopes, soft deletes, and your own builders and collections
+- Calls like `whereEmail()`, including whether that column exists
 - The query inside `whereHas('posts', fn ($query) => ...)` and friends
 - `pluck()`, `value()` and `config()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
@@ -26,7 +27,6 @@ Here's where things stand, so you can decide if it's ready for you.
 
 **Not yet:**
 
-- Checking that the column in `whereEmail()` exists
 - Most of phpstan-laravel's rules. [Two of them](../reference/rules.md) are here
 
 Missing something you need?

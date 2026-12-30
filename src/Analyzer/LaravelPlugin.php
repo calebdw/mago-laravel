@@ -54,6 +54,7 @@ use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
+use CalebDW\MagoLaravel\Support\DynamicWhereHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
@@ -115,15 +116,16 @@ final class LaravelPlugin implements Plugin
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
         $relations = new ModelRelationHelper($builderHelper);
+        $schema = $this->createSchema($modelHelper);
         $properties = new ModelPropertyResolver(
-            new ModelPropertyHelper($modelHelper, $this->createSchema($modelHelper), new ModelCastHelper()),
+            new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper()),
             $relations,
         );
         $registry->registerPropertyTypeProvider(new ModelPropertyProvider($properties));
         $registry->enableProviderMemoization();
 
         $methods = new MethodHelper($builderHelper);
-        $calls = new BuilderCallHelper($builderHelper, $methods);
+        $calls = new BuilderCallHelper($builderHelper, $methods, new DynamicWhereHelper($modelHelper, $schema));
         $declaredReturnType = new DeclaredReturnType($builderHelper);
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);

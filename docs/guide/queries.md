@@ -68,10 +68,15 @@ Post::query()->recent('yesterday');          // caught: $days is an int
 Soft deletes come along for free. If your model uses the trait, `withTrashed()`
 and friends are there. If it doesn't, you'll hear about it.
 
-!!! note
+Shortcuts like `whereEmail()` are checked against your table:
 
-    Shortcuts like `whereEmail('...')` are accepted, but we don't check yet that
-    there's an `email` column. A typo there will slip through.
+```php
+User::query()->whereEmail('caleb@example.com');
+User::query()->whereNameOrEmail('Caleb', 'caleb@example.com');
+User::query()->whereEmial('caleb@example.com');  // caught: no such column
+```
+
+If we can't find the table, or the relation joins another one, any name goes.
 
 ## Querying relations
 
@@ -82,6 +87,8 @@ builder methods are all there:
 User::query()->whereHas('posts', fn ($query) => $query->recent());
 User::query()->whereHas('posts.comments', fn ($query) => $query->approved());
 ```
+
+`whereHasMorph()` works too, with a query for the models you list.
 
 This needs the relation's name written out. If it's in a variable, we can't tell
 which model you mean.

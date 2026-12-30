@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Corpus;
 
+use App\Models\Comment;
+use App\Models\Invoice;
 use App\Models\Post;
 use App\Models\User;
 
@@ -29,4 +31,42 @@ function softDeletes(): void
 
     // @mago-expect analysis:non-documented-method
     User::query()->withTrashed();
+}
+
+function dynamicWheres(User $user): void
+{
+    User::query()->whereEmail('a')->whereSeenAt(null)->whereNameOrEmail('a', 'b')->whereDocumentedAndIdOrName(1, 2, 'c');
+    User::whereEmail('a');
+    $user->posts()->whereUserId(1);
+
+    // @mago-expect analysis:non-documented-method
+    User::query()->whereEmial('a');
+    // @mago-expect analysis:non-documented-method
+    User::query()->whereNameOrTitle('a', 'b');
+    // @mago-expect analysis:non-documented-method
+    User::whereDropped(true);
+    // @mago-expect analysis:non-documented-method
+    $user->posts()->whereEmail('a');
+}
+
+/** @param class-string<Post> $class */
+function morphQueries(string $class): void
+{
+    Comment::query()->whereHasMorph('commentable', User::class, static function ($query, $type): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\User>');
+        \Mago\confirm($type, 'string');
+
+        // @mago-expect analysis:non-documented-method
+        $query->whereEmial('a');
+    });
+    Comment::query()->whereHasMorph('commentable', [User::class, Post::class], static function ($query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Post|App\Models\User>');
+    });
+    Comment::query()->whereHasMorph('commentable', $class, static function ($query): void {
+        \Mago\confirm($query->recent()->first(), 'App\Models\Post|null');
+    });
+    Comment::query()->whereHasMorph('commentable', '*', static fn($query) => $query->whereAnything(1));
+    Comment::query()->whereHasMorph('commentable', Invoice::class, static function ($query): void {
+        \Mago\confirm($query->paid(), 'App\Models\InvoiceBuilder');
+    });
 }
