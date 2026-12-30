@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Corpus;
 
 use App\Models\Article;
+use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Reaction;
 use App\Models\User;
 
 /** @param list<int> $ids */
@@ -30,4 +32,12 @@ function customCollections(User $user, array $ids): void
     \Mago\confirm(Post::query()->findOrFail($ids), 'App\Models\PostCollection<int, App\Models\Post>');
     \Mago\confirm(Post::query()->findOrFail(1), 'App\Models\Post');
     \Mago\confirm($user->posts()->get(), 'App\Models\PostCollection<int, App\Models\Post>');
+}
+
+function otherDeclarations(): void
+{
+    \Mago\confirm(Comment::popular(5), 'App\Models\PostBuilder<App\Models\Comment>');
+    \Mago\confirm(Comment::query()->get(), 'App\Models\PostCollection<int, App\Models\Comment>');
+    \Mago\confirm(Reaction::popular(5), 'App\Models\PostBuilder<App\Models\Reaction>');
+    \Mago\confirm(Reaction::query()->get(), 'App\Models\PostCollection<int, App\Models\Reaction>');
 }
