@@ -20,6 +20,8 @@ use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\AtomicType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ScalarType;
+use Mago\Sdk\Analyzer\Type\ScalarTypeKind;
 
 use function count;
 use function end;
@@ -101,6 +103,7 @@ final class PluckProvider implements MethodReturnTypeProvider
                 $isCollection ? $column : $this->withoutTable($column),
                 $context->codebase,
             ));
+            $key = $isCollection ? $key : self::widen($key);
         }
 
         return Type::namedObject(
@@ -110,6 +113,21 @@ final class PluckProvider implements MethodReturnTypeProvider
             $key,
             $type,
         );
+    }
+
+    /** A `Collection<int, string>` accepts no keys that are more precise, as it does not only read them. */
+    private static function widen(Type $key): Type
+    {
+        $types = [];
+        foreach ($key->atomicTypes as $type) {
+            $types[] = match ($type instanceof ScalarType ? $type->kind : null) {
+                ScalarTypeKind::Integer => Type::int(),
+                ScalarTypeKind::String => Type::string(),
+                default => Type::fromAtomic($type),
+            };
+        }
+
+        return TypeParser::union(...$types);
     }
 
     private function getArgument(Invocation $invocation, int $index, string $name): ?string
