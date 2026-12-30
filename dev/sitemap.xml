@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/about/contributing/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/about/status/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/about/troubleshooting/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/getting-started/installation/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/getting-started/packages/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/guide/booting/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/guide/model-properties/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/guide/queries/</loc>
+      </url>
+      <url>
+        <loc>https://calebdw.github.io/mago-laravel/dev/reference/configuration/</loc>
+      </url>
+</urlset>
