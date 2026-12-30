@@ -1,0 +1,171 @@
+<?php
+
+namespace Illuminate\Http\Client;
+
+/**
+ * @template TAsync of bool = false
+ */
+class PendingRequest
+{
+    /**
+     * Whether the requests should be asynchronous.
+     *
+     * @var TAsync
+     */
+    protected $async = false;
+    /**
+     * Toggle asynchronicity in requests.
+     *
+     * @template T of bool = true
+     * @param T $async
+     * @return self<T>
+     * @phpstan-self-out self<T>
+     */
+    public function async(bool $async = true)
+    {
+    }
+    /**
+     * Issue a GET request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|string|null  $query
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function get(string $url, $query = null)
+    {
+    }
+    /**
+     * Issue a HEAD request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|string|null  $query
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function head(string $url, $query = null)
+    {
+    }
+    /**
+     * Issue a POST request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable<string, mixed>|object|null  $data
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function post(string $url, $data = [])
+    {
+    }
+    /**
+     * Issue a PATCH request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable<string, mixed>|object|null  $data
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function patch(string $url, $data = [])
+    {
+    }
+    /**
+     * Issue a PUT request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable<string, mixed>|object|null  $data
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function put(string $url, $data = [])
+    {
+    }
+    /**
+     * Issue a DELETE request to the given URL.
+     *
+     * @param  string  $url
+     * @param  array<string, mixed>|list<array{name: scalar, contents: scalar}>|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable<string, mixed>|object|null  $data
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function delete(string $url, $data = [])
+    {
+    }
+    /**
+     * Send the request to the given URL.
+     *
+     * @param string  $method
+     * @param string  $url
+     * @param array<string, mixed>|list<array{name: scalar, contents: scalar}> $options
+     * @return (TAsync is true ? \Illuminate\Http\Client\Promises\LazyPromise : \Illuminate\Http\Client\Response)
+     * @throws \Exception
+     */
+    public function send(string $method, string $url, array $options = [])
+    {
+    }
+}
+/**
+ * @implements \ArrayAccess<array-key, mixed>
+ * @mixin \Psr\Http\Message\ResponseInterface
+ */
+class Response implements \ArrayAccess, \Stringable
+{
+}
+/**
+ * @mixin PendingRequest
+ */
+class Factory
+{
+}
+/**
+ * @mixin PendingRequest<true>
+ */
+class Pool
+{
+    /**
+     * @return PendingRequest<true>
+     */
+    public function newRequest()
+    {
+    }
+    /**
+     * @param  string  $key
+     * @return PendingRequest<true>
+     */
+    public function as(string $key)
+    {
+    }
+}
+/**
+ * @mixin PendingRequest<true>
+ */
+class Batch
+{
+    /**
+     * @return PendingRequest<true>
+     *
+     * @throws \Illuminate\Http\Client\BatchInProgressException
+     */
+    public function newRequest()
+    {
+    }
+    /**
+     * @param  string  $key
+     * @return PendingRequest<true>
+     *
+     * @throws \Illuminate\Http\Client\BatchInProgressException
+     */
+    public function as(string $key)
+    {
+    }
+}
+class HttpClientException extends \Exception
+{
+}
+class BatchInProgressException extends \Illuminate\Http\Client\HttpClientException
+{
+}
+namespace Illuminate\Http\Client\Promises;
+
+class LazyPromise implements \GuzzleHttp\Promise\PromiseInterface
+{
+}

@@ -1,3 +1,4 @@
 /vendor/
 /.mago/
 /.phpunit.cache/
+/composer.lock

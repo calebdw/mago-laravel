@@ -1,0 +1,15 @@
+<?php
+
+namespace Illuminate\Redis;
+
+class RedisManager implements \Illuminate\Contracts\Redis\Factory
+{
+}
+namespace Illuminate\Redis\Connections;
+
+/**
+ * @mixin \Redis
+ */
+abstract class Connection
+{
+}

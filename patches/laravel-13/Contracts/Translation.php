@@ -1,0 +1,29 @@
+<?php
+
+namespace Illuminate\Contracts\Translation;
+
+interface Translator
+{
+    /**
+     * @param  string  $key
+     * @param  array<string, (\Closure(string): string)|scalar|null>  $replace
+     * @param  string|null  $locale
+     * @return __benevolent<array<array-key, mixed>|string>
+     */
+    public function get($key, array $replace = [], $locale = null);
+}
+namespace Illuminate\Translation;
+
+class Translator extends \Illuminate\Support\NamespacedItemResolver implements \Illuminate\Contracts\Translation\Translator
+{
+    /**
+     * @param  string  $key
+     * @param  array<string, (\Closure(string): string)|scalar|null>  $replace
+     * @param  string|null  $locale
+     * @param  bool  $fallback
+     * @return __benevolent<array<array-key, mixed>|string>
+     */
+    public function get($key, array $replace = [], $locale = null, $fallback = true)
+    {
+    }
+}

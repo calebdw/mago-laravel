@@ -1,0 +1,23 @@
+<?php
+
+namespace Illuminate\Database\Eloquent\Relations;
+
+/**
+ * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
+ * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+ * @template-covariant TResult of TRelatedModel|null = TRelatedModel|null
+ *
+ * @extends \Illuminate\Database\Eloquent\Relations\HasOneOrMany<TRelatedModel, TDeclaringModel, TResult>
+ */
+class HasOne extends \Illuminate\Database\Eloquent\Relations\HasOneOrMany implements \Illuminate\Contracts\Database\Eloquent\SupportsPartialRelations
+{
+    /**
+     * @param bool|array<mixed>|\Closure $callback
+     * @return $this
+     *
+     * @phpstan-this-out static<TRelatedModel, TDeclaringModel, ($callback is false|array{} ? TRelatedModel|null : TRelatedModel)>
+     */
+    public function withDefault($callback = true)
+    {
+    }
+}

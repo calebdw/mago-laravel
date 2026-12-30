@@ -1,0 +1,25 @@
+<?php
+
+namespace Illuminate\Support;
+
+/**
+ * @template TTarget
+ * @property TTarget $target
+ */
+class HigherOrderTapProxy
+{
+    /**
+     * @param TTarget $target
+     */
+    public function __construct($target)
+    {
+    }
+}
+/**
+ * @template TMethod of string
+ * @template TValue
+ * @template TCollection of \Illuminate\Support\Enumerable<array-key, TValue>
+ */
+class HigherOrderCollectionProxy
+{
+}

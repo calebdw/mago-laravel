@@ -1,0 +1,8 @@
+[source]
+patches = [
+    "vendor/calebdw/mago-laravel/patches/common",
+    "vendor/calebdw/mago-laravel/patches/laravel-13",
+]
+
+[extension-hosts.laravel]
+command = ["php", "vendor/calebdw/mago-laravel/worker.php"]

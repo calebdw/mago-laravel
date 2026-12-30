@@ -1,0 +1,322 @@
+<?php
+
+namespace Illuminate\Support;
+
+use ArrayAccess;
+use Illuminate\Contracts\Support\CanBeEscapedWhenCastToString;
+use Illuminate\Support\Traits\EnumeratesValues;
+/**
+ * @template TKey of array-key
+ * @template TValue
+ *
+ * @implements \ArrayAccess<TKey, TValue>
+ * @implements \Illuminate\Support\Enumerable<TKey, TValue>
+ */
+class Collection implements \ArrayAccess, \Illuminate\Contracts\Support\CanBeEscapedWhenCastToString, \Illuminate\Support\Enumerable
+{
+    /**
+     * @param TKey $offset
+     * @return TValue
+     */
+    public function offsetGet($offset): mixed
+    {
+    }
+    /**
+     * Get one or a specified number of items randomly from the collection.
+     *
+     * @param  (callable(static<TKey, TValue>): int)|int|null  $number
+     * @param  bool  $preserveKeys
+     * @return ($number is null ? TValue : static<($preserveKeys is true ? TKey : int), TValue>)
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function random($number = null, $preserveKeys = false)
+    {
+    }
+    /**
+     * array_merge() renumbers integer keys, so a key type made only of integers
+     * widens to int while string keys survive from both sides.
+     *
+     * The conditional asks about an array wrapped around the keys rather than
+     * about the keys themselves: a conditional whose subject appears in its own
+     * branch is narrowed by it, which would turn a benevolent int|string into
+     * plain string.
+     *
+     * @template TMergeKey of array-key
+     * @template TMergeValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TMergeKey, TMergeValue>|iterable<TMergeKey, TMergeValue>  $items
+     * @return static<(array<TKey|TMergeKey, mixed> is array<int, mixed> ? int : TKey|TMergeKey), TValue|TMergeValue>
+     */
+    public function merge($items)
+    {
+    }
+    /**
+     * array_merge() renumbers integer keys, so a key type made only of integers
+     * widens to int while string keys survive from both sides.
+     *
+     * The conditional asks about an array wrapped around the keys rather than
+     * about the keys themselves: a conditional whose subject appears in its own
+     * branch is narrowed by it, which would turn a benevolent int|string into
+     * plain string.
+     *
+     * @template TMergeRecursiveKey of array-key
+     * @template TMergeRecursiveValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TMergeRecursiveKey, TMergeRecursiveValue>|iterable<TMergeRecursiveKey, TMergeRecursiveValue>  $items
+     * @return static<(array<TKey|TMergeRecursiveKey, mixed> is array<int, mixed> ? int : TKey|TMergeRecursiveKey), TValue|TMergeRecursiveValue>
+     */
+    public function mergeRecursive($items)
+    {
+    }
+    /**
+     * @template TConcatValue
+     *
+     * @param  iterable<array-key, TConcatValue>  $source
+     * @return static<TKey|int, TValue|TConcatValue>
+     */
+    public function concat($source)
+    {
+    }
+    /**
+     * @param  int  $numberOfGroups
+     * @return static<int, static<int, TValue>>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function split($numberOfGroups)
+    {
+    }
+    /**
+     * @template TZipValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<array-key, TZipValue>|iterable<array-key, TZipValue>  ...$items
+     * @return static<int, static<int, TValue|TZipValue|null>>
+     */
+    public function zip(...$items)
+    {
+    }
+    /**
+     * @template TPadValue
+     *
+     * @param  int  $size
+     * @param  TPadValue  $value
+     * @return static<TKey|int, TValue|TPadValue>
+     */
+    public function pad($size, $value)
+    {
+    }
+    /**
+     * Create a collection by using this collection for keys and another for its values.
+     *
+     * @template TCombineValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<array-key, TCombineValue>|iterable<array-key, TCombineValue>  $values
+     * @return static<array-key, TCombineValue>
+     */
+    public function combine($values)
+    {
+    }
+    /**
+     * Select specific values from the items within the collection.
+     *
+     * The keys are looked up on the items, so they are unrelated to TKey.
+     *
+     * @param  \Illuminate\Support\Enumerable<array-key, array-key>|array<array-key, array-key>|array-key|null  $keys
+     * @return static
+     */
+    public function select($keys)
+    {
+    }
+    /**
+     * Get and remove the last N items from the collection.
+     *
+     * @param  int  $count
+     * @return ($count is 1 ? TValue|null : static<int, TValue>)
+     */
+    public function pop($count = 1)
+    {
+    }
+    /**
+     * Get and remove the first N items from the collection.
+     *
+     * @param  int  $count
+     * @return ($count is 1 ? TValue|null : static<int, TValue>)
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function shift($count = 1)
+    {
+    }
+    /**
+     * Group an associative array by a field or using a callback.
+     *
+     * @template TGroupKey of array-key|\UnitEnum|\Stringable
+     *
+     * @param  (callable(TValue, TKey): TGroupKey)|list<string|\Closure>|string  $groupBy
+     * @param  bool  $preserveKeys
+     * @return static<
+     *  ($groupBy is (array|string)
+     *      ? array-key
+     *      : (TGroupKey is \UnitEnum ? array-key : (TGroupKey is \Stringable ? string : array-key))),
+     *  static<($preserveKeys is true ? TKey : int), ($groupBy is array ? mixed : TValue)>
+     * >
+     */
+    public function groupBy($groupBy, $preserveKeys = false)
+    {
+    }
+    /**
+     * Key an associative array by a field or using a callback.
+     *
+     * @template TNewKey of array-key
+     *
+     * @param  (callable(TValue, TKey): TNewKey)|list<string|\Closure>|string  $keyBy
+     * @return static<($keyBy is string ? array-key : ($keyBy is array ? array-key : TNewKey)), TValue>
+     */
+    public function keyBy($keyBy)
+    {
+    }
+    /**
+     * Chunk the collection into chunks with a callback.
+     *
+     * @param  callable(TValue, TKey, static<TKey, TValue>): bool  $callback
+     * @return static<int, static<TKey, TValue>>
+     */
+    public function chunkWhile(callable $callback)
+    {
+    }
+    /**
+     * Transform each item in the collection using a callback.
+     *
+     * @template TMapValue
+     *
+     * @param  callable(TValue, TKey): TMapValue  $callback
+     * @return $this
+     *
+     * @phpstan-this-out static<TKey, TMapValue>
+     */
+    public function transform(callable $callback)
+    {
+    }
+}
+/**
+ * @template TKey of array-key
+ * @template TValue
+ *
+ * @implements \Illuminate\Support\Enumerable<TKey, TValue>
+ */
+class LazyCollection implements \Illuminate\Contracts\Support\CanBeEscapedWhenCastToString, \Illuminate\Support\Enumerable
+{
+    /**
+     * @param  (callable(\Illuminate\Support\Collection<TKey, TValue>): int)|int|null  $number
+     * @param  bool  $preserveKeys
+     * @return ($number is null ? TValue : static<($preserveKeys is true ? TKey : int), TValue>)
+     */
+    public function random($number = null, $preserveKeys = false)
+    {
+    }
+    /**
+     * array_merge() renumbers integer keys, so a key type made only of integers
+     * widens to int while string keys survive from both sides.
+     *
+     * The conditional asks about an array wrapped around the keys rather than
+     * about the keys themselves: a conditional whose subject appears in its own
+     * branch is narrowed by it, which would turn a benevolent int|string into
+     * plain string.
+     *
+     * @template TMergeKey of array-key
+     * @template TMergeValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TMergeKey, TMergeValue>|iterable<TMergeKey, TMergeValue>  $items
+     * @return static<(array<TKey|TMergeKey, mixed> is array<int, mixed> ? int : TKey|TMergeKey), TValue|TMergeValue>
+     */
+    public function merge($items)
+    {
+    }
+    /**
+     * array_merge() renumbers integer keys, so a key type made only of integers
+     * widens to int while string keys survive from both sides.
+     *
+     * The conditional asks about an array wrapped around the keys rather than
+     * about the keys themselves: a conditional whose subject appears in its own
+     * branch is narrowed by it, which would turn a benevolent int|string into
+     * plain string.
+     *
+     * @template TMergeRecursiveKey of array-key
+     * @template TMergeRecursiveValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<TMergeRecursiveKey, TMergeRecursiveValue>|iterable<TMergeRecursiveKey, TMergeRecursiveValue>  $items
+     * @return static<(array<TKey|TMergeRecursiveKey, mixed> is array<int, mixed> ? int : TKey|TMergeRecursiveKey), TValue|TMergeRecursiveValue>
+     */
+    public function mergeRecursive($items)
+    {
+    }
+    /**
+     * @template TConcatValue
+     *
+     * @param  iterable<array-key, TConcatValue>  $source
+     * @return static<int, TValue|TConcatValue>
+     */
+    public function concat($source)
+    {
+    }
+    /**
+     * @param  int  $numberOfGroups
+     * @return static<int, \Illuminate\Support\Collection<int, TValue>>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function split($numberOfGroups)
+    {
+    }
+    /**
+     * @template TZipValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<array-key, TZipValue>|iterable<array-key, TZipValue>  ...$items
+     * @return static<int, static<int, TValue|TZipValue|null>>
+     */
+    public function zip(...$items)
+    {
+    }
+    /**
+     * @template TPadValue
+     *
+     * @param  int  $size
+     * @param  TPadValue  $value
+     * @return static<TKey|int, TValue|TPadValue>
+     */
+    public function pad($size, $value)
+    {
+    }
+    /**
+     * Create a collection by using this collection for keys and another for its values.
+     *
+     * @template TCombineValue
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<array-key, TCombineValue>|iterable<array-key, TCombineValue>  $values
+     * @return static<array-key, TCombineValue>
+     */
+    public function combine($values)
+    {
+    }
+    /**
+     * Select specific values from the items within the collection.
+     *
+     * The keys are looked up on the items, so they are unrelated to TKey.
+     *
+     * @param  \Illuminate\Support\Enumerable<array-key, array-key>|array<array-key, array-key>|array-key|null  $keys
+     * @return static
+     */
+    public function select($keys)
+    {
+    }
+    /**
+     * Chunk the collection into chunks with a callback.
+     *
+     * @param  callable(TValue, TKey, static<TKey, TValue>): bool  $callback
+     * @return static<int, static<TKey, TValue>>
+     */
+    public function chunkWhile(callable $callback)
+    {
+    }
+}

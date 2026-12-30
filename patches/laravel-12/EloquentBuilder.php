@@ -1,0 +1,930 @@
+<?php
+
+namespace Illuminate\Database\Eloquent;
+
+/**
+ * @template TModel of Model
+ * @phpstan-type MorphTypes<TMorphModel of Model, TType of string> class-string<TMorphModel>|TType|array<int, class-string<TMorphModel>|TType>
+ * @property-read static $orWhere
+ * @property-read static $whereNot
+ * @property-read static $orWhereNot
+ */
+class Builder implements \Illuminate\Contracts\Database\Eloquent\Builder
+{
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @param string $boolean
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @return $this
+     */
+    public function has($relation, $operator = '>=', $count = 1, $boolean = 'and', ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param string $boolean
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @return $this
+     */
+    public function doesntHave($relation, $boolean = 'and', ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @return $this
+     */
+    public function whereHas($relation, ?\Closure $callback = null, $operator = '>=', $count = 1)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @return $this
+     */
+    public function orWhereHas($relation, ?\Closure $callback = null, $operator = '>=', $count = 1)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @return $this
+     */
+    public function whereDoesntHave($relation, ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|null $callback
+     * @return $this
+     */
+    public function orWhereDoesntHave($relation, ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @param string $boolean
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @return $this
+     */
+    public function hasMorph($relation, $types, $operator = '>=', $count = 1, $boolean = 'and', ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param string $boolean
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @return $this
+     */
+    public function doesntHaveMorph($relation, $types, $boolean = 'and', ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @return $this
+     */
+    public function whereHasMorph($relation, $types, ?\Closure $callback = null, $operator = '>=', $count = 1)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @return $this
+     */
+    public function orWhereHasMorph($relation, $types, ?\Closure $callback = null, $operator = '>=', $count = 1)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @return $this
+     */
+    public function whereDoesntHaveMorph($relation, $types, ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>, string): mixed)|null $callback
+     * @return $this
+     */
+    public function orWhereDoesntHaveMorph($relation, $types, ?\Closure $callback = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function whereRelation($relation, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function orWhereRelation($relation, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function whereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     * @template TRelatedModel of Model
+     *
+     * @param TRelation|\Illuminate\Database\Eloquent\Relations\Relation<TRelatedModel, *, *> $relation
+     * @param (\Closure(($relation is string ? \Illuminate\Database\Eloquent\Builder<TModel> : \Illuminate\Database\Eloquent\Builder<TRelatedModel>)): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function orWhereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function whereMorphRelation($relation, $types, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function orWhereMorphRelation($relation, $types, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function whereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TMorphModel of Model
+     * @template TType of string
+     *
+     * @param string|\Illuminate\Database\Eloquent\Relations\MorphTo<*, *, *> $relation
+     * @param MorphTypes<TMorphModel, TType> $types
+     * @param (\Closure(\Illuminate\Database\Eloquent\Builder<TMorphModel>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function orWhereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TRelation of string
+     *
+     * @param TRelation $relation
+     * @param (\Closure(($relation is literal-string ? \Illuminate\Database\Eloquent\Builder<TModel> : Builder<*>)|\Illuminate\Database\Eloquent\Relations\Relation<*, *, *>): mixed)|null $callback
+     * @param string $operator
+     * @param \Illuminate\Contracts\Database\Query\Expression|int $count
+     * @return $this
+     */
+    public function withWhereHas($relation, ?\Closure $callback = null, $operator = '>=', $count = 1)
+    {
+    }
+    /**
+     * @template TRelation of string
+     *
+     * @param TRelation $relation
+     * @param (\Closure(($relation is literal-string ? \Illuminate\Database\Eloquent\Builder<TModel> : Builder<*>)|\Illuminate\Database\Eloquent\Relations\Relation<*, *, *>): mixed)|string|array<mixed>|\Illuminate\Contracts\Database\Query\Expression $column
+     * @param mixed $operator
+     * @param mixed $value
+     * @return $this
+     */
+    public function withWhereRelation($relation, $column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * @template TRelations of array<array-key, array<mixed>|\Closure|string>|string
+     *
+     * @param array<array-key, mixed>|string $relations
+     * @param (\Closure(\Illuminate\Database\Eloquent\Relations\Relation<*, *, *>): mixed)|string|null $callback
+     * @return $this
+     */
+    public function with($relations, $callback = null)
+    {
+    }
+    /**
+     * @template TRelations of array<array-key, array<mixed>|\Closure|string>|string
+     *
+     * @param array<array-key, mixed>|string $relations
+     * @return $this
+     */
+    public function withOnly($relations)
+    {
+    }
+    /**
+     * Create and return an un-saved model instance.
+     *
+     * @phpstan-param array<string, mixed> $attributes
+     * @phpstan-return TModel
+     */
+    public function make(array $attributes = [])
+    {
+    }
+    /**
+     * Register a new global scope.
+     *
+     * @param  string  $identifier
+     * @param  \Illuminate\Database\Eloquent\Scope|\Closure  $scope
+     * @return $this
+     */
+    public function withGlobalScope($identifier, $scope)
+    {
+    }
+    /**
+     * Remove a registered global scope.
+     *
+     * @param  \Illuminate\Database\Eloquent\Scope|string  $scope
+     * @return $this
+     */
+    public function withoutGlobalScope($scope)
+    {
+    }
+    /** @phpstan-return TModel */
+    public function getModel()
+    {
+    }
+    /**
+     * @phpstan-param array<string, mixed> $attributes
+     * @phpstan-return TModel
+     */
+    public function create(array $attributes = [])
+    {
+    }
+    /**
+     * Save a new model and return the instance without raising model events.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return TModel
+     */
+    public function createQuietly(array $attributes = [])
+    {
+    }
+    /**
+     * Create a collection of models from plain arrays.
+     *
+     * @param  array<mixed>  $items
+     * @phpstan-return \Illuminate\Database\Eloquent\Collection<int, TModel>
+     */
+    public function hydrate(array $items)
+    {
+    }
+    /**
+     * Create a collection of models from a raw query.
+     *
+     * @param  string  $query
+     * @param  array<mixed>  $bindings
+     * @phpstan-return \Illuminate\Database\Eloquent\Collection<int, TModel>
+     */
+    public function fromQuery($query, $bindings = [])
+    {
+    }
+    /**
+     * Find a model by its primary key.
+     *
+     * @param  mixed  $id
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel|null)
+     */
+    public function find($id, $columns = ['*'])
+    {
+    }
+    /**
+     * @param mixed $id
+     * @param array<int, string|\Illuminate\Contracts\Database\Query\Expression|'*'>|string|\Illuminate\Contracts\Database\Query\Expression|'*' $columns
+     * @return TModel
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     * @throws \Illuminate\Database\MultipleRecordsFoundException
+     */
+    public function findSole($id, $columns = ['*'])
+    {
+    }
+    /**
+     * @template TValue
+     * @param mixed $id
+     * @param (\Closure(): TValue)|array<int, string|\Illuminate\Contracts\Database\Query\Expression|'*'>|string|\Illuminate\Contracts\Database\Query\Expression|'*' $columns
+     * @param (\Closure(): TValue)|null $callback
+     * @return ($id is \Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed> ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel|TValue)
+     */
+    public function findOr($id, $columns = ['*'], ?\Closure $callback = null)
+    {
+    }
+    /**
+     * Find multiple models by their primary keys.
+     *
+     * @param  \Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>  $ids
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return \Illuminate\Database\Eloquent\Collection<int, TModel>
+     */
+    public function findMany($ids, $columns = ['*'])
+    {
+    }
+    /**
+     * Find a model by its primary key or throw an exception.
+     *
+     * @param  mixed  $id
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel)
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     */
+    public function findOrFail($id, $columns = ['*'])
+    {
+    }
+    /**
+     * Find a model by its primary key or return fresh model instance.
+     *
+     * @param  mixed  $id
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return ($id is array ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel)
+     */
+    public function findOrNew($id, $columns = ['*'])
+    {
+    }
+    /**
+     * Execute the query and get the first result.
+     *
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @return TModel|null
+     */
+    public function first($columns = ['*'])
+    {
+    }
+    /**
+     * Get the first record matching the attributes or instantiate it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $values
+     * @phpstan-return TModel
+     */
+    public function firstOrNew(array $attributes = [], array $values = [])
+    {
+    }
+    /**
+     * Get the first record matching the attributes. If the record is not found, create it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $values
+     * @return TModel
+     */
+    public function firstOrCreate(array $attributes = [], array $values = [])
+    {
+    }
+    /**
+     * Execute the query and get the first result or throw an exception.
+     *
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return TModel
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     */
+    public function firstOrFail($columns = ['*'])
+    {
+    }
+    /**
+     * Execute the query and get the first result or call a callback.
+     *
+     * @template TValue
+     *
+     * @param  (\Closure(): TValue)|list<string|'*'>  $columns
+     * @param  (\Closure(): TValue)|null  $callback
+     * @return TModel|TValue
+     */
+    public function firstOr($columns = ['*'], ?\Closure $callback = null)
+    {
+    }
+    /**
+     * Attempt to create the record. If a unique constraint violation occurs, attempt to find the matching record.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $values
+     * @return TModel
+     *
+     * @throws \Illuminate\Database\UniqueConstraintViolationException
+     */
+    public function createOrFirst(array $attributes = [], array $values = [])
+    {
+    }
+    /**
+     * Create or update a record matching the attributes, and fill it with values.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>  $values
+     * @phpstan-return TModel
+     */
+    public function updateOrCreate(array $attributes = [], array $values = [])
+    {
+    }
+    /**
+     * @param array<string, mixed> $attributes
+     * @param string $column
+     * @param float|int $default
+     * @param float|int $step
+     * @param array<string, mixed> $extra
+     * @return TModel
+     */
+    public function incrementOrCreate(array $attributes, string $column = 'count', $default = 1, $step = 1, array $extra = [])
+    {
+    }
+    /**
+     * @param array<string, scalar|object|null>|array<int, array<string, mixed>> $values
+     * @param string|array<int, string> $uniqueBy
+     * @param ($update is array<int, mixed> ? array<int, string> : array<int|string, mixed>|null) $update
+     * @return int
+     */
+    public function upsert(array $values, $uniqueBy, $update = null)
+    {
+    }
+    /**
+     * @param array<int, array<string, mixed>> $values
+     * @return bool
+     */
+    public function fillAndInsert(array $values)
+    {
+    }
+    /**
+     * @param array<int, array<string, mixed>> $values
+     * @return int
+     */
+    public function fillAndInsertOrIgnore(array $values)
+    {
+    }
+    /**
+     * @param array<string, mixed> $values
+     * @return int
+     */
+    public function fillAndInsertGetId(array $values)
+    {
+    }
+    /**
+     * @param array<int, array<string, mixed>> $values
+     * @return array<int, array<string, mixed>>
+     */
+    public function fillForInsert(array $values)
+    {
+    }
+    /**
+     * @param \Illuminate\Contracts\Database\Query\Expression|array<string, mixed>|string $attributes
+     * @param mixed $value
+     * @param bool $asConditions
+     * @return $this
+     */
+    public function withAttributes($attributes, $value = null, $asConditions = true)
+    {
+    }
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @phpstan-return TModel
+     */
+    public function forceCreate(array $attributes)
+    {
+    }
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @phpstan-return TModel
+     */
+    public function forceCreateQuietly(array $attributes = [])
+    {
+    }
+    /**
+     * @param  array<string, mixed>  $values
+     * @return int
+     */
+    public function update(array $values)
+    {
+    }
+    /**
+     * Execute the query and get the first result if it's the sole matching record.
+     *
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @return TModel
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     * @throws \Illuminate\Database\MultipleRecordsFoundException
+     */
+    public function sole($columns = ['*'])
+    {
+    }
+    /**
+     * Add a basic where clause to the query.
+     *
+     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  mixed  $operator
+     * @param  mixed  $value
+     * @param  string  $boolean
+     * @return $this
+     */
+    public function where($column, $operator = null, $value = null, $boolean = 'and')
+    {
+    }
+    /**
+     * Add an "or where" clause to the query.
+     *
+     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  mixed  $operator
+     * @param  mixed  $value
+     * @return $this
+     */
+    public function orWhere($column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * Add a basic where clause to the query, and return the first result.
+     *
+     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  mixed  $operator
+     * @param  mixed  $value
+     * @param  string  $boolean
+     * @phpstan-return TModel|null
+     */
+    public function firstWhere($column, $operator = null, $value = null, $boolean = 'and')
+    {
+    }
+    /**
+     * Add a basic "where not" clause to the query.
+     *
+     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  mixed  $operator
+     * @param  mixed  $value
+     * @param  string  $boolean
+     * @return $this
+     */
+    public function whereNot($column, $operator = null, $value = null, $boolean = 'and')
+    {
+    }
+    /**
+     * Add an "or where not" clause to the query.
+     *
+     * @param  (\Closure(($operator is null ? static : \Illuminate\Database\Query\Builder)): mixed)|string|array<int|string, mixed>|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  mixed  $operator
+     * @param  mixed  $value
+     * @return $this
+     */
+    public function orWhereNot($column, $operator = null, $value = null)
+    {
+    }
+    /**
+     * Add an "order by" clause for a timestamp to the query.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @return $this
+     */
+    public function latest($column = null)
+    {
+    }
+    /**
+     * Add an "order by" clause for a timestamp to the query.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @return $this
+     */
+    public function oldest($column = null)
+    {
+    }
+    /**
+     * Execute the query as a "select" statement.
+     *
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @phpstan-return \Illuminate\Database\Eloquent\Collection<int, TModel>
+     */
+    public function get($columns = ['*'])
+    {
+    }
+    /**
+     * Get a lazy collection for the given query.
+     *
+     * @phpstan-return \Illuminate\Support\LazyCollection<int, TModel>
+     */
+    public function cursor()
+    {
+    }
+    /**
+     * Get the hydrated models without eager loading.
+     *
+     * @param  array<int, (string|\Illuminate\Contracts\Database\Query\Expression|'*')>|string|\Illuminate\Contracts\Database\Query\Expression|'*'  $columns
+     * @return list<TModel>
+     */
+    public function getModels($columns = ['*'])
+    {
+    }
+    /**
+     * Get a single column's value from the first result of a query.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @return mixed
+     */
+    public function value($column)
+    {
+    }
+    /**
+     * Get a single column's value from the first result of a query if it's the sole matching record.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @return mixed
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     * @throws \Illuminate\Database\MultipleRecordsFoundException
+     */
+    public function soleValue($column)
+    {
+    }
+    /**
+     * Get a single column's value from the first result of the query or throw an exception.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @return mixed
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
+     */
+    public function valueOrFail($column)
+    {
+    }
+    /**
+     * Paginate the given query into a simple paginator.
+     *
+     * @param  int|null  $perPage
+     * @param  array<int, (string|'*')>  $columns
+     * @param  string  $pageName
+     * @param  int|null  $page
+     * @return \Illuminate\Pagination\Paginator<int, TModel>
+     */
+    public function simplePaginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null)
+    {
+    }
+    /**
+     * Paginate the given query into a cursor paginator.
+     *
+     * @param  int|null  $perPage
+     * @param  array<int, (string|'*')>  $columns
+     * @param  string  $cursorName
+     * @param  \Illuminate\Pagination\Cursor|string|null  $cursor
+     * @return \Illuminate\Pagination\CursorPaginator<int, TModel>
+     */
+    public function cursorPaginate($perPage = null, $columns = ['*'], $cursorName = 'cursor', $cursor = null)
+    {
+    }
+    /**
+     * Query lazily, by chunks of the given size.
+     *
+     * @param  int  $chunkSize
+     * @return \Illuminate\Support\LazyCollection<int, TModel>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function lazy($chunkSize = 1000)
+    {
+    }
+    /**
+     * Query lazily, by chunking the results of a query by comparing IDs.
+     *
+     * @param  int  $chunkSize
+     * @param  string|null  $column
+     * @param  string|null  $alias
+     * @return \Illuminate\Support\LazyCollection<int, TModel>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function lazyById($chunkSize = 1000, $column = null, $alias = null)
+    {
+    }
+    /**
+     * Query lazily, by chunking the results of a query by comparing IDs in descending order.
+     *
+     * @param  int  $chunkSize
+     * @param  string|null  $column
+     * @param  string|null  $alias
+     * @return \Illuminate\Support\LazyCollection<int, TModel>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function lazyByIdDesc($chunkSize = 1000, $column = null, $alias = null)
+    {
+    }
+    /**
+     * Gets the result of a query in chunks.
+     *
+     * @param  int  $count
+     * @param  callable(\Illuminate\Database\Eloquent\Collection<int, TModel>, int): mixed $callback
+     * @return bool
+     */
+    public function chunk($count, $callback)
+    {
+    }
+    /**
+     * Chunk the results of a query by comparing IDs.
+     *
+     * @param  int  $count
+     * @param  callable(\Illuminate\Database\Eloquent\Collection<int, TModel>, int): mixed  $callback
+     * @param  string|null  $column
+     * @param  string|null  $alias
+     * @return bool
+     */
+    public function chunkById($count, callable $callback, $column = null, $alias = null)
+    {
+    }
+    /**
+     * @param  int  $count
+     * @param  callable(\Illuminate\Database\Eloquent\Collection<int, TModel>, int): mixed  $callback
+     * @param  string|null  $column
+     * @param  string|null  $alias
+     * @return bool
+     */
+    public function chunkByIdDesc($count, callable $callback, $column = null, $alias = null)
+    {
+    }
+    /**
+     * @param  callable(TModel, int): mixed  $callback
+     * @param  int  $count
+     * @param  string|null  $column
+     * @param  string|null  $alias
+     * @return bool
+     */
+    public function eachById(callable $callback, $count = 1000, $column = null, $alias = null)
+    {
+    }
+    /**
+     * Run a map over each item while chunking.
+     *
+     * @template TReturn
+     *
+     * @param  callable(TModel): TReturn  $callback
+     * @param  int  $count
+     * @return \Illuminate\Support\Collection<int, TReturn>
+     */
+    public function chunkMap(callable $callback, $count = 1000)
+    {
+    }
+    /**
+     * Get a collection with the values of a given column.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  string|null  $key
+     * @return \Illuminate\Support\Collection<array-key, mixed>
+     */
+    public function pluck($column, $key = null)
+    {
+    }
+    /**
+     * Increment a column's value by a given amount.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  float|int  $amount
+     * @param  array<string, mixed>  $extra
+     * @return int
+     */
+    public function increment($column, $amount = 1, array $extra = [])
+    {
+    }
+    /**
+     * Decrement a column's value by a given amount.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression  $column
+     * @param  float|int  $amount
+     * @param  array<string, mixed>  $extra
+     * @return int
+     */
+    public function decrement($column, $amount = 1, array $extra = [])
+    {
+    }
+    /**
+     * Qualify the given column name by the model's table.
+     *
+     * @param  string|\Illuminate\Contracts\Database\Query\Expression|'*'  $column
+     * @return string
+     */
+    public function qualifyColumn($column)
+    {
+    }
+    /**
+     * @param string|array<int, string>|null $column
+     * @return int|false
+     */
+    public function touch($column = null)
+    {
+    }
+    /**
+     * Qualify the given columns with the model's table.
+     *
+     * @param  array<string|'*'>|\Illuminate\Contracts\Database\Query\Expression  $columns
+     * @return array<string, mixed>
+     */
+    public function qualifyColumns($columns)
+    {
+    }
+}
+/**
+ * @method static \Illuminate\Database\Eloquent\Builder<static> withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static> onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static> withoutTrashed()
+ * @method bool restore()
+ * @method static static restoreOrCreate(array<string, mixed> $attributes = [], array<string, mixed> $values = [])
+ * @method static static createOrRestore(array<string, mixed> $attributes = [], array<string, mixed> $values = [])
+ */
+trait SoftDeletes
+{
+}

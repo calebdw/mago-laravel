@@ -1,0 +1,7 @@
+<?php
+
+namespace Illuminate\Contracts\Redis;
+
+interface Factory
+{
+}

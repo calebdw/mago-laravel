@@ -1,0 +1,36 @@
+<?php
+
+namespace Illuminate\Database\Eloquent\Concerns;
+
+/** */
+trait HasAttributes
+{
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    public function getCasts()
+    {
+    }
+    /**
+     * Get the accessors that are being appended to model arrays.
+     *
+     * @return list<string>
+     */
+    public function getAppends()
+    {
+    }
+    /**
+     * Get the mutated attributes for a given instance.
+     *
+     * @return list<string>
+     */
+    public function getMutatedAttributes()
+    {
+    }
+    /** @return array<string, mixed> */
+    protected function getArrayableAttributes()
+    {
+    }
+}
