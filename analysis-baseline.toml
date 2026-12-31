@@ -15,18 +15,6 @@ count = 2
 [[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
 code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `array_key_exists`: expected `bool|float|int|string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "src/Schema/MigrationSchemaParser.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `strtolower`: expected `string`, but found `mixed`."
-count = 3
-
-[[issues]]
-file = "src/Schema/MigrationSchemaParser.php"
-code = "mixed-argument"
 message = "Invalid argument type for argument #1 of `strtolower`: expected `string`, but found `nonnull`."
 count = 1
 
@@ -38,27 +26,15 @@ count = 1
 
 [[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
-code = "mixed-array-access"
-message = "Unsafe array access on type `mixed`."
-count = 1
-
-[[issues]]
-file = "src/Schema/MigrationSchemaParser.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 2
 
 [[issues]]
 file = "src/Schema/MigrationSchemaParser.php"
-code = "mixed-property-access"
-message = "Attempting to access property `$var` on a non-object type (`mixed`)."
-count = 1
-
-[[issues]]
-file = "src/Schema/MigrationSchemaParser.php"
 code = "non-existent-property"
 message = 'Property `$name` does not exist on class `PhpParser\Node\Expr`.'
-count = 4
+count = 1
 
 [[issues]]
 file = "src/Schema/MigrationSchemaParser.php"

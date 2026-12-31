@@ -97,8 +97,10 @@ final class DeclaredReturnType
     {
         return $this->contains(
             $type,
-            static fn(AtomicType $member): bool => $member instanceof NamedObjectType
-            && in_array($member->name, [Builder::class, Collection::class], strict: true),
+            static fn(AtomicType $member): bool => (
+                $member instanceof NamedObjectType
+                && in_array($member->name, [Builder::class, Collection::class], strict: true)
+            ),
         );
     }
 
