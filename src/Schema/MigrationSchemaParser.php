@@ -334,26 +334,28 @@ final class MigrationSchemaParser
             $this->getCurrentConnection()->setTable(new Table($tableName));
         }
 
-        if (
-            !isset($call->args[1])
-            || !$call->getArgs()[1]->value instanceof Closure && !$call->getArgs()[1]->value instanceof ArrowFunction
-            || count($call->getArgs()[1]->value->params) < 1
-            || $call->getArgs()[1]->value->params[0]->type instanceof Name
-            && !is_a($call->getArgs()[1]->value->params[0]->type->toCodeString(), Blueprint::class, true)
-        ) {
+        if (!isset($call->args[1])) {
             return;
         }
 
         $updateClosure = $call->getArgs()[1]->value;
 
         if (
-            !$call->getArgs()[1]->value->params[0]->var instanceof Variable
-            || !is_string($call->getArgs()[1]->value->params[0]->var->name)
+            !$updateClosure instanceof Closure && !$updateClosure instanceof ArrowFunction
+            || count($updateClosure->params) < 1
+            || $updateClosure->params[0]->type instanceof Name
+            && !is_a($updateClosure->params[0]->type->toCodeString(), Blueprint::class, true)
         ) {
             return;
         }
 
-        $argName = $call->getArgs()[1]->value->params[0]->var->name;
+        $paramVar = $updateClosure->params[0]->var;
+
+        if (!$paramVar instanceof Variable || !is_string($paramVar->name)) {
+            return;
+        }
+
+        $argName = $paramVar->name;
 
         $this->processColumnUpdates($tableName, $argName, $this->getUpdateStatements($updateClosure));
     }
@@ -406,10 +408,11 @@ final class MigrationSchemaParser
                 continue;
             }
 
+            $methodName = $firstMethodCall->name->name;
             $firstArg = $firstMethodCall->getArgs()[0]->value ?? null;
             $secondArg = $firstMethodCall->getArgs()[1]->value ?? null;
 
-            if (strtolower($firstMethodCall->name->name) === 'dropcolumn') {
+            if (strtolower($methodName) === 'dropcolumn') {
                 foreach ($firstMethodCall->getArgs() as $argument) {
                     if ($argument->unpack) {
                         continue;
@@ -438,7 +441,7 @@ final class MigrationSchemaParser
             // The methods that name their column after a model rather than
             // passing one, so the column has to be derived before the name
             // based dispatch below can do anything with it.
-            if (in_array($firstMethodCall->name->name, self::MODEL_KEYED_METHODS, true)) {
+            if (in_array($methodName, self::MODEL_KEYED_METHODS, true)) {
                 $modelArg = $firstMethodCall->getArg('model', 0);
                 $columnArg = $firstMethodCall->getArg('column', 1);
 
@@ -448,11 +451,7 @@ final class MigrationSchemaParser
 
                 $firstArg = $modelArg->value;
                 $secondArg = $columnArg?->value;
-                $dropping = in_array(
-                    $firstMethodCall->name->name,
-                    ['dropForeignIdFor', 'dropConstrainedForeignIdFor'],
-                    true,
-                );
+                $dropping = in_array($methodName, ['dropForeignIdFor', 'dropConstrainedForeignIdFor'], true);
                 $columnName = $secondArg === null ? null : $this->resolveName($secondArg);
 
                 if ($dropping && $secondArg !== null) {
@@ -500,7 +499,7 @@ final class MigrationSchemaParser
 
                 $type = 'string';
 
-                if ($firstMethodCall->name->name === 'foreignIdFor') {
+                if ($methodName === 'foreignIdFor') {
                     $type = $this->modelSchema->hasModelColumn($model, $model->getKeyName())
                         ? $this->modelSchema->getModelColumn($model, $model->getKeyName())->readableType
                         : 'int';
@@ -514,7 +513,7 @@ final class MigrationSchemaParser
             $columnName = $firstArg === null ? null : $this->resolveName($firstArg);
 
             if ($columnName === null) {
-                switch (strtolower($firstMethodCall->name->name)) {
+                switch (strtolower($methodName)) {
                     case 'droptimestamps':
                     case 'droptimestampstz':
                         $table->dropColumn('created_at');
@@ -551,11 +550,11 @@ final class MigrationSchemaParser
                     'ipAddress' => 'ip_address',
                     'macAddress' => 'mac_address',
                 ];
-                if (!array_key_exists($firstMethodCall->name->name, $defaultsMap)) {
+                if (!array_key_exists($methodName, $defaultsMap)) {
                     continue;
                 }
 
-                $columnName = $defaultsMap[$firstMethodCall->name->name];
+                $columnName = $defaultsMap[$methodName];
             }
 
             $secondArgArray = null;
@@ -572,7 +571,7 @@ final class MigrationSchemaParser
                 }
             }
 
-            $method = strtolower($firstMethodCall->name->name);
+            $method = strtolower($methodName);
 
             // `integer('votes')->unsigned()` declares the column
             // `unsignedInteger('votes')` does, so read it as that one.
