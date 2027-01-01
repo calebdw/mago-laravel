@@ -70,6 +70,8 @@ function convert_types(string $doc): string
     );
     // Mago does not resolve a condition within a parameter.
     $doc = (string) preg_replace('/\(\$operator is null \? static : [^)]+\)/', 'static', $doc);
+    // Mago has no union of which one matching member is enough.
+    $doc = replace_generic($doc, '__benevolent', static fn(array $arguments): string => $arguments[0]);
     $doc = replace_generic($doc, 'model-property', static fn(array $_): string => 'string');
     $doc = replace_generic($doc, 'eager-load-of', static fn(array $_): string => 'array<array-key, mixed>|string');
     $doc = replace_generic(
