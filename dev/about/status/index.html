@@ -1011,6 +1011,7 @@
 <p><strong>Works:</strong></p>
 <ul>
 <li>Columns, casts, accessors and relations on your models</li>
+<li>Relations you add with <code>resolveRelationUsing()</code></li>
 <li>Queries that start with <code>User::query()</code>, and <code>User::where()</code> too if you
   <a href="../../reference/configuration/#forwardmodelcalls">turn it on</a></li>
 <li>Scopes, soft deletes, and your own builders and collections</li>
@@ -1019,7 +1020,7 @@
   <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code></li>
 <li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
 <li>The closures you pass to joins, <code>whereExists()</code>, model events like <code>created()</code>,
-  and <code>$this-&gt;app-&gt;singleton()</code></li>
+  <code>$this-&gt;app-&gt;singleton()</code>, and <code>callAfterResolving()</code></li>
 <li>Shortcuts like <code>$users-&gt;map-&gt;name</code> and <code>$users-&gt;each-&gt;delete()</code></li>
 <li>Your own pivot classes</li>
 <li><a href="../../guide/validation/">Validated data</a>, from form requests,
