@@ -25,7 +25,7 @@ $bindings = [
     'scopedIf' => ['abstract' => $app, 'concrete' => $app],
 ]
     + [
-        'extend' => ['@template' => 'TAbstract', 'abstract' => '=class-string<TAbstract>|string', 'closure' => '=\Closure(TAbstract, ' . $container . '): mixed'],
+        'extend' => ['@template' => 'TAbstract', 'abstract' => '=class-string<TAbstract>|string', 'closure' => '=(\Closure(TAbstract, ' . $container . '): mixed)'],
     ]
     + array_fill_keys(['resolving', 'afterResolving'], [
         '@template' => 'TAbstract',
@@ -73,7 +73,7 @@ return [
         'callAfterResolving' => [
             '@template' => 'TAbstract',
             'name' => '=class-string<TAbstract>|string',
-            'callback' => 'TAbstract, ' . $container,
+            'callback' => '=(callable(TAbstract, ' . $container . '): mixed)',
         ],
     ],
     DatabaseRule::class => ['where' => ['column' => $query], 'using' => ['callback' => $query]],

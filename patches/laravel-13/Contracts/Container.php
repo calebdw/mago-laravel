@@ -60,7 +60,7 @@ interface Container extends \Psr\Container\ContainerInterface
      *
      * @template TAbstract
      * @param  class-string<TAbstract>|string  $abstract
-     * @param  \Closure(TAbstract, \Illuminate\Foundation\Application): mixed  $closure
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)  $closure
      * @return void
      *
      * @throws \InvalidArgumentException

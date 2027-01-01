@@ -74,7 +74,7 @@ class Container implements \ArrayAccess, \Illuminate\Contracts\Container\Contain
      *
      * @template TAbstract
      * @param  class-string<TAbstract>|string  $abstract
-     * @param  \Closure(TAbstract, \Illuminate\Foundation\Application): mixed  $closure
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)  $closure
      * @return void
      *
      * @throws \InvalidArgumentException
