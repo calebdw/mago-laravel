@@ -55,6 +55,35 @@ interface Container extends \Psr\Container\ContainerInterface
      * @return void
      */
     public function scopedIf($abstract, $concrete = null);
+    /**
+     * "Extend" an abstract type in the container.
+     *
+     * @template TAbstract
+     * @param  class-string<TAbstract>|string  $abstract
+     * @param  \Closure(TAbstract, \Illuminate\Foundation\Application): mixed  $closure
+     * @return void
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function extend($abstract, \Closure $closure);
+    /**
+     * Register a new resolving callback.
+     *
+     * @template TAbstract
+     * @param  \Closure|class-string<TAbstract>|string  $abstract
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)|null  $callback
+     * @return void
+     */
+    public function resolving($abstract, ?\Closure $callback = null);
+    /**
+     * Register a new after resolving callback.
+     *
+     * @template TAbstract
+     * @param  \Closure|class-string<TAbstract>|string  $abstract
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)|null  $callback
+     * @return void
+     */
+    public function afterResolving($abstract, ?\Closure $callback = null);
 }
 namespace Illuminate\Contracts\Foundation;
 

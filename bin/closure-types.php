@@ -5,14 +5,17 @@ declare(strict_types=1);
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Database\Eloquent\Concerns\HasEvents;
+use Illuminate\Database\Eloquent\Concerns\HasRelationships;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Mail\Mailer;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\DatabaseRule;
 
 $query = '\Illuminate\Database\Query\Builder';
 $join = '\Illuminate\Database\Query\JoinClause';
 $app = '\Illuminate\Foundation\Application, array<array-key, mixed>';
 $message = '\Illuminate\Mail\Message';
+$container = '\Illuminate\Foundation\Application';
 $bindings = [
     'bind' => ['abstract' => $app, 'concrete' => $app],
     'bindIf' => ['abstract' => $app, 'concrete' => $app],
@@ -20,7 +23,15 @@ $bindings = [
     'singletonIf' => ['abstract' => $app, 'concrete' => $app],
     'scoped' => ['abstract' => $app, 'concrete' => $app],
     'scopedIf' => ['abstract' => $app, 'concrete' => $app],
-];
+]
+    + [
+        'extend' => ['@template' => 'TAbstract', 'abstract' => '=class-string<TAbstract>|string', 'closure' => '=\Closure(TAbstract, ' . $container . '): mixed'],
+    ]
+    + array_fill_keys(['resolving', 'afterResolving'], [
+        '@template' => 'TAbstract',
+        'abstract' => '=\Closure|class-string<TAbstract>|string',
+        'callback' => '=(\Closure(TAbstract, ' . $container . '): mixed)|null',
+    ]);
 
 /**
  * What Laravel passes to closures that it only documents as `\Closure` or `callable`.
@@ -39,6 +50,7 @@ return [
         ...array_fill_keys(['joinSub', 'leftJoinSub', 'rightJoinSub'], ['query' => $query, 'first' => $join]),
         ...array_fill_keys(['selectSub', 'fromSub', 'union', 'unionAll'], ['query' => $query]),
     ],
+    HasRelationships::class => ['resolveRelationUsing' => ['callback' => 'static']],
     HasEvents::class => array_fill_keys(
         [
             'registerModelEvent',
@@ -57,6 +69,13 @@ return [
     ),
     Container::class => $bindings,
     ContainerContract::class => $bindings,
+    ServiceProvider::class => [
+        'callAfterResolving' => [
+            '@template' => 'TAbstract',
+            'name' => '=class-string<TAbstract>|string',
+            'callback' => 'TAbstract, ' . $container,
+        ],
+    ],
     DatabaseRule::class => ['where' => ['column' => $query], 'using' => ['callback' => $query]],
     Mailer::class => ['send' => ['callback' => $message]],
 ];

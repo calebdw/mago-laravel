@@ -28,6 +28,7 @@ final class ModelRelationHelper
 {
     public function __construct(
         private readonly RelationResultHelper $results,
+        private readonly DynamicRelationHelper $dynamic,
     ) {}
 
     public function getProperty(string $class, string $property, Codebase $codebase): ?PropertyType
@@ -100,8 +101,14 @@ final class ModelRelationHelper
     private function getRelations(string $class, string $method, Codebase $codebase): array
     {
         $declaration = $codebase->getDeclaringMethod($class, $method);
+        if ($declaration === null) {
+            $relation = $this->dynamic->find($class, $method);
+
+            return $relation === null ? [] : [$relation];
+        }
+
         $relations = [];
-        foreach ($declaration?->returnType?->type->atomicTypes ?? [] as $relation) {
+        foreach ($declaration->returnType?->type->atomicTypes ?? [] as $relation) {
             if (!$relation instanceof NamedObjectType || !is_a($relation->name, Relation::class, allow_string: true)) {
                 return [];
             }

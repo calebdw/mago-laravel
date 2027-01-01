@@ -28,6 +28,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\DynamicRelationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\EagerLoadProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
@@ -68,6 +69,7 @@ use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
+use CalebDW\MagoLaravel\Support\DynamicRelationHelper;
 use CalebDW\MagoLaravel\Support\DynamicWhereHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FetchHelper;
@@ -134,7 +136,9 @@ final class LaravelPlugin implements Plugin
 
         $registry->registerInitializationHook(new BootApplication($this->application));
         $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
-        $relations = new ModelRelationHelper(new RelationResultHelper($builderHelper));
+        $dynamicRelations = new DynamicRelationHelper($modelHelper);
+        $registry->registerMethodReturnTypeProvider(new DynamicRelationProvider($dynamicRelations));
+        $relations = new ModelRelationHelper(new RelationResultHelper($builderHelper), $dynamicRelations);
         $schema = $this->createSchema($modelHelper);
         $propertyHelper = new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper());
         $properties = new ModelPropertyResolver($propertyHelper, $relations);

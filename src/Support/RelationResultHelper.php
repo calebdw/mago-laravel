@@ -37,9 +37,14 @@ final class RelationResultHelper
         $related = $relation->parameters[0] ?? Type::namedObject(Model::class);
 
         foreach (self::SINGLE as $single) {
-            if (is_a($relation->name, $single, allow_string: true)) {
-                return $relation->parameters[2] ?? TypeParser::nullable($related);
+            if (!is_a($relation->name, $single, allow_string: true)) {
+                continue;
             }
+
+            // A relation through another model names that one as well.
+            $result = $single === HasOneThrough::class ? 3 : 2;
+
+            return $relation->parameters[$result] ?? TypeParser::nullable($related);
         }
 
         $types = [];

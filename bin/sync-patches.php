@@ -232,19 +232,46 @@ $visitor = new class extends NodeVisitorAbstract {
 
             $doc = $method->getDocComment()?->getText() ?? '';
             foreach ($parameters as $parameter => $types) {
+                if ($parameter === '@template') {
+                    $doc = (string) preg_replace('/\n(?=\h*\* @param)/', "\n     * @template {$types}\n", $doc, limit: 1);
+
+                    continue;
+                }
+
+                // The whole type, for a parameter that is no closure or has no docblock.
+                if (str_starts_with($types, '=')) {
+                    $type = substr($types, 1);
+                    $pattern = '/@param\h+\K.+?(?=\h+\$' . $parameter . '\b)/';
+                    $doc = preg_match($pattern, $doc) === 1
+                        ? (string) preg_replace($pattern, addcslashes($type, '\\'), $doc)
+                        : (string) preg_replace(
+                            '/\n(?=\h*\* @return)/',
+                            "\n     * @param  " . addcslashes($type, '\\') . "  \\\${$parameter}\n",
+                            $doc,
+                            limit: 1,
+                        );
+
+                    continue;
+                }
+
                 $count = 0;
                 $doc = (string) preg_replace_callback(
                     '/@param\h+\K.+?(?=\h+\$' . $parameter . '\b)/',
                     static function (array $match) use ($types, &$count): string {
                         return (string) preg_replace(
-                            '/(?<![\w\\\\-])(?:\\\\?Closure|callable)(?![\w\\\\(-])/',
-                            '(\\Closure(' . addcslashes($types, '\\') . '): mixed)',
+                            '/(?<![\w\\\\-])(\\\\?Closure|callable)(?![\w\\\\(-])/',
+                            '($1(' . addcslashes($types, '\\') . '): mixed)',
                             $match[0],
                             count: $count,
                         );
                     },
                     $doc,
                 );
+                if ($count === 0 && !str_contains($doc, '$' . $parameter)) {
+                    $line = '     * @param  \\Closure(' . $types . '): mixed  $' . $parameter . "\n";
+                    $doc = (string) preg_replace_callback('/(?<=\n)(?=\h*\* @return)/', static fn(): string => $line, $doc, 1, $count);
+                }
+
                 if ($count !== 1) {
                     throw new RuntimeException("{$original->getName()}::{$name}() does not take a closure as \${$parameter}.");
                 }

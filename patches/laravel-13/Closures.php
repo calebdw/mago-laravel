@@ -69,6 +69,57 @@ class Container implements \ArrayAccess, \Illuminate\Contracts\Container\Contain
     public function scopedIf($abstract, $concrete = null)
     {
     }
+    /**
+     * "Extend" an abstract type in the container.
+     *
+     * @template TAbstract
+     * @param  class-string<TAbstract>|string  $abstract
+     * @param  \Closure(TAbstract, \Illuminate\Foundation\Application): mixed  $closure
+     * @return void
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function extend($abstract, \Closure $closure)
+    {
+    }
+    /**
+     * Register a new resolving callback.
+     *
+     * @template TAbstract
+     * @param  \Closure|class-string<TAbstract>|string  $abstract
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)|null  $callback
+     * @return void
+     */
+    public function resolving($abstract, ?\Closure $callback = null)
+    {
+    }
+    /**
+     * Register a new after resolving callback for all types.
+     *
+     * @template TAbstract
+     * @param  \Closure|class-string<TAbstract>|string  $abstract
+     * @param  (\Closure(TAbstract, \Illuminate\Foundation\Application): mixed)|null  $callback
+     * @return void
+     */
+    public function afterResolving($abstract, ?\Closure $callback = null)
+    {
+    }
+}
+namespace Illuminate\Support;
+
+abstract class ServiceProvider
+{
+    /**
+     * Setup an after resolving listener, or fire immediately if already resolved.
+     *
+     * @template TAbstract
+     * @param  class-string<TAbstract>|string  $name
+     * @param  (callable(TAbstract, \Illuminate\Foundation\Application): mixed)  $callback
+     * @return void
+     */
+    protected function callAfterResolving($name, $callback)
+    {
+    }
 }
 namespace Illuminate\Validation\Rules;
 

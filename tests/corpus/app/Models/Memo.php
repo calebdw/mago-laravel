@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Corpus;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
-final class UnusedMethods extends Model
+final class Memo extends Model
 {
     /** @return Attribute<string, never> */
     protected function summary(): Attribute

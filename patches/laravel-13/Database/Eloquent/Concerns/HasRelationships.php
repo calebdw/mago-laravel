@@ -13,4 +13,14 @@ trait HasRelationships
     public function getTouchedRelations()
     {
     }
+    /**
+     * Define a dynamic relation resolver.
+     *
+     * @param  string  $name
+     * @param  (\Closure(static): mixed)  $callback
+     * @return void
+     */
+    public static function resolveRelationUsing($name, \Closure $callback)
+    {
+    }
 }

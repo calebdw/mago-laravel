@@ -9,6 +9,7 @@ use App\Status;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /** @property numeric-string $documented */
@@ -30,6 +31,12 @@ class User extends Authenticatable
     public function latestPost(): HasOne
     {
         return $this->hasOne(Post::class);
+    }
+
+    /** @return HasOneThrough<Invoice, Post, $this> */
+    public function postInvoice(): HasOneThrough
+    {
+        return $this->hasOneThrough(Invoice::class, Post::class);
     }
 
     public function getInitialsAttribute(): string

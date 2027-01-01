@@ -5,6 +5,7 @@ Here's where things stand, so you can decide if it's ready for you.
 **Works:**
 
 - Columns, casts, accessors and relations on your models
+- Relations you add with `resolveRelationUsing()`
 - Queries that start with `User::query()`, and `User::where()` too if you
   [turn it on](../reference/configuration.md#forwardmodelcalls)
 - Scopes, soft deletes, and your own builders and collections
@@ -13,7 +14,7 @@ Here's where things stand, so you can decide if it's ready for you.
   `with(['posts' => fn ($query) => ...])`
 - `pluck()`, `value()` and `config()`
 - The closures you pass to joins, `whereExists()`, model events like `created()`,
-  and `$this->app->singleton()`
+  `$this->app->singleton()`, and `callAfterResolving()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
 - Your own pivot classes
 - [Validated data](../guide/validation.md), from form requests,
