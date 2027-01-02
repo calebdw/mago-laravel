@@ -18,11 +18,13 @@ use Mago\Sdk\Analyzer\Type\SimpleAtomicType;
 use Mago\Sdk\Analyzer\Type\SimpleAtomicTypeKind;
 use Mago\Sdk\Analyzer\Type\Visibility;
 
+use function array_keys;
 use function array_map;
 use function count;
 use function in_array;
 use function method_exists;
 use function strcasecmp;
+use function strval;
 
 final class ModelPropertyHelper
 {
@@ -52,6 +54,16 @@ final class ModelPropertyHelper
         $type = $legacy->returnType?->type ?? Type::mixed();
 
         return new PropertyType($type, $type);
+    }
+
+    /** @return list<string> */
+    public function getColumnNames(Model $model): array
+    {
+        return (
+            $this->modelSchema->hasModelTable($model)
+                ? array_map(strval(...), array_keys($this->modelSchema->getModelTable($model)->columns))
+                : []
+        );
     }
 
     public function getColumn(string $class, string $property, Codebase $codebase): ?PropertyType

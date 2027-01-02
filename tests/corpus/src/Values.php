@@ -87,3 +87,12 @@ function resources(Invoice $invoice, Collection $invoices): void
         'Illuminate\Http\Resources\Json\AnonymousResourceCollection<int, App\Http\InvoiceResource>',
     );
 }
+
+function serialized(\App\Models\User $user, \App\Models\Invoice $invoice): void
+{
+    $array = $user->toArray();
+    \Mago\confirm($array, "array{'created_at'?: null|string, 'documented'?: int, 'email'?: null|string, 'id'?: non-negative-int, 'name'?: string, 'role'?: string('admin')|string('member'), 'secret'?: non-empty-string, 'seen_at'?: null|string, 'settings'?: array<array-key, mixed>, 'status'?: string, 'updated_at'?: null|string, ...<string, mixed>}");
+    \Mago\confirm($user->attributesToArray()['status'] ?? null, 'null|string');
+    \Mago\confirm($invoice->toArray()['deleted_at'] ?? null, 'null|string');
+    \Mago\confirm($user->toArray()['posts'] ?? null, 'mixed');
+}

@@ -41,6 +41,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$this->argument()` and `$this->option()` in your commands
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
+- `$post->toArray()`, where dates are strings and enums are their values
 - `$post->only(['id', 'title'])` with the type of each column, and `parent::toArray()` in the
   resource of a model
 - API and Nova resources that read from the model they wrap, and closures

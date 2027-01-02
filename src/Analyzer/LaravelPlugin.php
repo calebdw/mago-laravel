@@ -63,6 +63,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelResourceProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ModelSerializationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\NovaActionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
@@ -112,6 +113,7 @@ use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
+use CalebDW\MagoLaravel\Support\ModelArrayHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
@@ -195,16 +197,7 @@ final class LaravelPlugin implements Plugin
             $declaredReturnType,
             $methods,
         );
-        $registry->registerIssueFilterHook(new CollectionListFilter(new ListReader(
-            new SourceReader((new ParserFactory())->createForNewestSupportedVersion()),
-        )));
-        $registry->registerIssueFilterHook(new ModelCounterFilter());
-        $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
-        $registry->registerIssueFilterHook(new CollectionItemFilter());
-        $registry->registerIssueFilterHook(new ResolvingClosureFilter());
-        $registry->registerIssueFilterHook(new ResourceOverrideFilter());
-        $registry->registerIssueFilterHook(new MagicStaticCallFilter());
-        $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
+        $this->registerFilters($registry);
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
         $registry->registerIssueFilterHook(new TraitMemberFilter(new TraitMemberHelper($calls, $macros, $properties)));
@@ -241,6 +234,10 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryProvider($factories));
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
+        $registry->registerMethodReturnTypeProvider(new ModelSerializationProvider(new ModelArrayHelper(
+            $modelHelper,
+            $propertyHelper,
+        )));
         $this->registerResources($registry, $columns, $modelHelper, $properties, new ResourceHelper($extends));
         $registry->registerMethodReturnTypeProvider(new OneOfManyProvider($builderHelper));
 
@@ -264,6 +261,20 @@ final class LaravelPlugin implements Plugin
             $propertyHelper,
             $relations,
         );
+    }
+
+    private function registerFilters(PluginRegistry $registry): void
+    {
+        $registry->registerIssueFilterHook(new CollectionListFilter(new ListReader(
+            new SourceReader((new ParserFactory())->createForNewestSupportedVersion()),
+        )));
+        $registry->registerIssueFilterHook(new ModelCounterFilter());
+        $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
+        $registry->registerIssueFilterHook(new CollectionItemFilter());
+        $registry->registerIssueFilterHook(new ResolvingClosureFilter());
+        $registry->registerIssueFilterHook(new ResourceOverrideFilter());
+        $registry->registerIssueFilterHook(new MagicStaticCallFilter());
+        $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
     }
 
     private function registerResources(
