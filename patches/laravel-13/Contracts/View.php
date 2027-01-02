@@ -23,6 +23,3 @@ interface Factory
      */
     public function make($view, $data = [], $mergeData = []);
 }
-interface View extends \Illuminate\Contracts\Support\Renderable
-{
-}

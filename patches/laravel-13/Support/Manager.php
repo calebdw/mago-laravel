@@ -2,6 +2,3 @@
 
 namespace Illuminate\Support;
 
-abstract class Manager
-{
-}

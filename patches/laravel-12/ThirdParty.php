@@ -16,9 +16,3 @@ interface PromiseInterface
 }
 namespace Psr\Http\Message;
 
-interface MessageInterface
-{
-}
-interface ResponseInterface extends \Psr\Http\Message\MessageInterface
-{
-}

@@ -40,6 +40,8 @@ use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConnectionBuilderProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ContainerFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ContainerMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ContainerPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CustomTypeProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DataGetProvider;
@@ -98,6 +100,7 @@ use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
+use CalebDW\MagoLaravel\Support\ContainerHelper;
 use CalebDW\MagoLaravel\Support\CustomTypeHelper;
 use CalebDW\MagoLaravel\Support\CustomTypeReader;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
@@ -405,7 +408,10 @@ final class LaravelPlugin implements Plugin
     {
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
         $registry->registerPropertyTypeProvider(new LivewirePropertyProvider());
-        $registry->registerPropertyTypeProvider(new ContainerPropertyProvider($this->application));
+        $container = new ContainerHelper($this->application);
+        $registry->registerFunctionReturnTypeProvider(new ContainerFunctionProvider($container));
+        $registry->registerMethodReturnTypeProvider(new ContainerMethodProvider($container));
+        $registry->registerPropertyTypeProvider(new ContainerPropertyProvider($container));
         $registry->registerMethodReturnTypeProvider(new CommandInputProvider(new CommandHelper($this->application)));
 
         $config = new ConfigHelper($this->application);

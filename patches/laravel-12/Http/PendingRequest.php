@@ -158,14 +158,5 @@ class Batch
     {
     }
 }
-class HttpClientException extends \Exception
-{
-}
-class BatchInProgressException extends \Illuminate\Http\Client\HttpClientException
-{
-}
 namespace Illuminate\Http\Client\Promises;
 
-class LazyPromise implements \GuzzleHttp\Promise\PromiseInterface
-{
-}

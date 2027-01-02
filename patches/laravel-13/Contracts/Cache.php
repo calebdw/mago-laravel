@@ -2,9 +2,6 @@
 
 namespace Illuminate\Contracts\Cache;
 
-interface Factory
-{
-}
 interface Lock
 {
     /**
@@ -26,16 +23,4 @@ interface Lock
      * @throws \Illuminate\Contracts\Cache\LockTimeoutException
      */
     public function block($seconds, $callback = null);
-}
-interface LockProvider
-{
-}
-class LockTimeoutException extends \Exception
-{
-}
-interface Store
-{
-}
-interface Repository extends \Psr\SimpleCache\CacheInterface
-{
 }

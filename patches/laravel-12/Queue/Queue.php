@@ -2,9 +2,6 @@
 
 namespace Illuminate\Queue;
 
-abstract class Queue
-{
-}
 /**
  * @mixin \Illuminate\Contracts\Queue\Queue
  */

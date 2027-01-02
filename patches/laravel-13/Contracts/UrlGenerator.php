@@ -2,6 +2,3 @@
 
 namespace Illuminate\Contracts\Routing;
 
-interface UrlGenerator
-{
-}

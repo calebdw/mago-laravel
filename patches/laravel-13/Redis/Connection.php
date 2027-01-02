@@ -2,9 +2,6 @@
 
 namespace Illuminate\Redis;
 
-class RedisManager implements \Illuminate\Contracts\Redis\Factory
-{
-}
 namespace Illuminate\Redis\Connections;
 
 /**

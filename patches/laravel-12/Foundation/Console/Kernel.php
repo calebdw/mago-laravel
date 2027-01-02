@@ -16,6 +16,3 @@ class Kernel implements \Illuminate\Contracts\Console\Kernel
     {
     }
 }
-class ClosureCommand extends \Illuminate\Console\Command
-{
-}

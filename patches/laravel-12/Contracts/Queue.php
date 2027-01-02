@@ -2,15 +2,3 @@
 
 namespace Illuminate\Contracts\Queue;
 
-interface Factory
-{
-}
-interface Monitor
-{
-}
-interface QueueableCollection
-{
-}
-interface Queue
-{
-}

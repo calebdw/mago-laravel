@@ -15,7 +15,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - Traits, where `$this` has what every class that uses the trait has
 - Columns your own `Blueprint` macros add in a migration
 - The query builder of your connection, such as the one from a package for common table expressions
-- `$app->config` and whatever else you read from the container that way
+- `app('auth')`, `App::make(Report::class)`, `$app->config` and whatever else you get from the
+  container. Only `$app['auth']` is `mixed`, so use `$app->make('auth')` there
 - Translations by their key, and aliases such as `\DB`
 - Relations you add with `resolveRelationUsing()`
 - Queries that start with `User::query()`, and `User::where()` too if you

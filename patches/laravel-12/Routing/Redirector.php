@@ -2,6 +2,3 @@
 
 namespace Illuminate\Routing;
 
-class Redirector
-{
-}

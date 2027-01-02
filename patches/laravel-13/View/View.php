@@ -6,6 +6,3 @@ namespace Illuminate\View;
 class View implements \ArrayAccess, \Illuminate\Contracts\Support\Htmlable, \Stringable, \Illuminate\Contracts\View\View
 {
 }
-class Factory implements \Illuminate\Contracts\View\Factory
-{
-}

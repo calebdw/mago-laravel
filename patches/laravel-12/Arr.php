@@ -205,9 +205,3 @@ class Arr
     {
     }
 }
-class ItemNotFoundException extends \RuntimeException
-{
-}
-class MultipleItemsFoundException extends \RuntimeException
-{
-}

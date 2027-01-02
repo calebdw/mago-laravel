@@ -2,17 +2,8 @@
 
 namespace Psr\Log;
 
-interface LoggerInterface
-{
-}
 namespace Monolog;
 
-interface ResettableInterface
-{
-}
-class Logger implements \Psr\Log\LoggerInterface, \Monolog\ResettableInterface
-{
-}
 namespace Illuminate\Log;
 
 /**
@@ -20,8 +11,5 @@ namespace Illuminate\Log;
  * @mixin \Monolog\Logger
  */
 class Logger implements \Psr\Log\LoggerInterface
-{
-}
-class LogManager implements \Psr\Log\LoggerInterface
 {
 }

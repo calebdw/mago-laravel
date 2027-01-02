@@ -2,6 +2,3 @@
 
 namespace Symfony\Component\HttpFoundation;
 
-class Cookie
-{
-}

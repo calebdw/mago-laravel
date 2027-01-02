@@ -2,9 +2,6 @@
 
 namespace Illuminate\Http\Resources\Json;
 
-class JsonResource implements \ArrayAccess, \JsonSerializable, \Illuminate\Contracts\Support\Responsable, \Illuminate\Contracts\Routing\UrlRoutable
-{
-}
 /**
  * @template TKey of array-key = array-key
  * @template TResource = mixed

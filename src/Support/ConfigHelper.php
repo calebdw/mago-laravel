@@ -12,7 +12,6 @@ use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\ArrayItem;
 use Mago\Sdk\Analyzer\Type\ArrayKey;
 use Mago\Sdk\Analyzer\Type\ArrayKeyKind;
-use Mago\Sdk\Analyzer\Type\CallableType;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\ListType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
@@ -55,11 +54,14 @@ final class ConfigHelper
             return TypeParser::nullable($value);
         }
 
-        if ($default->type === null || $this->isCallable($default->type)) {
+        $fallback = $default->type === null || self::isClosure($default->type)
+            ? null
+            : ShapeHelper::getValue($default->type);
+        if ($fallback === null) {
             return null;
         }
 
-        return $types->isContainedBy($default->type, $value) ? $value : Type::union($value, $default->type);
+        return $types->isContainedBy($fallback, $value) ? $value : Type::union($value, $fallback);
     }
 
     /** The type of `Config::array()`, which throws for anything but an array. */
@@ -175,13 +177,11 @@ final class ConfigHelper
         return $type->atomicTypes[0] instanceof KeyedArrayType || $type->atomicTypes[0] instanceof ListType;
     }
 
-    private function isCallable(Type $type): bool
+    /** One that does not say what it returns. */
+    private static function isClosure(Type $type): bool
     {
         foreach ($type->atomicTypes as $atomicType) {
-            if (
-                $atomicType instanceof CallableType
-                || $atomicType instanceof NamedObjectType && $atomicType->name === Closure::class
-            ) {
+            if ($atomicType instanceof NamedObjectType && $atomicType->name === Closure::class) {
                 return true;
             }
         }

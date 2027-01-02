@@ -2,9 +2,6 @@
 
 namespace Illuminate\Database\Query;
 
-class Expression implements \Illuminate\Contracts\Database\Query\Expression
-{
-}
 class Builder implements \Illuminate\Contracts\Database\Query\Builder
 {
     /**

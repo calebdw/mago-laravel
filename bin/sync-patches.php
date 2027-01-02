@@ -146,7 +146,8 @@ $visitor = new class extends NodeVisitorAbstract {
         /** @var class-string $name */
         $this->alignClassLike($node, new ReflectionClass($name));
 
-        return null;
+        // This says nothing that the original does not.
+        return $node->stmts === [] && $node->getDocComment() === null ? NodeVisitor::REMOVE_NODE : null;
     }
 
     /** @param ReflectionClass<object> $original */

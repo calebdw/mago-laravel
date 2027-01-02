@@ -29,6 +29,3 @@ class Validator implements \Illuminate\Contracts\Validation\Validator
     {
     }
 }
-class ValidationException extends \Exception
-{
-}

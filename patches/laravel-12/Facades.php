@@ -2,9 +2,6 @@
 
 namespace Illuminate\Support\Facades;
 
-abstract class Facade
-{
-}
 /**
  * @mixin \Illuminate\Redis\Connections\Connection
  * @mixin \Redis

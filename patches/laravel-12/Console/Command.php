@@ -34,11 +34,5 @@ class Command extends \Symfony\Component\Console\Command\Command
     {
     }
 }
-class ManuallyFailedException extends \RuntimeException
-{
-}
 namespace Symfony\Component\Console\Command;
 
-class Command implements \Symfony\Component\Console\Command\SignalableCommandInterface
-{
-}

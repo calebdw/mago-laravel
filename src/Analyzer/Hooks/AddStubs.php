@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 use CalebDW\MagoLaravel\Generator\ModelQueriesGenerator;
 use CalebDW\MagoLaravel\Generator\PatchIndex;
 use CalebDW\MagoLaravel\Support\Application;
+use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -70,6 +71,16 @@ final class AddStubs implements InitializationHook
                 ['/^\h+public \$resource;\R/m', '/\(public \$resource\)/'],
                 replacement: ['', '(\$resource)'],
                 subject: $this->read((string) (new ReflectionClass(JsonResource::class))->getFileName()),
+            ),
+        );
+
+        // `$this->app['config']` works, as the only container there is has array access.
+        $context->addStub(
+            'Application.php',
+            (string) preg_replace(
+                '/^interface Application extends Container$/m',
+                replacement: "/** @extends \\\\ArrayAccess<string, mixed> */\n$0, \\\\ArrayAccess",
+                subject: $this->read((string) (new ReflectionClass(ApplicationContract::class))->getFileName()),
             ),
         );
 
