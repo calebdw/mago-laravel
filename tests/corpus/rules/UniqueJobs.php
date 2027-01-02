@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\UniqueFor;
+use Illuminate\Queue\SerializesModels;
 
 abstract class SyncAny implements ShouldQueue, ShouldBeUnique
 {
@@ -21,6 +22,8 @@ abstract class SyncAny implements ShouldQueue, ShouldBeUnique
 // @mago-expect analysis:laravel/eloquent/laravel-unique-job-unique-id
 final class SyncPost implements ShouldQueue, ShouldBeUnique
 {
+    use SerializesModels;
+
     public int $uniqueFor = 60;
 
     public function __construct(

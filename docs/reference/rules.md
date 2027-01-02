@@ -45,10 +45,15 @@ vendor/bin/mago analyze --fix
 | `$query->get()->first()` | `$query->first()` |
 | `$query->get()->isEmpty()` | `$query->doesntExist()` |
 | `$query->get()->isNotEmpty()` | `$query->exists()` |
+| a job without `SerializesModels` | a job with it |
 
-The ones that drop a `get()` need `--potentially-unsafe` too. If `$query` got a
-limit or a `groupBy()` somewhere else, the result could change, so give those a
-quick look.
+Some of these can change what your code does, so they need `--potentially-unsafe`
+too, and a quick look from you:
+
+- The ones that drop a `get()`. If `$query` got a limit or a `groupBy()` somewhere
+  else, the result could change.
+- `SerializesModels`, as the job then works with what is in your database by the time
+  it runs.
 
 It only fixes what a rule reports, so turn on the rules you want first. Mago's
 own fixes run along with them.
@@ -179,6 +184,24 @@ Add a `uniqueId()` method that returns the company's id, and both will run.
 Catches unique jobs without a `$uniqueFor`. Laravel then keeps the lock until the job
 is done, and if a worker dies halfway, that job can't be queued again. A property, a
 `uniqueFor()` method and the `UniqueFor` attribute are all fine.
+
+## Job serializes models
+
+`Rule::JobSerializesModels`
+
+Catches queued jobs with a public model in them that don't use `SerializesModels`:
+
+```php
+class SendInvoice implements ShouldQueue
+{
+    public function __construct(public Invoice $invoice) {}
+}
+```
+
+All of that invoice then goes on the queue, and the job works with it as it was when
+you dispatched it. Has it been paid since? The job won't know. With `SerializesModels`
+only the id goes on the queue, and the job gets the invoice from your database when it
+runs. The `Queueable` trait from `Illuminate\Foundation\Queue` includes it.
 
 ## Env call outside config
 

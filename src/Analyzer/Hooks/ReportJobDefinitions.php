@@ -6,8 +6,10 @@ namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 
 use CalebDW\MagoLaravel\Rule;
 use CalebDW\MagoLaravel\Support\JobHelper;
+use CalebDW\MagoLaravel\Support\TraitUseFixer;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\SerializesModels;
 use Mago\Sdk\Analyzer\ClassLikeAnalysisHook;
 use Mago\Sdk\Analyzer\ClassLikeTarget;
 use Mago\Sdk\Analyzer\FileAnalysisRequirement;
@@ -16,9 +18,12 @@ use Mago\Sdk\Analyzer\Metadata\MetadataFlags;
 use Mago\Sdk\Analyzer\NodeAnalysisContext;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Reporting\Safety;
 use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\NodeKind;
 
+use function array_map;
+use function implode;
 use function in_array;
 use function sprintf;
 use function strtolower;
@@ -64,6 +69,10 @@ final class ReportJobDefinitions implements ClassLikeAnalysisHook
         if (in_array(strtolower(ShouldBeUnique::class), $job->parentInterfaces, strict: true)) {
             $this->checkUnique($context, $class, $job, $name->span);
         }
+
+        if ($this->isOn(Rule::JobSerializesModels)) {
+            $this->checkModels($context, $class, $job, $name->span);
+        }
     }
 
     private function checkUnique(NodeAnalysisContext $context, string $class, ClassLikeMetadata $job, Span $span): void
@@ -89,6 +98,27 @@ final class ReportJobDefinitions implements ClassLikeAnalysisHook
                 )->withHelp('Set `$uniqueFor` to the number of seconds the lock may last.'),
             );
         }
+    }
+
+    private function checkModels(NodeAnalysisContext $context, string $class, ClassLikeMetadata $job, Span $span): void
+    {
+        $models = JobHelper::getSerializedModels($job, $context->codebase);
+        if ($models === []) {
+            return;
+        }
+
+        $names = implode(', ', array_map(static fn(string $name): string => '`' . $name . '`', $models));
+        $issue = Issue::new(
+            sprintf('`%s` runs with %s as it was when you dispatched it.', $class, $names),
+            $span,
+        )->withHelp('Use the `SerializesModels` trait to get it from the database when the job runs.');
+        $edit = TraitUseFixer::add($context->source, $context->node, SerializesModels::class);
+
+        $context->report(
+            Level::Error,
+            Rule::JobSerializesModels->value,
+            $edit === null ? $issue : $issue->withEdit($edit->withSafety(Safety::PotentiallyUnsafe)),
+        );
     }
 
     private function isOn(Rule $rule): bool

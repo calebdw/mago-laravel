@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Corpus\Fixes;
 
 use App\Models\User;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,4 +29,21 @@ function fixes(User $user, Builder $query, Collection $names, ?string $name): vo
         ->doesntExist();
     $user->posts()->exists();
     User::query()->get()->take(2);
+}
+
+final class Publish implements ShouldQueue
+{
+    use \Illuminate\Queue\SerializesModels;
+
+    public function __construct(
+        public User $user,
+    ) {}
+}
+
+final class Retract implements ShouldQueue
+{
+    use \Illuminate\Queue\SerializesModels;
+    use Dispatchable;
+
+    public ?User $user = null;
 }

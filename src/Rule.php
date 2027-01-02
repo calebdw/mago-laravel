@@ -54,6 +54,9 @@ enum Rule: string
     /** Reports unique jobs that do not say how long their lock lasts. */
     case UniqueJobUniqueFor = 'laravel-unique-job-unique-for';
 
+    /** Reports jobs with a model in them that do not use `SerializesModels`. */
+    case JobSerializesModels = 'laravel-job-serializes-models';
+
     /**
      * These only report what is certainly missing.
      *

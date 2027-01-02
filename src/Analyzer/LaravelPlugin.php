@@ -381,7 +381,12 @@ final class LaravelPlugin implements Plugin
 
     private function registerQueueRules(RuleRegistrar $rules): void
     {
-        $rules->register(new ReportJobDefinitions($this->rules), Rule::UniqueJobUniqueId, Rule::UniqueJobUniqueFor);
+        $rules->register(
+            new ReportJobDefinitions($this->rules),
+            Rule::UniqueJobUniqueId,
+            Rule::UniqueJobUniqueFor,
+            Rule::JobSerializesModels,
+        );
     }
 
     private function registerCustomTypes(
