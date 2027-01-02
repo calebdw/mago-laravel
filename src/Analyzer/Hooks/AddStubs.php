@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Generator\ModelQueriesGenerator;
 use CalebDW\MagoLaravel\Generator\PatchIndex;
 use CalebDW\MagoLaravel\Support\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\HigherOrderCollectionProxy;
 use Mago\Sdk\Analyzer\InitializationContext;
@@ -15,11 +16,14 @@ use Mago\Sdk\Analyzer\InitializationHook;
 use ReflectionClass;
 use RuntimeException;
 
+use function class_exists;
 use function dirname;
 use function explode;
 use function file_get_contents;
 use function is_dir;
 use function preg_replace;
+use function sprintf;
+use function var_export;
 
 /**
  * Adds the classes that only exist during the analysis.
@@ -46,6 +50,8 @@ final class AddStubs implements InitializationHook
             "<?php\n\nnamespace CalebDW\\MagoLaravel\\Stubs;\n\ninterface CountedFactory {}\n",
         );
 
+        $context->addStub('Aliases.php', $this->describeAliases());
+
         // Its mixins claim that `$users->each->delete()` returns what `delete()` does.
         $context->addStub(
             'HigherOrderCollectionProxy.php',
@@ -70,6 +76,27 @@ final class AddStubs implements InitializationHook
         if ($this->forwardModelCalls) {
             $this->forwardModelCalls($context, $patches);
         }
+    }
+
+    /** Laravel makes `\DB` and the like when they are first used, so there is no file that has them. */
+    private function describeAliases(): string
+    {
+        $stub = "<?php\n";
+        /** @var array<string, string> $aliases */
+        $aliases = AliasLoader::getInstance()->getAliases();
+        foreach ($aliases as $alias => $class) {
+            if (!class_exists($class) || (new ReflectionClass($class))->isInternal()) {
+                continue;
+            }
+
+            $stub .= sprintf(
+                "class_alias(%s, %s);\n",
+                var_export($class, return: true),
+                var_export($alias, return: true),
+            );
+        }
+
+        return $stub;
     }
 
     /**

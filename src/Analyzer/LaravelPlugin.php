@@ -48,6 +48,8 @@ use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourceClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatorFunctionProvider;
@@ -89,6 +91,7 @@ use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
+use CalebDW\MagoLaravel\Support\TranslationHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use CalebDW\MagoLaravel\Validation\ExpressionReader;
 use CalebDW\MagoLaravel\Validation\FieldFactory;
@@ -280,6 +283,9 @@ final class LaravelPlugin implements Plugin
 
         $config = new ConfigHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new ConfigFunctionProvider($config));
+        $translations = new TranslationHelper($this->application);
+        $registry->registerFunctionReturnTypeProvider(new TranslationFunctionProvider($translations));
+        $registry->registerMethodReturnTypeProvider(new TranslationMethodProvider($translations));
         $registry->registerMethodReturnTypeProvider(new ConfigMethodProvider($config));
 
         $auth = new AuthHelper($this->application);
