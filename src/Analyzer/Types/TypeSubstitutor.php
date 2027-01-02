@@ -8,11 +8,16 @@ use Closure;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\ArrayItem;
 use Mago\Sdk\Analyzer\Type\AtomicType;
+use Mago\Sdk\Analyzer\Type\CallableParameter;
+use Mago\Sdk\Analyzer\Type\CallableSignature;
+use Mago\Sdk\Analyzer\Type\CallableType;
+use Mago\Sdk\Analyzer\Type\ConditionalType;
 use Mago\Sdk\Analyzer\Type\IterableType;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\ListElement;
 use Mago\Sdk\Analyzer\Type\ListType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ReferenceType;
 
 use function array_map;
 
@@ -85,7 +90,64 @@ final class TypeSubstitutor
                 self::map($type->valueType, $replace),
                 $type->intersections,
             ),
+            default => self::mapDocumented($type, $replace),
+        };
+    }
+
+    /**
+     * What only a PHPDoc can have.
+     *
+     * @param Closure(AtomicType): ?Type $replace
+     */
+    private static function mapDocumented(AtomicType $type, Closure $replace): AtomicType
+    {
+        return match (true) {
+            $type instanceof CallableType && $type->signature !== null => new CallableType(
+                self::mapSignature($type->signature, $replace),
+                alias: null,
+            ),
+            $type instanceof ConditionalType => new ConditionalType(
+                self::map($type->subject, $replace),
+                self::map($type->target, $replace),
+                self::map($type->then, $replace),
+                self::map($type->otherwise, $replace),
+                $type->negated,
+            ),
+            $type instanceof ReferenceType && $type->parameters !== null => new ReferenceType(
+                $type->kind,
+                $type->name,
+                array_map(static fn(Type $parameter): Type => self::map($parameter, $replace), $type->parameters),
+                $type->variances,
+                $type->intersections,
+                $type->member,
+                $type->selector,
+                $type->fallback,
+            ),
             default => $type,
         };
+    }
+
+    /** @param Closure(AtomicType): ?Type $replace */
+    private static function mapSignature(CallableSignature $signature, Closure $replace): CallableSignature
+    {
+        return new CallableSignature(
+            $signature->pure,
+            $signature->closure,
+            array_map(
+                static fn(CallableParameter $parameter): CallableParameter => new CallableParameter(
+                    $parameter->name,
+                    $parameter->type === null ? null : self::map($parameter->type, $replace),
+                    byReference: $parameter->byReference,
+                    variadic: $parameter->variadic,
+                    hasDefault: $parameter->hasDefault,
+                ),
+                $signature->parameters,
+            ),
+            $signature->returnType === null ? null : self::map($signature->returnType, $replace),
+            $signature->source,
+            $signature->constraints,
+            $signature->static,
+            $signature->pureBody,
+        );
     }
 }

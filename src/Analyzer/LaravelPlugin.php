@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer;
 
+use CalebDW\MagoLaravel\Analyzer\Filters\CustomTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
@@ -29,6 +30,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\CollectionProxyPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CustomTypeProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DynamicRelationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\EagerLoadProvider;
@@ -71,11 +73,14 @@ use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
+use CalebDW\MagoLaravel\Support\CustomTypeHelper;
+use CalebDW\MagoLaravel\Support\CustomTypeReader;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
 use CalebDW\MagoLaravel\Support\DynamicRelationHelper;
 use CalebDW\MagoLaravel\Support\DynamicWhereHelper;
 use CalebDW\MagoLaravel\Support\ExtendsHelper;
+use CalebDW\MagoLaravel\Support\FactoryHelper;
 use CalebDW\MagoLaravel\Support\FetchHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
@@ -154,6 +159,13 @@ final class LaravelPlugin implements Plugin
         $methods = new MethodHelper($builderHelper);
         $calls = new BuilderCallHelper($builderHelper, $methods, new DynamicWhereHelper($modelHelper, $schema));
         $declaredReturnType = new DeclaredReturnType($builderHelper);
+        $factories = new FactoryHelper();
+        $this->registerCustomTypes(
+            $registry,
+            new CustomTypeHelper($builderHelper, $factories, $relations),
+            $declaredReturnType,
+            $methods,
+        );
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
@@ -184,7 +196,7 @@ final class LaravelPlugin implements Plugin
                 new ClosureKeyReader((new ParserFactory())->createForNewestSupportedVersion()),
             ),
         );
-        $registry->registerMethodReturnTypeProvider(new FactoryProvider());
+        $registry->registerMethodReturnTypeProvider(new FactoryProvider($factories));
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
         $resources = new ResourceHelper($extends);
@@ -203,9 +215,28 @@ final class LaravelPlugin implements Plugin
         $this->registerCollections($registry, $columns, $calls, $methods);
         $this->registerApplication($registry);
 
+        $this->registerModelRules(
+            new RuleRegistrar($registry, $this->rules),
+            $calls,
+            $builderHelper,
+            $macros,
+            $modelHelper,
+            $propertyHelper,
+            $relations,
+        );
+    }
+
+    private function registerModelRules(
+        RuleRegistrar $rules,
+        BuilderCallHelper $calls,
+        ModelBuilderHelper $builderHelper,
+        MacroHelper $macros,
+        ModelHelper $modelHelper,
+        ModelPropertyHelper $propertyHelper,
+        ModelRelationHelper $relations,
+    ): void {
         $receivers = new CallReceiverHelper();
         $missing = new MissingRelationHelper($relations, $modelHelper);
-        $rules = new RuleRegistrar($registry, $this->rules);
         $rules->register(
             new ReportForwardedModelCalls($receivers, $calls, $builderHelper, $macros, $this->rules),
             Rule::ModelForwardingToBuilder,
@@ -242,6 +273,21 @@ final class LaravelPlugin implements Plugin
             new ReportUndefinedCommandInput($receivers, new CommandHelper($this->application)),
             Rule::UndefinedCommandInput,
         );
+    }
+
+    private function registerCustomTypes(
+        PluginRegistry $registry,
+        CustomTypeHelper $types,
+        DeclaredReturnType $declaredReturnType,
+        MethodHelper $methods,
+    ): void {
+        $registry->registerIssueFilterHook(new CustomTypeFilter());
+        $targets = (new CustomTypeReader((new ParserFactory())->createForNewestSupportedVersion()))->getMethods();
+        if ($targets !== []) {
+            $registry->registerMethodReturnTypeProvider(
+                new CustomTypeProvider($targets, $types, $declaredReturnType, $methods),
+            );
+        }
     }
 
     private function registerCollections(

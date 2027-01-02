@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Support;
 
-use Composer\Autoload\ClassLoader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -12,18 +11,13 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\Metadata\ClassLikeKind;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
-use Symfony\Component\Finder\Finder;
 
 use function array_chunk;
 use function array_diff;
 use function array_keys;
 use function is_a;
 use function is_subclass_of;
-use function realpath;
-use function str_starts_with;
 use function strtolower;
-use function strtr;
-use function substr;
 
 /**
  * Knows what the classes that use a trait have, as Mago checks a trait on its own.
@@ -114,7 +108,7 @@ final class TraitMemberHelper
      */
     private function findUsers(Codebase $codebase): array
     {
-        $names = $this->getOwnNames();
+        $names = array_keys(OwnFiles::find('/^[ \t]+use\s+[\w\\\\]/m'));
         $classes = [];
         foreach (array_chunk($names, self::BATCH) as $batch) {
             foreach ($codebase->getMultipleClassLikes($batch) as $class) {
@@ -136,34 +130,6 @@ final class TraitMemberHelper
         }
 
         return $users;
-    }
-
-    /** @return list<string> The classes outside of `vendor` that use a trait. */
-    private function getOwnNames(): array
-    {
-        $names = [];
-        foreach (ClassLoader::getRegisteredLoaders() as $vendor => $loader) {
-            foreach ($loader->getPrefixesPsr4() as $namespace => $directories) {
-                foreach ($directories as $directory) {
-                    // A package of the project itself is only a link in `vendor`.
-                    $path = realpath($directory);
-                    if ($path === false || str_starts_with($path, $vendor . '/')) {
-                        continue;
-                    }
-
-                    foreach ((new Finder())
-                        ->files()
-                        ->name('/^[A-Z]\w*\.php$/')
-                        ->contains('/^[ \t]+use\s+[\w\\\\]/m')
-                        ->in($path) as $file) {
-                        $name = substr($file->getRelativePathname(), offset: 0, length: -4);
-                        $names[$namespace . strtr($name, from: '/', to: '\\')] = true;
-                    }
-                }
-            }
-        }
-
-        return array_keys($names);
     }
 
     private function createType(string $class): NamedObjectType

@@ -55,7 +55,8 @@ final class DeclaredReturnType
             : $resolved;
     }
 
-    private function selectBranch(Type $type, FunctionLikeMetadata $method, ReturnTypeProviderContext $context): ?Type
+    /** @return Type|null Null when a conditional type could be either. */
+    public function selectBranch(Type $type, FunctionLikeMetadata $method, ReturnTypeProviderContext $context): ?Type
     {
         $conditional = $type->atomicTypes[0];
         if (!$conditional instanceof ConditionalType) {
@@ -85,9 +86,13 @@ final class DeclaredReturnType
     private function getArgumentType(string $name, array $parameters, ReturnTypeProviderContext $context): ?Type
     {
         foreach ($parameters as $index => $parameter) {
-            if ($parameter->name === $name) {
-                return $context->invocation->getArgument($index, $name, substr($name, offset: 1))?->type;
+            if ($parameter->name !== $name) {
+                continue;
             }
+
+            $argument = $context->invocation->getArgument($index, $name, substr($name, offset: 1));
+
+            return $argument === null ? $parameter->defaultType?->type : $argument->type;
         }
 
         return null;

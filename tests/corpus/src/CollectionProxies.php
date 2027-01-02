@@ -43,4 +43,9 @@ function pivots(Tag $tag): void
         \Mago\confirm($user->pivot, 'App\Models\Follow');
         \Mago\confirm($user->email, 'null|string');
     }
+    User::all()->groupBy('name')->map->mapWithKeys(static function ($user) {
+        \Mago\confirm($user, 'App\Models\User');
+
+        return [$user->name => $user->id];
+    });
 }
