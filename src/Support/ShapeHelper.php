@@ -14,6 +14,7 @@ use Mago\Sdk\Analyzer\Type\AtomicType;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\ListType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ScalarType;
 use Mago\Sdk\Analyzer\Type\SimpleAtomicType;
 use Mago\Sdk\Analyzer\Type\SimpleAtomicTypeKind;
 
@@ -36,19 +37,6 @@ final class ShapeHelper
     public static function getValue(?Type $default): Type
     {
         return CallResultHelper::getReturned($default) ?? $default ?? Type::mixed();
-    }
-
-    /** What is at a path like `user.name`, or the default when it is missing. */
-    public function read(Type $row, string $path, ?Argument $default, Codebase $codebase): ?Type
-    {
-        $type = $this->columns->getType(
-            $row,
-            $path,
-            $codebase,
-            $default === null ? null : self::getValue($default->type),
-        );
-
-        return $type === null || ArrayHelper::isMixed($type) ? null : $type;
     }
 
     /** @param list<string> $keys */
@@ -129,6 +117,10 @@ final class ShapeHelper
     {
         $types = [];
         foreach ($item->atomicTypes as $atomicType) {
+            if ($atomicType instanceof ScalarType || $atomicType instanceof SimpleAtomicType) {
+                continue;
+            }
+
             $inner = ArrayHelper::getItem($atomicType);
             if ($inner === null) {
                 return null;

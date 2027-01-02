@@ -8,8 +8,12 @@ use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArgumentHelper;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\KeyHelper;
+use CalebDW\MagoLaravel\Support\LiteralHelper;
+use CalebDW\MagoLaravel\Support\PathHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Enumerable;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\Invocation;
 use Mago\Sdk\Analyzer\MethodReturnTypeProvider;
@@ -18,11 +22,11 @@ use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\ListType;
-use Mago\Sdk\Analyzer\Type\SimpleAtomicType;
-use Mago\Sdk\Analyzer\Type\SimpleAtomicTypeKind;
+use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
 use function array_map;
 use function implode;
+use function is_a;
 use function str_contains;
 
 use const INF;
@@ -47,6 +51,7 @@ final class ArrProvider implements MethodReturnTypeProvider
     public function __construct(
         private readonly ColumnHelper $columns,
         private readonly ShapeHelper $shapes,
+        private readonly PathHelper $paths,
     ) {}
 
     public function getTargets(): array
@@ -113,7 +118,7 @@ final class ArrProvider implements MethodReturnTypeProvider
         if ($name === 'keyby') {
             $selected = $this->columns->getSelected($item, $invocation->getArgument(1, '$keyBy', 'keyBy'), $codebase);
 
-            return $selected === null ? null : Type::array($this->columns->getKeyType($selected), $item);
+            return $selected === null ? null : Type::array(KeyHelper::fromValue($selected), $item);
         }
 
         if ($name === 'pluck') {
@@ -139,23 +144,29 @@ final class ArrProvider implements MethodReturnTypeProvider
 
         return $key === null
             ? Type::list($value)
-            : Type::array($this->columns->getKeyType($this->columns->getSelected($item, $key, $codebase)), $value);
+            : Type::array(KeyHelper::fromValue($this->columns->getSelected($item, $key, $codebase)), $value);
     }
 
     private function getValue(Type $array, Invocation $invocation, Codebase $codebase): ?Type
     {
         foreach ($array->atomicTypes as $atomicType) {
-            $isNull = $atomicType instanceof SimpleAtomicType && $atomicType->kind === SimpleAtomicTypeKind::Null;
-            if (!$isNull && !$atomicType instanceof KeyedArrayType && !$atomicType instanceof ListType) {
+            if (
+                $atomicType instanceof NamedObjectType
+                && !is_a($atomicType->name, Enumerable::class, allow_string: true)
+            ) {
                 return null;
             }
         }
 
-        $path = ArgumentHelper::getPath($invocation->getArgument(1, '$key', 'key'));
+        $key = $invocation->getArgument(1, '$key', 'key');
+        // Only `data_get()` knows what to do with a `*`.
+        foreach (LiteralHelper::getStrings($key?->type) as $path) {
+            if (str_contains($path, '*')) {
+                return null;
+            }
+        }
 
-        return $path === null || str_contains($path, '*')
-            ? null
-            : $this->shapes->read($array, $path, $invocation->getArgument(2, '$default', 'default'), $codebase);
+        return $this->paths->read($array, $key, $invocation->getArgument(2, '$default', 'default'), $codebase);
     }
 
     /** The same keys with other items. */

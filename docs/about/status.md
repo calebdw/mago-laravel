@@ -30,7 +30,7 @@ Here's where things stand, so you can decide if it's ready for you.
   `Post::query()->max('id')`
 - What collections make of their items: `sum('price')`, `groupBy('status')`, `keyBy('id')`,
   `flatten()` and so on
-- `data_get()` and `Arr`: `Arr::get($data, 'user.name')`, `Arr::only()`, `Arr::pluck()`, `Arr::map()`
+- `data_get()` and `Arr`: `Arr::get($data, 'user.name')`, `Arr::get($totals, $key)`, `Arr::only()`, `Arr::pluck()`, `Arr::map()`
 - Facades that hand back what your closure returns, such as `DB::transaction()` and `Cache::remember()`
 - The closures you pass to joins, `whereExists()`, model events like `created()`,
   `$this->app->singleton()`, and `callAfterResolving()`

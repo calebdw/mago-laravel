@@ -25,10 +25,6 @@ use function is_a;
  */
 final class CollectionProxyHelper
 {
-    public function __construct(
-        private readonly ColumnHelper $columns,
-    ) {}
-
     public function getProxy(Type $receiver): ?CollectionProxy
     {
         $proxy = $receiver->atomicTypes[0];
@@ -65,8 +61,8 @@ final class CollectionProxyHelper
             'sum' => $this->isInteger($member) ? Type::int() : TypeParser::union(Type::int(), Type::float()),
             'map' => Type::namedObject(Collection::class, $this->getKey($proxy), $member),
             'flatMap' => Type::namedObject(Collection::class, TypeParser::arrayKey(), $this->getItems($member)),
-            'keyBy' => $this->rekey($proxy, $this->columns->getKeyType($member), $proxy->value),
-            'groupBy' => $this->rekey($proxy, $this->columns->getKeyType($member), $proxy->collection),
+            'keyBy' => $this->rekey($proxy, KeyHelper::fromValue($member), $proxy->value),
+            'groupBy' => $this->rekey($proxy, KeyHelper::fromValue($member), $proxy->collection),
             'partition' => $this->rekey($proxy, Type::int(), $proxy->collection),
             default => $proxy->collection,
         };

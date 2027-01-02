@@ -121,10 +121,12 @@ use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\ModelResourceHelper;
+use CalebDW\MagoLaravel\Support\PathHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\RelationQueryHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
+use CalebDW\MagoLaravel\Support\RowHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
 use CalebDW\MagoLaravel\Support\SourceReader;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
@@ -202,7 +204,7 @@ final class LaravelPlugin implements Plugin
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
         $registry->registerIssueFilterHook(new TraitMemberFilter(new TraitMemberHelper($calls, $macros, $properties)));
-        $columns = new ColumnHelper($properties);
+        $columns = new ColumnHelper(new RowHelper($properties));
         // `$request->validate()` is a macro as well, and it can only say `array`.
         $this->registerValidation($registry, $columns);
         // Laravel looks for a macro before it looks for a scope.
@@ -361,14 +363,15 @@ final class LaravelPlugin implements Plugin
         BuilderCallHelper $calls,
         MethodHelper $methods,
     ): void {
-        $proxies = new CollectionProxyHelper($columns);
+        $proxies = new CollectionProxyHelper();
         $registry->registerMethodReturnTypeProvider(new PluckProvider($calls, $columns));
         $registry->registerMethodReturnTypeProvider(new CollectionFilterProvider());
         $shapes = new ShapeHelper($columns);
+        $paths = new PathHelper($columns);
         $registry->registerMethodReturnTypeProvider(new CollectionGroupProvider($columns));
         $registry->registerMethodReturnTypeProvider(new CollectionResultProvider($columns, $shapes));
-        $registry->registerMethodReturnTypeProvider(new ArrProvider($columns, $shapes));
-        $registry->registerFunctionReturnTypeProvider(new DataGetProvider($shapes));
+        $registry->registerMethodReturnTypeProvider(new ArrProvider($columns, $shapes, $paths));
+        $registry->registerFunctionReturnTypeProvider(new DataGetProvider($paths));
         $registry->registerPropertyTypeProvider(new CollectionProxyPropertyProvider($proxies, $columns));
         $registry->registerMethodReturnTypeProvider(new CollectionProxyCallProvider($proxies, $methods));
     }

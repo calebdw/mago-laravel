@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\KeyHelper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
@@ -108,7 +109,7 @@ final class PluckProvider implements MethodReturnTypeProvider
                 return null;
             }
 
-            $key = $this->columns->getKeyType(
+            $key = KeyHelper::fromValue(
                 $column === null || $isCollection
                     ? $this->columns->getSelected($row, $keyed, $context->codebase)
                     : $this->columns->getType($row, $this->withoutTable($column), $context->codebase),

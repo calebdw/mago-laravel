@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\KeyHelper;
 use CalebDW\MagoLaravel\Support\LiteralHelper;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Enumerable;
@@ -57,7 +58,7 @@ final class CollectionGroupProvider implements MethodReturnTypeProvider
                 $item,
                 $selected === null
                     ? $this->getGroupKeys($item, $argument?->type, $context->codebase)
-                    : [$this->columns->getKeyType($selected)],
+                    : [KeyHelper::fromValue($selected)],
                 $context->invocation,
             );
             if ($groups === null) {
@@ -79,7 +80,7 @@ final class CollectionGroupProvider implements MethodReturnTypeProvider
     {
         $keys = [];
         foreach (LiteralHelper::getList($groups) ?? [] as $column) {
-            $keys[] = $this->columns->getKeyType($this->columns->getType($item, $column, $codebase));
+            $keys[] = KeyHelper::fromValue($this->columns->getType($item, $column, $codebase));
         }
 
         return $keys;

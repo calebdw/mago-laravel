@@ -96,3 +96,23 @@ function serialized(\App\Models\User $user, \App\Models\Invoice $invoice): void
     \Mago\confirm($invoice->toArray()['deleted_at'] ?? null, 'null|string');
     \Mago\confirm($user->toArray()['posts'] ?? null, 'mixed');
 }
+
+/**
+ * @param array<string, int> $counts
+ * @param list<array{name: string, tags?: list<string>}> $rows
+ * @param 'user.name'|'user.age' $path
+ * @param array{user: array{name: string, age?: int}} $data
+ */
+function paths(array $counts, array $rows, string $path, array $data, string $key, int $id, ?string $maybe): void
+{
+    \Mago\confirm(Arr::get($counts, $key), 'int|null');
+    \Mago\confirm(Arr::get($counts, $key, 'none'), "int|string('none')");
+    \Mago\confirm(Arr::get($counts, null), 'array<string, int>');
+    \Mago\confirm(Arr::get($counts, $maybe), 'mixed');
+    \Mago\confirm(Arr::get($data, $path), 'int|null|string');
+    \Mago\confirm(Arr::get($data, $key), 'mixed');
+    \Mago\confirm(data_get($rows, [$id, 'name']), 'null|string');
+    \Mago\confirm(data_get($rows, '*.tags.*'), 'list<string>');
+    \Mago\confirm(data_get(new \App\Models\User(), 'email', 5), 'int(5)|string');
+    \Mago\confirm(data_get(collect($counts), 'posts'), 'int|null');
+}

@@ -110,7 +110,7 @@ final class ModelCastHelper
 
     public function dateType(): Type
     {
-        return Type::namedObject(Date::now()::class);
+        return TypeParser::plainObject(Date::now()::class);
     }
 
     public function dateWritableType(): Type

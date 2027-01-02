@@ -38,7 +38,7 @@ function requests_keys(StoreInvoiceRequest $request): void
     \Mago\confirm($request->validated('author.name'), 'string');
     \Mago\confirm($request->validated('pages'), 'int|null|numeric-string');
     \Mago\confirm($request->validated('pages', 5), 'int|int(5)|numeric-string');
-    \Mago\confirm($request->validated('tags.*'), 'mixed');
+    \Mago\confirm($request->validated('tags.*'), 'list<string>|null');
 }
 
 function requests_properties(StoreInvoiceRequest $request, PatchRequest $patch): void

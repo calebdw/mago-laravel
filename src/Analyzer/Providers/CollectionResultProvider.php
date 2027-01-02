@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\KeyHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -105,11 +106,11 @@ final class CollectionResultProvider implements MethodReturnTypeProvider
             'value' => $this->getValue($selected, $context),
             'countby' => $argument !== null && $selected === null
                 ? null
-                : Type::namedObject($base, $this->columns->getKeyType($selected ?? $item), Type::int()),
+                : Type::namedObject($base, KeyHelper::fromValue($selected ?? $item), Type::int()),
             'duplicates', 'duplicatesstrict' => $selected === null ? null : Type::namedObject($base, $key, $selected),
             'keyby' => $selected === null
                 ? null
-                : Type::namedObject($receiver->name, $this->columns->getKeyType($selected), $item),
+                : Type::namedObject($receiver->name, KeyHelper::fromValue($selected), $item),
             'select' => $this->getSelection($receiver, $key, $item, $context),
             'collapse' => $this->getFlat($base, ShapeHelper::collapse($item)),
             'flatten' => $this->getFlat($base, ShapeHelper::flatten(
