@@ -340,6 +340,28 @@ public function show(Request $request)
 In a form request that is `$this->user()`. It looks at `user()`, `check()` and
 `guest()` for the default guard, and only if the request is called `$request`.
 
+## Octane compatibility
+
+`Rule::OctaneCompatibility`
+
+Octane keeps your application in memory, and its singletons with it. This catches the
+ones that hold on to the container, the request or the config, as the next request
+then gets those as well:
+
+```php
+$this->app->singleton(Report::class, fn ($app) => new Report($app));             // caught
+$this->app->singleton(Report::class, fn ($app) => new Report($app['request']));  // caught
+$this->app->bind(Report::class, fn () => new Report($this->app));                // caught
+
+$this->app->scoped(Report::class, fn ($app) => new Report($app['request']));     // fine
+$this->app->bind(Report::class, fn ($app) => new Report($app));                  // fine
+$this->app->singleton(Report::class, fn ($app) => new Report($app['files']));    // fine
+```
+
+`$this->app` is the one from when Octane started, so it's better to use the `$app`
+that Laravel gives you. [Laravel's docs](https://laravel.com/docs/octane#dependency-injection-and-octane)
+tell you more. You don't need this rule if you don't use Octane.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`

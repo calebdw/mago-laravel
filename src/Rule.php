@@ -83,6 +83,9 @@ enum Rule: string
     /** Reports `Auth::user()` where you could use `$request->user()`. */
     case AuthInRequestScope = 'laravel-auth-in-request-scope';
 
+    /** Reports singletons that hold on to the container, the request or the config. */
+    case OctaneCompatibility = 'laravel-octane-compatibility';
+
     /**
      * These only report what is certainly missing.
      *

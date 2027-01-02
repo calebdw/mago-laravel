@@ -31,6 +31,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMethodVisibility;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportOctaneBindings;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportTransactionDispatches;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
@@ -385,6 +386,7 @@ final class LaravelPlugin implements Plugin
         $rules->register(new ReportDispatchArguments($receivers), Rule::DispatchArguments);
         $rules->register(new ReportConfigAccessors($this->application), Rule::ConfigAccessor);
         $rules->register(new ReportAuthInRequestScope(), Rule::AuthInRequestScope);
+        $rules->register(new ReportOctaneBindings(), Rule::OctaneCompatibility);
         $rules->register(new ReportDeferredProviders(), Rule::DeferredProviderProvides);
         $translations = new MissingTranslationHelper($this->application);
         $rules->register(new ReportMissingTranslations($translations), Rule::MissingTranslation);
