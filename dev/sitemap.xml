@@ -43,6 +43,9 @@
         <loc>https://mago-laravel.dev/dev/reference/configuration/</loc>
       </url>
       <url>
+        <loc>https://mago-laravel.dev/dev/reference/fixes/</loc>
+      </url>
+      <url>
         <loc>https://mago-laravel.dev/dev/reference/rules/</loc>
       </url>
 </urlset>
