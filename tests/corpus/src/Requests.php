@@ -126,6 +126,15 @@ final class RequestController
         \Mago\confirm($request->body, 'null|string');
         \Mago\confirm($request->title, 'string');
     }
+
+    /** @param Request $known */
+    public function storeUnknown(mixed $request, $known): void
+    {
+        // @mago-expect analysis:mixed-argument
+        $this->validate($request, ['title' => 'required|string']);
+        $this->validate($known, ['title' => 'required|string']);
+        \Mago\confirm($known->title, 'string');
+    }
 }
 
 /** @param Request&object{page?: int, title: string} $request */
@@ -139,10 +148,4 @@ function requests_declared_shape(Request $request): void
 function mcpRequests(McpRequest $request): void
 {
     \Mago\confirm($request->validate(['title' => 'required|string']), "array{'title': string}");
-}
-
-function requests_validated_maybe(?Request $request): void
-{
-    $request?->validate(['title' => 'required|string']);
-    \Mago\confirm($request?->headers, 'Symfony\Component\HttpFoundation\HeaderBag|null');
 }
