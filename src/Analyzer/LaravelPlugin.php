@@ -50,6 +50,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\HttpClientProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\LivewirePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ModelArrayProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
@@ -92,6 +93,7 @@ use CalebDW\MagoLaravel\Support\ExtendsHelper;
 use CalebDW\MagoLaravel\Support\FactoryHelper;
 use CalebDW\MagoLaravel\Support\FetchHelper;
 use CalebDW\MagoLaravel\Support\FileHelper;
+use CalebDW\MagoLaravel\Support\ListReader;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
@@ -105,6 +107,7 @@ use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
+use CalebDW\MagoLaravel\Support\SourceReader;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use CalebDW\MagoLaravel\Support\TraitMemberHelper;
 use CalebDW\MagoLaravel\Support\TranslationHelper;
@@ -175,9 +178,9 @@ final class LaravelPlugin implements Plugin
             $declaredReturnType,
             $methods,
         );
-        $registry->registerIssueFilterHook(
-            new CollectionListFilter((new ParserFactory())->createForNewestSupportedVersion()),
-        );
+        $registry->registerIssueFilterHook(new CollectionListFilter(new ListReader(
+            new SourceReader((new ParserFactory())->createForNewestSupportedVersion()),
+        )));
         $registry->registerIssueFilterHook(new ModelCounterFilter());
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $registry->registerIssueFilterHook(new CollectionItemFilter());
@@ -216,6 +219,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
         $resources = new ResourceHelper($extends);
+        $registry->registerMethodReturnTypeProvider(new ModelArrayProvider($columns, $resources));
         $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $resources));
         $registry->registerMethodReturnTypeProvider(new ResourceClosureProvider($resources, $properties));
         $registry->registerMethodReturnTypeProvider(new OneOfManyProvider($builderHelper));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Support\LiteralHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use Illuminate\Validation\Validator;
 use Mago\Sdk\Analyzer\MethodReturnTypeProvider;
@@ -40,7 +41,7 @@ final class ValidatorProvider implements MethodReturnTypeProvider
             return $data;
         }
 
-        $keys = $this->validation->getKeys($invocation->getArgument(0, '$keys', 'keys')?->type);
+        $keys = LiteralHelper::getList($invocation->getArgument(0, '$keys', 'keys')?->type);
 
         return $keys === null ? null : $this->validation->pick($data, $keys);
     }

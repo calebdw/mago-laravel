@@ -32,6 +32,10 @@ final class InvoiceResource extends JsonResource
         $this->whenLoaded('owner', self::collection(...));
         $this->whenLoaded('owner');
 
+        \Mago\confirm(parent::toArray($request), 'array<string, mixed>');
+        \Mago\confirm($this->only(['id', 'total']), "array{'id': non-negative-int, 'total': int}");
+        \Mago\confirm($this->resource->only('total', 'nope'), "array{'nope': mixed, 'total': int}");
+
         // @mago-expect analysis:non-documented-property
         return ['total' => $this->total, 'typo' => $this->totl];
     }

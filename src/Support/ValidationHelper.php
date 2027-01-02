@@ -15,13 +15,11 @@ use Mago\Sdk\Analyzer\Type\ArrayItem;
 use Mago\Sdk\Analyzer\Type\ArrayKey;
 use Mago\Sdk\Analyzer\Type\ArrayKeyKind;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
-use Mago\Sdk\Analyzer\Type\ListType;
 
 use function array_filter;
 use function array_key_exists;
 use function array_map;
 use function array_values;
-use function count;
 use function in_array;
 use function is_a;
 
@@ -127,40 +125,6 @@ final class ValidationHelper
 
             return new KeyedArrayType($items, $shape->keyType, $shape->valueType, $this->hasRequired($items));
         });
-    }
-
-    /**
-     * The strings in a list like `['title', 'body']`.
-     *
-     * @return list<string>|null Null when one of them is not known.
-     */
-    public function getKeys(?Type $type): ?array
-    {
-        $list = $type->atomicTypes[0] ?? null;
-        if (count($type->atomicTypes ?? []) !== 1) {
-            return null;
-        }
-
-        $items = match (true) {
-            $list instanceof ListType => $list->knownElements,
-            $list instanceof KeyedArrayType && $list->valueType === null => $list->knownItems,
-            default => null,
-        };
-        if ($items === null) {
-            return null;
-        }
-
-        $keys = [];
-        foreach ($items as $item) {
-            $key = $item->optional ? null : $item->type->getLiteralString();
-            if ($key === null) {
-                return null;
-            }
-
-            $keys[] = $key;
-        }
-
-        return $keys;
     }
 
     /** @param \Closure(KeyedArrayType): KeyedArrayType $change */

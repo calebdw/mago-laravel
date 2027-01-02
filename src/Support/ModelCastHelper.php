@@ -52,7 +52,7 @@ final class ModelCastHelper
             'decimal' => TypeParser::numericString(),
             'string' => Type::string(),
             'bool', 'boolean' => Type::bool(),
-            'object' => Type::namedObject(stdClass::class),
+            'object' => TypeParser::plainObject(stdClass::class),
             'array', 'json' => $this->arrayType(),
             'collection', AsCollection::class, AsEncryptedCollection::class => Type::namedObject(
                 Collection::class,
@@ -60,7 +60,7 @@ final class ModelCastHelper
                 Type::mixed(),
             ),
             'date', 'datetime' => $this->dateType(),
-            'immutable_date', 'immutable_datetime' => Type::namedObject(CarbonImmutable::class),
+            'immutable_date', 'immutable_datetime' => TypeParser::plainObject(CarbonImmutable::class),
             AsArrayObject::class, AsEncryptedArrayObject::class => Type::namedObject(
                 ArrayObject::class,
                 TypeParser::arrayKey(),
@@ -68,7 +68,7 @@ final class ModelCastHelper
             ),
             AsEnumCollection::class => Type::namedObject(Collection::class, TypeParser::arrayKey(), $enum),
             AsEnumArrayObject::class => Type::namedObject(ArrayObject::class, TypeParser::arrayKey(), $enum),
-            AsStringable::class => Type::namedObject(IlluminateStringable::class),
+            AsStringable::class => TypeParser::plainObject(IlluminateStringable::class),
             default => $this->getCustomCastType($cast, $originalType, $codebase, writing: false),
         };
     }
@@ -92,7 +92,7 @@ final class ModelCastHelper
                 Type::literalString('0'),
                 Type::literalString('1'),
             ),
-            'object' => Type::namedObject(stdClass::class),
+            'object' => TypeParser::plainObject(stdClass::class),
             'array', 'json' => $this->arrayType(),
             'collection' => Type::namedObject(Collection::class, TypeParser::arrayKey(), Type::mixed()),
             'date', 'datetime', 'immutable_date', 'immutable_datetime' => $this->dateWritableType(),
@@ -103,7 +103,7 @@ final class ModelCastHelper
             AsEnumArrayObject::class,
             AsEnumCollection::class,
                 => Type::mixed(),
-            AsStringable::class => Type::union(Type::string(), Type::namedObject(Stringable::class)),
+            AsStringable::class => Type::union(Type::string(), TypeParser::plainObject(Stringable::class)),
             default => $this->getCustomCastType($cast, $originalType, $codebase, writing: true),
         };
     }
@@ -115,7 +115,12 @@ final class ModelCastHelper
 
     public function dateWritableType(): Type
     {
-        return Type::union(Type::namedObject(DateTimeInterface::class), Type::string(), Type::int(), Type::float());
+        return Type::union(
+            TypeParser::plainObject(DateTimeInterface::class),
+            Type::string(),
+            Type::int(),
+            Type::float(),
+        );
     }
 
     private function arrayType(): Type

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Filters;
 
+use CalebDW\MagoLaravel\Support\TypeTextHelper;
 use Mago\Sdk\Analyzer\IssueFilterContext;
 use Mago\Sdk\Analyzer\IssueFilterDecision;
 use Mago\Sdk\Analyzer\IssueFilterHook;
@@ -61,13 +62,31 @@ final class CollectionItemFilter implements IssueFilterHook
             if (
                 class_exists($matches['wanted'])
                 && is_a($matches['given'], $matches['wanted'], allow_string: true)
-                && $this->generalize($matches['exact']) === $this->generalize($matches['general'])
+                && $this->isSame($matches['exact'], $matches['general'])
             ) {
                 return IssueFilterDecision::Remove;
             }
         }
 
         return IssueFilterDecision::Keep;
+    }
+
+    private function isSame(string $exact, string $general): bool
+    {
+        if ($this->generalize($exact) === $this->generalize($general)) {
+            return true;
+        }
+
+        // `Collection<int, array{id: int}>` where any array with such keys will do.
+        $array = [];
+        $wanted = [];
+
+        return (
+            preg_match('/^(\S+, )(array\{[^|]+\})$/s', $exact, $array) === 1
+            && preg_match('/^(\S+, )(array<[\w-]+, mixed>)$/', $general, $wanted) === 1
+            && $array[1] === $wanted[1]
+            && TypeTextHelper::isWithin($array[2], $wanted[2], static fn(array $_, string $_key): bool => false)
+        );
     }
 
     private function generalize(string $type): string

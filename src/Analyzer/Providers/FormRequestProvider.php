@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\LiteralHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\ValidatedInput;
@@ -49,7 +50,7 @@ final class FormRequestProvider implements MethodReturnTypeProvider
                 return Type::namedObject(ValidatedInput::class, $shape);
             }
 
-            $keys = $this->validation->getKeys($keys);
+            $keys = LiteralHelper::getList($keys);
 
             return $keys === null ? null : $this->validation->pick($shape, $keys);
         }

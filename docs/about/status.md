@@ -6,7 +6,8 @@ Here's where things stand, so you can decide if it's ready for you.
 
 - Columns, casts, accessors and relations on your models
 - `builder-of<Post>` and the other [types for your own PHPDocs](../guide/phpdoc-types.md)
-- Collections: `->filter()` and `->whereNotNull()` drop `null`, and `->values()->all()` is a list
+- Collections: `->filter()` and `->whereNotNull()` drop `null`, and `->values()->all()` is a list,
+  also in a variable or deep inside an array
 - Collections of exact values, where `collect(['draft', 'sent'])` is fine as a
   `Collection<int, string>`
 - The HTTP client: `Http::get()` gives a response, `Http::async()->get()` a promise
@@ -33,6 +34,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$this->argument()` and `$this->option()` in your commands
 - Factories, including your own states and `hasPosts()`
 - `auth()`, `Auth::user()` and `$request->user()`, from your `auth` config
+- `$post->only(['id', 'title'])` with the type of each column, and `parent::toArray()` in the
+  resource of a model
 - API and Nova resources that read from the model they wrap, and closures
   in `whenLoaded()` and the like
 - Macros and mixins, including `$this` inside them

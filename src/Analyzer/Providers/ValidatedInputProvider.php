@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\LiteralHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use Illuminate\Support\Traits\InteractsWithData;
 use Illuminate\Support\ValidatedInput;
@@ -86,7 +87,7 @@ final class ValidatedInputProvider implements MethodReturnTypeProvider
             ($first->atomicTypes[0] ?? null) instanceof ListType
             || ($first->atomicTypes[0] ?? null) instanceof KeyedArrayType;
         $keys = $isArray
-            ? $this->validation->getKeys($first)
+            ? LiteralHelper::getList($first)
             : array_map(
                 static fn(Argument $argument): ?string => $argument->type?->getLiteralString(),
                 $invocation->arguments,
