@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="../../reference/rules/">
+        <link rel="prev" href="../../reference/fixes/">
       
       
         <link rel="next" href="../troubleshooting/">
@@ -751,6 +751,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/fixes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fixes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -1038,8 +1065,10 @@
 <p><strong>Works:</strong></p>
 <ul>
 <li>Columns, casts, accessors and relations on your models</li>
-<li><code>builder-of&lt;Post&gt;</code> and the other <a href="../../guide/phpdoc-types/">types for your own PHPDocs</a></li>
-<li>Collections: <code>-&gt;filter()</code> and <code>-&gt;whereNotNull()</code> drop <code>null</code>, and <code>-&gt;values()-&gt;all()</code> is a list</li>
+<li><code>builder-of&lt;Post&gt;</code> and the other <a href="../../guide/phpdoc-types/">types for your own PHPDocs</a>,
+  on methods and on functions</li>
+<li>Collections: <code>-&gt;filter()</code> and <code>-&gt;whereNotNull()</code> drop <code>null</code>, and <code>-&gt;values()-&gt;all()</code> is a list,
+  also in a variable or deep inside an array</li>
 <li>Collections of exact values, where <code>collect(['draft', 'sent'])</code> is fine as a
   <code>Collection&lt;int, string&gt;</code></li>
 <li>The HTTP client: <code>Http::get()</code> gives a response, <code>Http::async()-&gt;get()</code> a promise</li>
@@ -1047,7 +1076,8 @@
 <li>Traits, where <code>$this</code> has what every class that uses the trait has</li>
 <li>Columns your own <code>Blueprint</code> macros add in a migration</li>
 <li>The query builder of your connection, such as the one from a package for common table expressions</li>
-<li><code>$app-&gt;config</code> and whatever else you read from the container that way</li>
+<li><code>app('auth')</code>, <code>App::make(Report::class)</code>, <code>$app-&gt;config</code> and whatever else you get from the
+  container. Only <code>$app['auth']</code> is <code>mixed</code>, so use <code>$app-&gt;make('auth')</code> there</li>
 <li>Translations by their key, and aliases such as <code>\DB</code></li>
 <li>Relations you add with <code>resolveRelationUsing()</code></li>
 <li>Queries that start with <code>User::query()</code>, and <code>User::where()</code> too if you
@@ -1055,30 +1085,56 @@
 <li>Scopes, soft deletes, and your own builders and collections</li>
 <li>Calls like <code>whereEmail()</code>, including whether that column exists</li>
 <li>The query inside <code>whereHas('posts', fn ($query) =&gt; ...)</code> and
-  <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code></li>
+  <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code>, also when you write <code>Builder $query</code> and the model has
+  its own builder, and in <code>withWhereHas()</code> and <code>whereHasMorph()</code></li>
+<li>Methods that a global scope adds to the query in <code>extend()</code>, such as <code>searchable()</code> from Scout</li>
 <li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
+<li>What you read from a model by name, like <code>$post-&gt;getKey()</code>, <code>$post-&gt;getOriginal('title')</code> and
+  <code>$post-&gt;getRawOriginal('created_at')</code>, and <code>Post::query()-&gt;max('id')</code></li>
+<li>What collections make of their items: <code>sum('price')</code>, <code>groupBy('status')</code>, <code>keyBy('id')</code>,
+  <code>flatten()</code> and so on</li>
+<li><code>data_get()</code> and <code>Arr</code>: <code>Arr::get($data, 'user.name')</code>, <code>Arr::get($totals, $key)</code>, <code>Arr::only()</code>, <code>Arr::pluck()</code>,
+  <code>Arr::dot()</code>, <code>Arr::map()</code></li>
+<li>Facades that hand back what your closure returns, such as <code>DB::transaction()</code> and <code>Cache::remember()</code></li>
 <li>The closures you pass to joins, <code>whereExists()</code>, model events like <code>created()</code>,
   <code>$this-&gt;app-&gt;singleton()</code>, and <code>callAfterResolving()</code></li>
 <li>Shortcuts like <code>$users-&gt;map-&gt;name</code> and <code>$users-&gt;each-&gt;delete()</code></li>
-<li>Your own pivot classes</li>
+<li>Your own pivot classes, also under another name, such as <code>-&gt;as('subscription')</code></li>
 <li><a href="../../guide/validation/">Validated data</a>, from form requests,
-  <code>$request-&gt;validate([...])</code> and <code>Validator::make()</code></li>
+  <code>$request-&gt;validate([...])</code>, also in an MCP tool, and <code>Validator::make()</code></li>
+<li><code>$request-&gt;title</code> after <code>$request-&gt;validate(['title' =&gt; 'required|string'])</code></li>
 <li><code>$this-&gt;argument()</code> and <code>$this-&gt;option()</code> in your commands</li>
 <li>Factories, including your own states and <code>hasPosts()</code></li>
 <li><code>auth()</code>, <code>Auth::user()</code> and <code>$request-&gt;user()</code>, from your <code>auth</code> config</li>
+<li><code>$post-&gt;toArray()</code>, where dates are strings and enums are their values</li>
+<li><code>$post-&gt;only(['id', 'title'])</code> with the type of each column, and <code>parent::toArray()</code> in the
+  resource of a model</li>
 <li>API and Nova resources that read from the model they wrap, and closures
   in <code>whenLoaded()</code> and the like</li>
+<li><code>$post-&gt;toResource()</code> and <code>$posts-&gt;toResourceCollection()</code>, by the resource your model has</li>
+<li>Calls with a name of your own in them, such as <code>redirect('/')-&gt;withError('No')</code> and
+  <code>DB::table('users')-&gt;whereEmail($email)</code></li>
+<li>What you check with <code>abort_if()</code>, <code>abort_unless()</code>, <code>throw_if()</code> and <code>throw_unless()</code>:
+  after <code>abort_unless($user, 404)</code> there is a user</li>
 <li>Macros and mixins, including <code>$this</code> inside them</li>
+<li><code>$payments-&gt;driver('stripe')</code> on your own managers, from what <code>createStripeDriver()</code> returns</li>
+<li><code>now()</code>, <code>Date::parse()</code>, <code>$request-&gt;date()</code> and the dates of a model, which follow
+  <code>Date::use(CarbonImmutable::class)</code></li>
+<li>Relations without generics, such as <code>public function author(): BelongsTo</code>. We
+  ask your model what it is to, just like <code>php artisan model:show</code> does</li>
 <li>Calls that Laravel passes along: contracts, managers, your own facades, and
   Faker's providers</li>
 <li>Typed collections, builders and relations throughout the framework</li>
 <li><code>$this</code> inside <code>Artisan::command()</code></li>
 <li><a href="../../reference/rules/#let-mago-fix-it">Fixing what some rules report</a>, with
   <code>mago analyze --fix</code></li>
+<li><a href="../../reference/fixes/">Rewriting old code</a> to what Laravel has for it these days, with
+  <code>mago lint --fix</code></li>
 </ul>
 <p><strong>Not yet:</strong></p>
 <ul>
-<li>Most of phpstan-laravel's rules. <a href="../../reference/rules/">Eleven of them</a> are here</li>
+<li>Finding views that nothing uses, as Mago doesn't read Blade files. The
+  <a href="../../reference/rules/">other rules</a> of phpstan-laravel are here</li>
 </ul>
 <p>Missing something you need?
 <a href="https://github.com/calebdw/mago-laravel/issues">Say so</a>. It helps to know what
