@@ -52,8 +52,10 @@ final class LinterFixTest extends TestCase
         yield 'queueable-trait' => ['queueable-trait', 'queueable-trait', 1, Safety::Safe];
         yield 'queueable-trait-alone' => ['queueable-trait-alone', 'queueable-trait', 1, Safety::Safe];
         yield 'redirect-helper' => ['redirect-helper', 'redirect-helper', 8, Safety::Safe];
+        yield 'relation-type' => ['relation-type', 'relation-type', 15, Safety::Safe];
         yield 'report-if' => ['report-if', 'report-if', 2, Safety::Safe];
         yield 'resolve' => ['resolve', 'resolve', 3, Safety::Safe];
+        yield 'scope-type' => ['scope-type', 'scope-type', 7, Safety::Safe];
         yield 'today' => ['today', 'today', 4, Safety::Safe];
         yield 'validation-rule-list' => ['validation-rule-list', 'validation-rule-list', 8, Safety::Safe];
     }

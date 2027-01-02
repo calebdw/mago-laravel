@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+
+trait Scopes
+{
+    /** @param Builder<$this> $query */
+    public function scopePopular(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    /**
+     * @param Builder<$this> $query
+     * @return Builder<$this>
+     */
+    public function scopeNew(Builder $query, int $days = 7): Builder
+    {
+        return $query;
+    }
+
+    /** @param Builder<$this> $q */
+    #[Scope]
+    protected function liked(Builder $q): void
+    {
+        $query->where('a', 1);
+    }
+
+    /**
+     * Only the good ones.
+     *
+     * @param Builder<$this> $query
+     */
+    public function scopeGood(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    /**
+     * @param Builder<$this> $query
+     * @param int $days The days.
+     *
+     * @return Builder<$this>
+     */
+    public function scopeOld(Builder $query, int $days): Builder
+    {
+        return $query;
+    }
+
+    /**
+     * @param Builder<$this> $query
+     * @return Builder<$this>
+     */
+    public function scopeHalf(Builder $query): Builder
+    {
+        return $query;
+    }
+
+    /**
+     * @param int $days
+     * @param Builder<$this> $query
+     */
+    public function scopeDays(Builder $query, int $days): void
+    {
+        $query->where('a', 1);
+    }
+
+    /** @param Builder<User> $query */
+    public function scopeDone(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // plain
+    public function popular(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // another builder
+    public function scopeTable(QueryBuilder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // nothing
+    public function scopeNothing(): void
+    {
+        $query->where('a', 1);
+    }
+
+    // untyped
+    public function scopeUntyped($query): void
+    {
+        $query->where('a', 1);
+    }
+}
+
+class NotAModel
+{
+    public function scopeFar(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+}

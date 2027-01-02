@@ -68,7 +68,9 @@ These are short names. Put `laravel/laravel-` in front of them.
 | `redirect-helper` | `redirect()->back()` | `back()` |
 | `redirect-helper` | `redirect()->route('home')` | `to_route('home')` |
 | `report-if` | `if ($x) { report('Oops'); }` | `report_if($x, 'Oops');` |
+| `relation-type` | `posts(): HasMany` | `/** @return HasMany<Post, $this> */` above it |
 | `resolve` | `app(Mailer::class)` | `resolve(Mailer::class)` |
+| `scope-type` | `scopePopular(Builder $query)` | `/** @param Builder<$this> $query */` above it |
 | `today` | `now()->startOfDay()` | `today()` |
 | `validation-rule-list` | `'required\|string'` | `['required', 'string']` |
 
@@ -107,6 +109,21 @@ your code counts on that, `?->` will complain about it.
 Laravel has a trait that combines the other four, and it's called `Queueable` too.
 The one you get is `Illuminate\Foundation\Queue\Queueable`. Imports that are no
 longer needed go away with it.
+
+### `relation-type`
+
+This one pays off right away: once Mago knows which model is on the other side, it
+knows what you get from `$user->posts`, and what you can call on it.
+
+What you wrote in a docblock stays, and a plain `@return HasMany` gets its models. It
+only looks at methods that do nothing but return the relation, and it needs to see
+the class there, as in `$this->hasMany(Post::class)`.
+
+### `scope-type`
+
+The same for scopes, whether they start with `scope` or have the `#[Scope]`
+attribute. For the factory of a model there's
+[a rule](rules.md#missing-factory-type) of its own.
 
 ### `validation-rule-list`
 

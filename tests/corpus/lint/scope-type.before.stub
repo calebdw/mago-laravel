@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+
+trait Scopes
+{
+    public function scopePopular(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    public function scopeNew(Builder $query, int $days = 7): Builder
+    {
+        return $query;
+    }
+
+    #[Scope]
+    protected function liked(Builder $q): void
+    {
+        $query->where('a', 1);
+    }
+
+    /** Only the good ones. */
+    public function scopeGood(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    /**
+     * @param Builder $query
+     * @param int $days The days.
+     *
+     * @return Builder
+     */
+    public function scopeOld(Builder $query, int $days): Builder
+    {
+        return $query;
+    }
+
+    /**
+     * @return Builder<$this>
+     */
+    public function scopeHalf(Builder $query): Builder
+    {
+        return $query;
+    }
+
+    /** @param int $days */
+    public function scopeDays(Builder $query, int $days): void
+    {
+        $query->where('a', 1);
+    }
+
+    /** @param Builder<User> $query */
+    public function scopeDone(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // plain
+    public function popular(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // another builder
+    public function scopeTable(QueryBuilder $query): void
+    {
+        $query->where('a', 1);
+    }
+
+    // nothing
+    public function scopeNothing(): void
+    {
+        $query->where('a', 1);
+    }
+
+    // untyped
+    public function scopeUntyped($query): void
+    {
+        $query->where('a', 1);
+    }
+}
+
+class NotAModel
+{
+    public function scopeFar(Builder $query): void
+    {
+        $query->where('a', 1);
+    }
+}

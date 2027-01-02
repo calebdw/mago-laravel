@@ -85,14 +85,14 @@ final class ImportHelper
     /** The name to use for a class, given that it may have to be imported first. */
     public static function findName(string $class, SourceFile $source): string
     {
+        $import = self::findImport($class, $source);
+        if ($import !== null) {
+            return self::getLocalName($import, $source);
+        }
+
         $short = self::getShortName($class);
         foreach ($source->getNodes(NodeKind::UseItem) as $import) {
-            $local = self::getLocalName($import, $source);
-            if (strcasecmp($source->getResolvedName($import)->name ?? '', $class) === 0) {
-                return $local;
-            }
-
-            if (strcasecmp($local, $short) === 0) {
+            if (strcasecmp(self::getLocalName($import, $source), $short) === 0) {
                 return '\\' . $class;
             }
         }
@@ -104,15 +104,28 @@ final class ImportHelper
             : $short;
     }
 
+    /** The name to use for a class when nothing is to be imported, as in a docblock. */
+    public static function getReference(string $class, SourceFile $source): string
+    {
+        $import = self::findImport($class, $source);
+
+        return $import === null ? '\\' . $class : self::getLocalName($import, $source);
+    }
+
     public static function isImported(string $class, SourceFile $source): bool
     {
+        return self::findImport($class, $source) !== null;
+    }
+
+    private static function findImport(string $class, SourceFile $source): ?Node
+    {
         foreach ($source->getNodes(NodeKind::UseItem) as $import) {
-            if (strcasecmp($source->getResolvedName($import)->name ?? '', $class) === 0) {
-                return true;
+            if (strcasecmp(ltrim($source->getResolvedName($import)->name ?? '', characters: '\\'), $class) === 0) {
+                return $import;
             }
         }
 
-        return false;
+        return null;
     }
 
     /**

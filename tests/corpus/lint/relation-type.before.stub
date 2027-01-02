@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use App\Models;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+class Post extends Model
+{
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    #[Deprecated]
+    final public function writer(): BelongsTo
+    {
+        return $this->belongsTo(Models\User::class, 'writer_id')->withDefault();
+    }
+
+    /** Who wrote it. */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * All of them.
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class)
+            ->where('hidden', false)
+            ->latest();
+    }
+
+    /**
+     * All of them.
+     *
+     * @see Comment
+     *
+     */
+    public function seen(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany The replies. */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(self::class);
+    }
+
+    /**
+     * @return HasMany<Comment>
+     */
+    public function old(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function through(): HasManyThrough
+    {
+        return $this->hasManyThrough(Comment::class, User::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withTimestamps()->withPivot('order');
+    }
+
+    public function taggings(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->using(Tagging::class);
+    }
+
+    public function morphed(): MorphToMany
+    {
+        return $this->morphedByMany(Tag::class, 'taggable');
+    }
+
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function image(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    {
+        return $this->morphOne(Image::class, 'imageable');
+    }
+
+    // The newest.
+    public function newest(): HasOne
+    {
+        return $this->hasOne(Comment::class)->latestOfMany();
+    }
+
+    /** @var int */
+    private int $x = 1;
+
+    public function afterProperty(): HasOne
+    {
+        return $this->hasOne(Comment::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function done(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<User, Post> */
+    public function other(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @phpstan-return BelongsTo<User, $this> */
+    public function tool(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo|User */
+    public function either(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // one
+    public function one(): HasOne
+    {
+        return $this->hasMany(Comment::class)->one();
+    }
+
+    // the contract
+    public function loose(): Relation
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    // unknown
+    public function unknown(): HasMany
+    {
+        return $this->hasMany($this->commentModel);
+    }
+
+    // text
+    public function text(): HasMany
+    {
+        return $this->hasMany('App\Models\Comment');
+    }
+
+    // late
+    public function late(): HasMany
+    {
+        return $this->hasMany(static::class);
+    }
+
+    // accessor
+    public function accessor(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->as('tagging');
+    }
+
+    // another
+    public function another(): HasMany
+    {
+        return $this->belongsTo(User::class)->first()->comments();
+    }
+
+    // named
+    public function named(): HasMany
+    {
+        return $this->hasMany(foreignKey: 'a', related: Comment::class);
+    }
+
+    // from elsewhere
+    public function elsewhere(): HasMany
+    {
+        return $this->user->hasMany(Comment::class);
+    }
+
+    // two
+    public function two(): HasMany
+    {
+        $relation = $this->hasMany(Comment::class);
+
+        return $relation;
+    }
+}

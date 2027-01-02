@@ -11,6 +11,7 @@ use Mago\Sdk\Syntax\SourceFile;
 use Mago\Sdk\Syntax\Trivia;
 use Mago\Sdk\Syntax\TriviaKind;
 
+use function count;
 use function ltrim;
 use function preg_match;
 use function strcasecmp;
@@ -74,6 +75,26 @@ final class ClassSyntaxHelper
         }
 
         return null;
+    }
+
+    /** The return type of a method, when it is a single class. */
+    public static function getReturnHint(Node $method, SourceFile $source): ?Node
+    {
+        $return = self::getChild($method, NodeKind::FunctionLikeReturnTypeHint, $source);
+        $hint = $return === null ? null : self::getChild($return, NodeKind::Hint, $source);
+
+        return $hint !== null && self::getChild($hint, NodeKind::Identifier, $source) !== null ? $hint : null;
+    }
+
+    /** What a method returns, when there is nothing else in it. */
+    public static function getOnlyReturn(Node $method, SourceFile $source): ?Node
+    {
+        $body = self::getChild($method, NodeKind::MethodBody, $source);
+        $block = $body === null ? null : self::getChild($body, NodeKind::Block, $source);
+        $statements = $block === null ? [] : $source->getChildren($block);
+        $return = count($statements) === 1 ? self::getChild($statements[0], NodeKind::Return, $source) : null;
+
+        return $return === null ? null : self::getChild($return, NodeKind::Expression, $source);
     }
 
     public static function getDocBlock(Node $node, SourceFile $source): ?Trivia
