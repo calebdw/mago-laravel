@@ -10,6 +10,8 @@ use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
 use SplFileInfo;
 
 use function array_key_exists;
+use function array_values;
+use function count;
 use function explode;
 use function file_get_contents;
 use function ksort;
@@ -74,6 +76,20 @@ final class SchemaDumpParser
             }
 
             $modelSchema->setConnection($connection);
+        }
+
+        $this->addDefaultConnection($modelSchema);
+    }
+
+    /**
+     * Without a `.env`, as in most pipelines, the default is Laravel's `sqlite`
+     * while the one dump there is comes from the database that is really used.
+     */
+    private function addDefaultConnection(ModelSchema $modelSchema): void
+    {
+        $default = $modelSchema->getDefaultConnection();
+        if (count($modelSchema->connections) === 1 && !array_key_exists($default, $modelSchema->connections)) {
+            $modelSchema->connections[$default] = array_values($modelSchema->connections)[0];
         }
     }
 
