@@ -14,13 +14,13 @@ use function str_contains;
 use function substr;
 
 /**
- * Allows a model to describe properties such as `$fillable` more precisely than
- * Laravel does.
+ * Allows you to describe properties such as `$fillable`, `$table` and `$listen`
+ * in another way than Laravel does.
  *
- * Mago wants the doc block types of a property to be identical, which even the
- * `list<string>` of Laravel's own application skeleton is not.
+ * Mago wants the doc block types of a property to be identical, which even those
+ * in the files that `php artisan make` creates are not.
  */
-final class ModelPropertyTypeFilter implements IssueFilterHook
+final class PropertyTypeFilter implements IssueFilterHook
 {
     public function getCodes(): array
     {
@@ -29,8 +29,8 @@ final class ModelPropertyTypeFilter implements IssueFilterHook
 
     public function filterIssue(IssueFilterContext $context): IssueFilterDecision
     {
-        $describesArray = false;
-        $declaredByModel = false;
+        $isFine = false;
+        $declaredByLaravel = false;
         foreach ($context->issue->annotations as $annotation) {
             if ($annotation->kind === AnnotationKind::Primary) {
                 $type = substr(
@@ -38,18 +38,21 @@ final class ModelPropertyTypeFilter implements IssueFilterHook
                     $annotation->span->start,
                     $annotation->span->end - $annotation->span->start,
                 );
-                $describesArray = preg_match('/^(?:(?:non-empty-)?(?:array|list)\b|[\w\\\\-]+\[\]$)/', $type) === 1;
+                $isFine =
+                    preg_match('/^(?:(?:non-empty-)?(?:array|list)\b|[\w\\\\-]+\[\]$|(?:class-)?string\b)/', $type)
+                    === 1;
 
                 continue;
             }
 
             $file = $annotation->file ?? '';
-            $declaredByModel =
-                $declaredByModel
-                || str_contains($file, 'Illuminate/Database/Eloquent/')
+            $declaredByLaravel =
+                $declaredByLaravel
+                || str_contains($file, 'laravel/framework/src/Illuminate/')
+                || str_contains($file, 'patches/laravel-')
                 || str_contains($file, '@mago-extension/');
         }
 
-        return $describesArray && $declaredByModel ? IssueFilterDecision::Remove : IssueFilterDecision::Keep;
+        return $isFine && $declaredByLaravel ? IssueFilterDecision::Remove : IssueFilterDecision::Keep;
     }
 }

@@ -9,7 +9,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\CollectionListFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\CustomTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\MagicStaticCallFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelCounterFilter;
-use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\PropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
@@ -322,7 +322,7 @@ final class LaravelPlugin implements Plugin
             new SourceReader((new ParserFactory())->createForNewestSupportedVersion()),
         )));
         $registry->registerIssueFilterHook(new ModelCounterFilter());
-        $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
+        $registry->registerIssueFilterHook(new PropertyTypeFilter());
         $registry->registerIssueFilterHook(new CollectionItemFilter());
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
