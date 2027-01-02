@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use App\Models\User;
+
+resolve(User::class);
+resolve(User::class, ['attributes' => []])->save();
+\resolve(\App\Models\User::class);
+app();
+app('cache');
+app($class);
+app(abstract: User::class);
+app()->make(User::class);
+app(...);
+$this->app(User::class);

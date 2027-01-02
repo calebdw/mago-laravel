@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Tests;
 
 use CalebDW\MagoLaravel\LaravelExtension;
+use CalebDW\MagoLaravel\Linter\LinterRules;
 use PHPUnit\Framework\TestCase;
+
+use function count;
 
 final class LaravelExtensionTest extends TestCase
 {
@@ -15,7 +18,7 @@ final class LaravelExtensionTest extends TestCase
 
         self::assertSame('calebdw/mago-laravel', $extension->identifier);
         self::assertSame('Mago Laravel', $extension->name);
-        self::assertCount(0, $extension->linterRules);
+        self::assertCount(count(LinterRules::all()), $extension->linterRules);
         self::assertCount(1, $extension->analyzerPlugins);
         self::assertNull($extension->workerReducer);
     }

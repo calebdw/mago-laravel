@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+
+Route::permanentRedirect('/here', '/there');
+Route::permanentRedirect('/here', '/there')->name('moved');
+\Route::permanentRedirect('/here', '/there', );
+Route::redirect('/here', '/there');
+Route::redirect('/here', '/there', 302);
+Route::redirect('/here', '/there', status: 301);
+Route::redirect('/here', '/there', /* forever */ 301);
+Other::redirect('/here', '/there', 301);

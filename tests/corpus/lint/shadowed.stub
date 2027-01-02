@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use function Corpus\Other\today;
+
+function blank(mixed $value): bool
+{
+    return $value === null;
+}
+
+now()->startOfDay();
+! blank($name);
+! \blank($name);

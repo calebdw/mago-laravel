@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel;
 
 use CalebDW\MagoLaravel\Analyzer\LaravelPlugin;
+use CalebDW\MagoLaravel\Linter\LinterRules;
 use CalebDW\MagoLaravel\Schema\Sql\SqlParserManager;
 use CalebDW\MagoLaravel\Support\Application;
 use Mago\Sdk\Extension;
@@ -39,6 +40,7 @@ final class LaravelExtension
             identifier: 'calebdw/mago-laravel',
             name: 'Mago Laravel',
             version: self::VERSION,
+            linterRules: LinterRules::all(),
             analyzerPlugins: [new LaravelPlugin(
                 new Application($basePath ?? (string) getcwd(), $bootstrapFile),
                 $migrationDirectories,

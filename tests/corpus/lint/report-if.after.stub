@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+function reports(bool $a, Throwable $exception): void
+{
+    report_if($a, 'Something is off.');
+
+    report_unless($a, 'Something is off.');
+
+    if ($a) {
+        report(new RuntimeException('Something is off.'));
+    }
+
+    if ($a) {
+        report($exception);
+    }
+
+    if ($a) {
+        abort(404);
+    }
+}

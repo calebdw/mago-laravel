@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+today();
+\today('UTC')->addDay();
+today()
+    ->addDay();
+today(tz: 'UTC');
+now()->startOfDay(...);
+now()->addDay()->startOfDay();
+now()->endOfDay();
+now() /* at midnight */ ->startOfDay();
+Other\now()->startOfDay();
+$now->startOfDay();

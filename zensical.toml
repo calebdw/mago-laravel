@@ -26,6 +26,7 @@ nav = [
   { "Reference" = [
     { "Configuration" = "reference/configuration.md" },
     { "Rules" = "reference/rules.md" },
+    { "Fixes" = "reference/fixes.md" },
   ]},
   { "About" = [
     { "What works today" = "about/status.md" },

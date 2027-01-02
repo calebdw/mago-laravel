@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use App\Models\User;
+use Symfony\Component\HttpFoundation\Response;
+
+function aborts(?User $user, bool $a, bool $b, string $message): void
+{
+    abort_if($user === null, 404);
+
+    abort_unless($a, 403, 'No');
+
+    abort_unless($a && $b, Response::HTTP_FORBIDDEN, 'No' . ' way', ['X-Reason' => E_ALL]);
+
+    abort_if(! $a && $b, 404);
+
+    abort_unless($user instanceof User, code: 404);
+
+    \abort_unless($found = User::query()->first(), 404, );
+
+    // Kept, as this is not in the way.
+    abort_if($a || $b, -1);
+
+    while ($a) {
+        abort_if($b, 500);
+    }
+
+    if ($a) {
+        abort(403, $message);
+    }
+
+    if ($a) {
+        abort(403, __('Nope'));
+    }
+
+    if ($a) {
+        // Nobody should know that this exists.
+        abort(404);
+    }
+
+    if ($a) {
+        abort(404);
+    } else {
+        $b = true;
+    }
+
+    if ($a) {
+        abort(404);
+    } elseif ($b) {
+        abort(403);
+    }
+
+    if ($a) {
+        $b = false;
+        abort(404);
+    }
+
+    if ($a) {
+        abort(...[404]);
+    }
+
+    if ($a):
+        abort(404);
+    endif;
+
+    if ($a) {
+        $b = abort(...);
+    }
+}

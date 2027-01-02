@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Support\Facades\Redirect;
+
+redirect()->back();
+redirect()->back(303)->withInput();
+redirect()
+    ->route('posts.show', ['post' => 1])
+    ->with('status', 'Saved');
+redirect()->route(route: 'home', status: 303);
+\redirect()->route(...['home']);
+Redirect::back();
+Redirect::route('home');
+\Redirect::route('home');
+redirect('/home')->route('posts');
+redirect()->route(...);
+redirect()->to('/home');
+redirect()->away('https://laravel.com');
+redirect() /* home */ ->route('home');
+$redirector->back();

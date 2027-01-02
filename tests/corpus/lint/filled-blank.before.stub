@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+! blank($name);
+!filled($name);
+if ($a && ! blank($name)) {
+}
+! blank(! filled($name));
+! \blank(value: $name);
+blank($name);
+! ! blank($name);
+! blank($name) instanceof Foo;
+! /* really */ blank($name);
+! $this->blank($name);
+! blank(...)($name);

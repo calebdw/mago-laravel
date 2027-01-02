@@ -66,6 +66,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$this` inside `Artisan::command()`
 - [Fixing what some rules report](../reference/rules.md#let-mago-fix-it), with
   `mago analyze --fix`
+- [Rewriting old code](../reference/fixes.md) to what Laravel has for it these days, with
+  `mago lint --fix`
 
 **Not yet:**
 

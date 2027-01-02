@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CalebDW\MagoLaravel\Linter;
+
+use CalebDW\MagoLaravel\Linter\Rules\ConditionalHelperRule;
+use CalebDW\MagoLaravel\Linter\Rules\FilledBlankRule;
+use CalebDW\MagoLaravel\Linter\Rules\PermanentRedirectRule;
+use CalebDW\MagoLaravel\Linter\Rules\RedirectHelperRule;
+use CalebDW\MagoLaravel\Linter\Rules\ResolveRule;
+use CalebDW\MagoLaravel\Linter\Rules\TodayRule;
+use Mago\Sdk\Linter\Rule;
+
+/**
+ * The rules for `mago lint`. They only look at the code, so none of them needs your application.
+ */
+final class LinterRules
+{
+    /** @return list<Rule> */
+    public static function all(): array
+    {
+        return [
+            new ConditionalHelperRule('abort'),
+            new ConditionalHelperRule('report'),
+            new FilledBlankRule(),
+            new PermanentRedirectRule(),
+            new RedirectHelperRule(),
+            new ResolveRule(),
+            new TodayRule(),
+        ];
+    }
+}
