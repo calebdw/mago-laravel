@@ -94,6 +94,20 @@ final class ModelPropertyHelper
             : new PropertyType($readable, $writable);
     }
 
+    /** What the database holds for a column, before any cast. */
+    public function getStored(string $class, string $property): ?Type
+    {
+        $model = $this->modelHelper->getModelInstance($class);
+        if ($model === null || !$this->modelSchema->hasModelColumn($model, $property)) {
+            return null;
+        }
+
+        $column = $this->modelSchema->getModelColumn($model, $property);
+        $type = $this->getColumnType($column, $column->readableType);
+
+        return $column->nullable ? TypeParser::nullable($type) : $type;
+    }
+
     private function getAttributeType(
         string $class,
         string $property,

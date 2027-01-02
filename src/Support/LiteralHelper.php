@@ -30,6 +30,35 @@ final class LiteralHelper
     }
 
     /**
+     * The keys in a list like `['title', 0]`, which may also be empty.
+     *
+     * @return list<string>|null Null when one of them is not known.
+     */
+    public static function getKeys(?Type $type): ?array
+    {
+        $list = $type->atomicTypes[0] ?? null;
+        if (
+            !$list instanceof KeyedArrayType && !$list instanceof ListType
+            || count($type->atomicTypes ?? []) !== 1
+            || !ArrayHelper::isSealed($list)
+        ) {
+            return null;
+        }
+
+        $keys = [];
+        foreach (ArrayHelper::getKnownItems($list) as $item) {
+            $key = $item->type->getLiteralString() ?? $item->type->getLiteralInt();
+            if ($item->optional || $key === null) {
+                return null;
+            }
+
+            $keys[] = (string) $key;
+        }
+
+        return $keys;
+    }
+
+    /**
      * The strings in a list like `['title', 'body']`.
      *
      * @return list<string>|null Null when one of them is not known.

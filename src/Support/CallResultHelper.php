@@ -10,6 +10,7 @@ use Mago\Sdk\Analyzer\Invocation;
 use Mago\Sdk\Analyzer\Metadata\FunctionLikeMetadata;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\AtomicType;
+use Mago\Sdk\Analyzer\Type\CallableType;
 use Mago\Sdk\Analyzer\Type\ClassLikeStringType;
 use Mago\Sdk\Analyzer\Type\ConditionalType;
 use Mago\Sdk\Analyzer\Type\GenericParameterType;
@@ -41,6 +42,14 @@ final class CallResultHelper
             $variables[$parameter->name] = $type;
 
             foreach ($argument === null ? [] : $parameter->type->type->atomicTypes ?? [] as $expected) {
+                $returned = $expected instanceof CallableType ? $expected->signature?->returnType : null;
+                foreach ($returned->atomicTypes ?? [] as $member) {
+                    $result = $member instanceof GenericParameterType ? self::getReturned($type) : null;
+                    if ($member instanceof GenericParameterType && $result !== null) {
+                        $templates[$member->name] = $result;
+                    }
+                }
+
                 $template = self::getTemplate($expected);
                 $given = $expected instanceof ScalarType ? self::getInstance($type) : $type;
                 if ($template !== null && $given !== null) {
@@ -86,6 +95,18 @@ final class CallResultHelper
         }
 
         return TypeParser::union(...$types);
+    }
+
+    /** What the closure in an argument returns. */
+    public static function getReturned(?Type $type): ?Type
+    {
+        foreach ($type->atomicTypes ?? [] as $atomicType) {
+            if ($atomicType instanceof CallableType) {
+                return $atomicType->signature?->returnType;
+            }
+        }
+
+        return null;
     }
 
     /** The template in `T` or `class-string<T>`. */

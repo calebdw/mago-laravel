@@ -25,6 +25,12 @@ Here's where things stand, so you can decide if it's ready for you.
 - The query inside `whereHas('posts', fn ($query) => ...)` and
   `with(['posts' => fn ($query) => ...])`
 - `pluck()`, `value()` and `config()`
+- What you read from a model by name, like `$post->getKey()` and `$post->getOriginal('title')`, and
+  `Post::query()->max('id')`
+- What collections make of their items: `sum('price')`, `groupBy('status')`, `keyBy('id')`,
+  `flatten()` and so on
+- `data_get()` and `Arr`: `Arr::get($data, 'user.name')`, `Arr::only()`, `Arr::pluck()`, `Arr::map()`
+- Facades that hand back what your closure returns, such as `DB::transaction()` and `Cache::remember()`
 - The closures you pass to joins, `whereExists()`, model events like `created()`,
   `$this->app->singleton()`, and `callAfterResolving()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`

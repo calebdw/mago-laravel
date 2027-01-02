@@ -15,9 +15,13 @@ use Illuminate\Http\Concerns\InteractsWithInput;
 use Illuminate\Mail\Mailer;
 use Illuminate\Pagination\AbstractCursorPaginator;
 use Illuminate\Pagination\AbstractPaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\DatabaseRule;
 
+$templates = "\n     * @template ";
+$keyed = 'TKey of array-key' . $templates . 'TValue';
+$mapped = $templates . 'TMapped';
 $query = '\Illuminate\Database\Query\Builder';
 $join = '\Illuminate\Database\Query\JoinClause';
 $app = '\Illuminate\Foundation\Application, array<array-key, mixed>';
@@ -89,6 +93,18 @@ return [
         ],
         ['callback' => 'static'],
     ),
+    Arr::class => [
+        'map' => ['@template' => $keyed . $mapped, 'array' => '=array<TKey, TValue>', 'callback' => '=(callable(TValue, TKey): TMapped)', '@return' => '($array is list<mixed> ? list<TMapped> : array<TKey, TMapped>)'],
+        'mapWithKeys' => ['@template' => $keyed . $templates . 'TMapWithKeysKey of array-key' . $templates . 'TMapWithKeysValue', 'array' => '=array<TKey, TValue>', 'callback' => '=(callable(TValue, TKey): array<TMapWithKeysKey, TMapWithKeysValue>)', '@return' => 'array<TMapWithKeysKey, TMapWithKeysValue>'],
+        'mapSpread' => ['@template' => 'TKey of array-key' . $mapped, 'array' => '=array<TKey, array<array-key, mixed>>', 'callback' => '=(callable(mixed...): TMapped)', '@return' => 'array<TKey, TMapped>'],
+        'keyBy' => ['@template' => 'TValue', 'array' => '=iterable<mixed, TValue>', 'keyBy' => '=(callable(TValue, array-key): mixed)|array<array-key, mixed>|string'],
+        'pluck' => ['@template' => 'TValue', 'array' => '=iterable<mixed, TValue>', 'value' => '=(\Closure(TValue): mixed)|array<array-key, mixed>|string|int|null', 'key' => '=(\Closure(TValue): mixed)|array<array-key, mixed>|string|null'],
+        ...array_fill_keys(['where', 'reject'], ['@template' => $keyed, 'array' => '=array<TKey, TValue>', 'callback' => '=(callable(TValue, TKey): bool)', '@return' => 'array<TKey, TValue>']),
+        'sort' => ['@template' => $keyed, 'array' => '=array<TKey, TValue>', '@return' => 'array<TKey, TValue>'],
+        'sortDesc' => ['@template' => $keyed, 'array' => '=array<TKey, TValue>', '@return' => 'array<TKey, TValue>'],
+        'shuffle' => ['@template' => 'TValue', 'array' => '=array<array-key, TValue>', '@return' => 'list<TValue>'],
+        'take' => ['@template' => $keyed, 'array' => '=array<TKey, TValue>', '@return' => 'array<TKey, TValue>'],
+    ],
     // Mago does not read `@phpstan-this-out` from a patch, and the items are only known to change by it.
     AbstractPaginator::class => ['through' => ['@return' => 'static<TKey, TMapValue>']],
     AbstractCursorPaginator::class => ['through' => ['@return' => 'static<TKey, TMapValue>']],

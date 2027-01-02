@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
+use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Enumerable;
@@ -23,7 +23,6 @@ use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\ScalarType;
 use Mago\Sdk\Analyzer\Type\ScalarTypeKind;
 
-use function count;
 use function end;
 use function explode;
 use function is_a;
@@ -71,7 +70,7 @@ final class PluckProvider implements MethodReturnTypeProvider
         }
 
         $isCollection = is_a($receiver->name, Enumerable::class, allow_string: true);
-        $row = $isCollection ? $this->getItem($receiver) : $this->getModel($receiver, $context);
+        $row = $isCollection ? ArrayHelper::getItem($receiver) : $this->getModel($receiver, $context);
         if ($row === null) {
             return null;
         }
@@ -82,7 +81,15 @@ final class PluckProvider implements MethodReturnTypeProvider
             $value = $this->withoutTable($value);
         }
 
-        $type = $value === null ? null : $this->columns->getType($row, $value, $context->codebase);
+        $type = match (true) {
+            $value !== null => $this->columns->getType($row, $value, $context->codebase),
+            $isCollection => $this->columns->getSelected(
+                $row,
+                $invocation->getArgument(0, '$value', 'value'),
+                $context->codebase,
+            ),
+            default => null,
+        };
         if ($type === null) {
             return null;
         }
@@ -92,17 +99,18 @@ final class PluckProvider implements MethodReturnTypeProvider
         }
 
         $key = Type::int();
-        if ($invocation->getArgument(1, '$key', 'key') !== null) {
+        $keyed = $invocation->getArgument(1, '$key', 'key');
+        if ($keyed !== null) {
             $column = $this->getArgument($invocation, 1, 'key');
-            if ($column === null) {
+            if ($column === null && !$isCollection) {
                 return null;
             }
 
-            $key = $this->columns->getKeyType($this->columns->getType(
-                $row,
-                $isCollection ? $column : $this->withoutTable($column),
-                $context->codebase,
-            ));
+            $key = $this->columns->getKeyType(
+                $column === null || $isCollection
+                    ? $this->columns->getSelected($row, $keyed, $context->codebase)
+                    : $this->columns->getType($row, $this->withoutTable($column), $context->codebase),
+            );
             $key = $isCollection ? $key : self::widen($key);
         }
 
@@ -141,18 +149,6 @@ final class PluckProvider implements MethodReturnTypeProvider
         $segments = explode('.', $column);
 
         return end($segments);
-    }
-
-    /** Collections of the application may order their templates differently. */
-    private function getItem(NamedObjectType $collection): ?Type
-    {
-        return match ($collection->name) {
-            Collection::class, EloquentCollection::class, LazyCollection::class => $collection->parameters[1] ?? null,
-            default => is_a($collection->name, EloquentCollection::class, allow_string: true)
-                && count($collection->parameters ?? []) === 2
-                    ? $collection->parameters[1] ?? null
-                    : null,
-        };
     }
 
     private function getModel(NamedObjectType $receiver, ReturnTypeProviderContext $context): ?Type

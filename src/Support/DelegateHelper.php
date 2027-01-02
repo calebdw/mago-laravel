@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Support;
 
 use Faker\Generator;
+use Illuminate\Cache\CacheManager;
+use Illuminate\Database\DatabaseManager;
+use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Log\LogManager;
+use Illuminate\Mail\MailManager;
+use Illuminate\Queue\QueueManager;
+use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Manager;
 use Illuminate\Support\MultipleInstanceManager;
@@ -21,6 +28,7 @@ use function in_array;
 use function interface_exists;
 use function is_a;
 use function is_object;
+use function str_ends_with;
 use function str_starts_with;
 
 /**
@@ -88,7 +96,7 @@ final class DelegateHelper
                     $this->application->boot()->make($class)->instance(),
                 ],
                 is_a($class, Generator::class, allow_string: true) => $this->getFaker()->getProviders(),
-                default => [],
+                default => $this->getDefaults($class),
             };
         } catch (Throwable) {
             return [];
@@ -105,6 +113,33 @@ final class DelegateHelper
         }
 
         return $classes;
+    }
+
+    /**
+     * What the managers that do not extend `Manager` call by default.
+     *
+     * @param class-string $class
+     *
+     * @return list<mixed>
+     */
+    private function getDefaults(string $class): array
+    {
+        if (!str_starts_with($class, 'Illuminate\\') || !str_ends_with($class, 'Manager')) {
+            return [];
+        }
+
+        $manager = $this->application->boot()->make($class);
+
+        return match (true) {
+            $manager instanceof CacheManager => [$manager->store()],
+            $manager instanceof DatabaseManager => [$manager->connection()],
+            $manager instanceof FilesystemManager => [$manager->disk()],
+            $manager instanceof LogManager => [$manager->driver()],
+            $manager instanceof MailManager => [$manager->mailer()],
+            $manager instanceof QueueManager => [$manager->connection()],
+            $manager instanceof RedisManager => [$manager->connection()],
+            default => [],
+        };
     }
 
     private function getFaker(): Generator

@@ -410,7 +410,6 @@ class BelongsToMany extends \Illuminate\Database\Eloquent\Relations\Relation
     /**
      * Save an array of new models and attach them to the parent model.
      *
-     * @template TContainer of \Illuminate\Support\Collection<array-key, TRelatedModel>|array<array-key, TRelatedModel>
      *
      * @template TContainer of iterable<mixed, TRelatedModel>
      * @param  TContainer  $models
@@ -423,7 +422,6 @@ class BelongsToMany extends \Illuminate\Database\Eloquent\Relations\Relation
     /**
      * Save an array of new models without raising any events and attach them to the parent model.
      *
-     * @template TContainer of \Illuminate\Support\Collection<array-key, TRelatedModel>|array<array-key, TRelatedModel>
      *
      * @template TContainer of iterable<mixed, TRelatedModel>
      * @param  TContainer  $models

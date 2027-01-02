@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus;
+
+use App\Models\Post;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+function facadeClosures(): void
+{
+    \Mago\confirm(DB::transaction(static fn(): string => 'x'), "string('x')");
+    \Mago\confirm(Cache::remember('key', 60, static fn(): ?Post => Post::query()->first()), 'App\Models\Post|null');
+}
+
+function attributes(Post $post): void
+{
+    \Mago\confirm($post->getKey(), 'non-negative-int');
+    \Mago\confirm($post->getRouteKey(), 'non-negative-int');
+    \Mago\confirm($post->getAttribute('title'), 'string');
+    \Mago\confirm($post->getOriginal('title'), 'string');
+    \Mago\confirm($post->getOriginal('user'), 'mixed');
+    \Mago\confirm(Post::query()->max('id'), 'non-negative-int|null');
+    \Mago\confirm(Post::query()->min('posts.title'), 'null|string');
+}
+
+/**
+ * @param Collection<int, array{name: string, age: int, height: float|null}> $rows
+ * @param Collection<int, Collection<int, Post>> $nested
+ */
+function collectionResults(Collection $rows, Collection $nested): void
+{
+    \Mago\confirm($rows->sum('age'), 'int');
+    \Mago\confirm($rows->sum('height'), 'float|int');
+    \Mago\confirm($rows->sum(static fn(array $row): int => $row['age']), 'int');
+    \Mago\confirm($rows->max('name'), 'null|string');
+    \Mago\confirm($rows->value('name'), 'null|string');
+    \Mago\confirm($rows->value('name', 1), 'int(1)|string');
+    \Mago\confirm($rows->countBy('name'), 'Illuminate\Support\Collection<string, int>');
+    \Mago\confirm(
+        $rows->select('name')->first(),
+        "array{'name': string}|null",
+    );
+    \Mago\confirm(
+        $rows->keyBy('name'),
+        "Illuminate\Support\Collection<string, array{'age': int, 'height': float|null, 'name': string}>",
+    );
+    \Mago\confirm($rows->groupBy('name')->keys()->first(), 'null|string');
+    \Mago\confirm($rows->groupBy(['name', 'age'])->first()?->keys()->first(), 'int|null');
+    \Mago\confirm($nested->collapse(), 'Illuminate\Support\Collection<int, App\Models\Post>');
+    \Mago\confirm($nested->flatten(), 'Illuminate\Support\Collection<int, App\Models\Post>');
+}
+
+/**
+ * @param array{user: array{name: string, age?: int}, tags: list<string>} $data
+ * @param list<Post> $posts
+ */
+function arrays(array $data, array $posts, string $unknown): void
+{
+    \Mago\confirm(Arr::get($data, 'user.name'), 'string');
+    \Mago\confirm(Arr::get($data, 'user.age'), 'int|null');
+    \Mago\confirm(Arr::get($data, 'user.age', static fn(): string => 'x'), "int|string('x')");
+    \Mago\confirm(Arr::get($data, $unknown), 'mixed');
+    \Mago\confirm(Arr::only($data, ['tags']), "array{'tags': list<string>}");
+    \Mago\confirm(Arr::except($data, 'user'), "array{'tags': list<string>}");
+    \Mago\confirm(Arr::pluck($posts, 'title'), 'list<string>');
+    \Mago\confirm(Arr::pluck($posts, 'title', 'id'), 'array<non-negative-int, string>');
+    \Mago\confirm(Arr::keyBy($posts, 'title'), 'array<string, App\Models\Post>');
+    \Mago\confirm(Arr::map($posts, static fn(Post $post): string => $post->title), 'list<string>');
+    \Mago\confirm(data_get($data, 'user.name'), 'string');
+    \Mago\confirm(data_get($posts, '*.title'), 'list<string>');
+}

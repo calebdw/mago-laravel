@@ -38,6 +38,7 @@ final class CollectionItemFilter implements IssueFilterHook
         '/(?<![\w\\\\-])(?:(?:truthy|non-empty|lowercase|uppercase|numeric|non-decimal-int|literal)-)+string(?![\w\\\\-])/' => 'string',
         '/(?<![\w\\\\-])(?:int\(-?\d+\)|(?:positive|negative|non-negative|non-positive)-int)(?![\w\\\\-])/' => 'int',
         '/(?<![\w\\\\-])float\(-?[\d.]+\)/' => 'float',
+        '/(?<![\w-])finite-float(?![\w-])/' => 'float',
         '/(?<![\w\\\\-])(?:true|false)(?![\w\\\\-])/' => 'bool',
     ];
 

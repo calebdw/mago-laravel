@@ -235,6 +235,8 @@ $visitor = new class extends NodeVisitorAbstract {
             $doc = $method->getDocComment()?->getText() ?? '';
             foreach ($parameters as $parameter => $types) {
                 if ($parameter === '@template') {
+                    preg_match_all('/(?:^|@template )(\w+)/', $types, $names);
+                    $doc = (string) preg_replace('/\n\h*\* @template (?:' . implode('|', $names[1]) . ')\b.*/', '', $doc);
                     $doc = (string) preg_replace('/\n(?=\h*\* @param)/', "\n     * @template {$types}\n", $doc, limit: 1);
 
                     continue;

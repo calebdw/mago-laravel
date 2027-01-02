@@ -19,8 +19,8 @@ function collectionProxies(Collection $users): void
     \Mago\confirm($users->reject->email->first(), 'App\Models\User|null');
     \Mago\confirm($users->flatMap->posts, 'Illuminate\Support\Collection<array-key, App\Models\Post>');
     \Mago\confirm($users->flatMap->posts(), 'Illuminate\Support\Collection<array-key, App\Models\Post>');
-    \Mago\confirm($users->keyBy->email, 'Illuminate\Database\Eloquent\Collection<array-key, App\Models\User>');
-    \Mago\confirm($users->groupBy->email, 'Illuminate\Database\Eloquent\Collection<array-key, Illuminate\Database\Eloquent\Collection<int, App\Models\User>>');
+    \Mago\confirm($users->keyBy->email, 'Illuminate\Database\Eloquent\Collection<string, App\Models\User>');
+    \Mago\confirm($users->groupBy->email, 'Illuminate\Database\Eloquent\Collection<string, Illuminate\Database\Eloquent\Collection<int, App\Models\User>>');
     \Mago\confirm($users->contains->email, 'bool');
     \Mago\confirm($users->sum->id, 'int');
     \Mago\confirm($users->max->id, 'non-negative-int');
