@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Corpus;
 
+use App\Models\Article;
+use App\Models\Comment;
+use App\Models\PostBuilder;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /** @param Collection<int, User> $users */
 function eagerLoading(User $user, Collection $users): void
@@ -28,4 +34,33 @@ function eagerLoading(User $user, Collection $users): void
     // @mago-expect analysis:laravel/eloquent/laravel-relation-existence
     User::query()->with(['unknown' => static fn($query) => \Mago\confirm($query, 'mixed')]);
     $user->load('posts', 'invoices');
+}
+
+function relation_queries(User $user): void
+{
+    User::query()->whereHas('articles', static function (Builder $query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Article>');
+        \Mago\confirm($query->popular(2)->averageLikes(), 'float');
+    });
+    User::query()->whereHas('articles', static function (PostBuilder $query): void {
+        \Mago\confirm($query, 'App\Models\PostBuilder<App\Models\Article>');
+    });
+    User::query()->whereHas($user->articles(), static function (Builder $query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Article>');
+    });
+    User::query()->withWhereHas('articles:id,title', static function (Builder|HasMany $query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Article>|Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Article, App\Models\User>');
+    });
+    User::query()->with('articles', static function (Relation $query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Relations\Relation<App\Models\Article, App\Models\User, mixed>');
+    });
+    User::query()->with(['articles' => static function (Relation $query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Relations\Relation<App\Models\Article, App\Models\User, mixed>');
+    }]);
+    Comment::query()->whereHasMorph('commentable', Article::class, static function (PostBuilder $query): void {
+        $query->popular(2);
+    });
+    Comment::query()->whereHasMorph('commentable', '*', static function (Builder $query, string $type): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<Illuminate\Database\Eloquent\Model>');
+    });
 }

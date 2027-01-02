@@ -23,7 +23,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - Scopes, soft deletes, and your own builders and collections
 - Calls like `whereEmail()`, including whether that column exists
 - The query inside `whereHas('posts', fn ($query) => ...)` and
-  `with(['posts' => fn ($query) => ...])`
+  `with(['posts' => fn ($query) => ...])`, also when you write `Builder $query` and the model has
+  its own builder, and in `withWhereHas()` and `whereHasMorph()`
 - `pluck()`, `value()` and `config()`
 - What you read from a model by name, like `$post->getKey()` and `$post->getOriginal('title')`, and
   `Post::query()->max('id')`

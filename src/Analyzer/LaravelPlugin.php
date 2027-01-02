@@ -122,6 +122,7 @@ use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\ModelResourceHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
+use CalebDW\MagoLaravel\Support\RelationQueryHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
@@ -222,12 +223,12 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new PivotProvider());
-        $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $builderHelper, $relations));
+        $queries = new RelationQueryHelper($builderHelper, $relations);
+        $registry->registerMethodReturnTypeProvider(new RelationClosureProvider($calls, $queries));
         $registry->registerMethodReturnTypeProvider(
             new EagerLoadProvider(
                 new LoadedModelHelper($calls),
-                $builderHelper,
-                $relations,
+                $queries,
                 new ClosureKeyReader((new ParserFactory())->createForNewestSupportedVersion()),
             ),
         );

@@ -6,10 +6,10 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ClosureKeyReader;
+use CalebDW\MagoLaravel\Support\ClosureSignatureHelper;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
-use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
-use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use CalebDW\MagoLaravel\Support\RelationNameHelper;
+use CalebDW\MagoLaravel\Support\RelationQueryHelper;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\CallableSignatureOverride;
 use Mago\Sdk\Analyzer\CallableSignatureProvider;
 use Mago\Sdk\Analyzer\CallableSignatureProviderContext;
-use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\EffectiveCallableSignature;
 use Mago\Sdk\Analyzer\Metadata\MetadataFlags;
 use Mago\Sdk\Analyzer\Metadata\ParameterMetadata;
@@ -30,16 +29,14 @@ use Mago\Sdk\Analyzer\Type\ArrayItem;
 use Mago\Sdk\Analyzer\Type\ArrayKey;
 use Mago\Sdk\Analyzer\Type\ArrayKeyKind;
 use Mago\Sdk\Analyzer\Type\CallableParameter;
-use Mago\Sdk\Analyzer\Type\CallableSignature;
-use Mago\Sdk\Analyzer\Type\CallableType;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
 use function array_keys;
 use function array_map;
-use function in_array;
 use function is_array;
 use function preg_match;
+use function substr;
 
 /**
  * Types the closures in `with(['posts' => fn ($query) => ...])`, `load()` and `withCount()`.
@@ -67,10 +64,11 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
         'loadExists',
     ];
 
+    private const NAME = '/^([\'"])[\w.:, ]+\1$/';
+
     public function __construct(
         private readonly LoadedModelHelper $models,
-        private readonly ModelBuilderHelper $builders,
-        private readonly ModelRelationHelper $relations,
+        private readonly RelationQueryHelper $queries,
         private readonly ClosureKeyReader $closures,
     ) {}
 
@@ -90,9 +88,14 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
     {
         $invocation = $context->invocation;
         $codebase = $context->codebase;
-        $closures = $this->closures->read($invocation->getArgument(0, 'relations', 'relation')->expression ?? '');
+        $expression = $invocation->getArgument(0, 'relations', 'relation')->expression ?? '';
+        $closures = $this->closures->read($expression);
+        $name = preg_match(self::NAME, $expression) === 1 ? substr($expression, offset: 1, length: -1) : null;
+        $callback = $name !== null && ClosureSignatureHelper::isClosure($invocation, 1, 'callback')
+            ? $invocation->getArgument(1, '$callback', 'callback')->expression ?? null
+            : null;
         $receiver = $invocation->receiverType->atomicTypes[0] ?? null;
-        if ($closures === [] || !$receiver instanceof NamedObjectType) {
+        if ($closures === [] && $callback === null || !$receiver instanceof NamedObjectType) {
             return null;
         }
 
@@ -104,17 +107,24 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
 
         // Eager loading passes the relation itself, and counting a query for the related model.
         $isLoaded = preg_match('/^(?:with|load)(?:only|missing)?$/', $invocation->name) === 1;
-        $relations = $this->describe($closures, fn(string $path): ?Type => $isLoaded
-            ? $this->relations->getRelation($model, $path, $codebase)
-            : $this->getQuery($model, $path, $codebase));
+        $getQuery = fn(string $path, string $closure): ?Type => $isLoaded
+            ? $this->queries->getRelation($model, $path, RelationQueryHelper::readHint($closure), $codebase)
+            : $this->queries->getBuilder($model, $path, RelationQueryHelper::readHint($closure), $codebase);
+        $relations = $closures === [] ? null : $this->describe($closures, $getQuery);
+        $callback =
+            $name === null || $callback === null
+                ? null
+                : self::getClosure($getQuery(RelationNameHelper::clean($name), $callback));
 
         return new EffectiveCallableSignature(
             array_map(
                 static fn(ParameterMetadata $parameter): CallableParameter => new CallableParameter(
                     $parameter->name,
-                    in_array($parameter->name, ['$relations', '$relation'], strict: true)
-                        ? $relations
-                        : $parameter->type?->type,
+                    match ($parameter->name) {
+                        '$relations', '$relation' => $relations,
+                        '$callback' => $callback,
+                        default => null,
+                    } ?? $parameter->type?->type,
                     hasDefault: $parameter->flags->contains(MetadataFlags::HAS_DEFAULT),
                 ),
                 $method->parameters,
@@ -128,16 +138,9 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
         return null;
     }
 
-    private function getQuery(NamedObjectType $model, string $path, Codebase $codebase): ?Type
-    {
-        $related = $this->relations->getRelated($model, $path, $codebase);
-
-        return $related === null ? null : $this->builders->getBuilderType($related, $codebase);
-    }
-
     /**
      * @param array<array-key, mixed> $closures
-     * @param Closure(string): ?Type $getQuery
+     * @param Closure(string, string): ?Type $getQuery
      */
     private function describe(array $closures, Closure $getQuery, string $prefix = ''): Type
     {
@@ -149,7 +152,7 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
                 optional: true,
                 type: is_array($closures[$name])
                     ? $this->describe($closures[$name], $getQuery, $path . '.')
-                    : $this->getClosure($getQuery($path)),
+                    : self::getClosure($getQuery($path, (string) $closures[$name])),
             );
         }
 
@@ -158,21 +161,8 @@ final class EagerLoadProvider implements CallableSignatureOverride, CallableSign
         );
     }
 
-    private function getClosure(?Type $query): Type
+    private static function getClosure(?Type $query): Type
     {
-        if ($query === null) {
-            return Type::mixed();
-        }
-
-        $signature = new CallableSignature(
-            pure: false,
-            closure: true,
-            parameters: [new CallableParameter('$query', $query)],
-            returnType: Type::mixed(),
-            source: null,
-            constraints: [],
-        );
-
-        return Type::fromAtomic(new CallableType($signature, alias: null));
+        return $query === null ? Type::mixed() : RelationQueryHelper::createClosure($query);
     }
 }

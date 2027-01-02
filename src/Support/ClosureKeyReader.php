@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Parser;
 
 use function preg_match;
+use function substr;
 
 /**
  * Finds the closures in the source of an array, like the one passed to `with()`.
@@ -23,24 +24,25 @@ final class ClosureKeyReader
         private readonly Parser $parser,
     ) {}
 
-    /** @return array<string, mixed> True for a closure, and an array like this one for an array with closures. */
+    /** @return array<string, mixed> The source of a closure, and an array like this one for an array with closures. */
     public function read(string $source): array
     {
         if (preg_match('/^(?:\[|array\b).*\b(?:fn|function)\b/is', $source) !== 1) {
             return [];
         }
 
-        $statement = $this->parser->parse('<?php ' . $source . ';', new Collecting())[0] ?? null;
+        $code = '<?php ' . $source . ';';
+        $statement = $this->parser->parse($code, new Collecting())[0] ?? null;
 
         return (
             $statement instanceof Expression && $statement->expr instanceof Array_
-                ? $this->readArray($statement->expr)
+                ? $this->readArray($statement->expr, $code)
                 : []
         );
     }
 
     /** @return array<string, mixed> */
-    private function readArray(Array_ $array): array
+    private function readArray(Array_ $array, string $code): array
     {
         $closures = [];
         foreach ($array->items as $item) {
@@ -49,8 +51,12 @@ final class ClosureKeyReader
             }
 
             $value = match (true) {
-                $item->value instanceof Closure, $item->value instanceof ArrowFunction => true,
-                $item->value instanceof Array_ => $this->readArray($item->value),
+                $item->value instanceof Closure, $item->value instanceof ArrowFunction => substr(
+                    $code,
+                    $item->value->getStartFilePos(),
+                    $item->value->getEndFilePos() - $item->value->getStartFilePos() + 1,
+                ),
+                $item->value instanceof Array_ => $this->readArray($item->value, $code),
                 default => [],
             };
             if ($value !== []) {

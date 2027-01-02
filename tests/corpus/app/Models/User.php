@@ -27,6 +27,12 @@ class User extends Authenticatable
         return $this->hasMany(Invoice::class);
     }
 
+    /** @return HasMany<Article, $this> */
+    public function articles(): HasMany
+    {
+        return $this->hasMany(Article::class);
+    }
+
     /** @return HasOne<Post, $this> */
     public function latestPost(): HasOne
     {
