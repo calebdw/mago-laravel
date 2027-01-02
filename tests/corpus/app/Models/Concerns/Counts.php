@@ -16,6 +16,11 @@ trait Counts
         return $this->hasMany(Comment::class);
     }
 
+    public function recentlyCounted(): HasMany
+    {
+        return $this->counted()->where('id', 1);
+    }
+
     public function count(): string
     {
         $this->getKey();

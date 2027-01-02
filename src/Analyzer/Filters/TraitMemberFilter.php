@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Filters;
 
 use CalebDW\MagoLaravel\Support\TraitMemberHelper;
+use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\IssueFilterContext;
 use Mago\Sdk\Analyzer\IssueFilterDecision;
@@ -31,6 +32,7 @@ final class TraitMemberFilter implements IssueFilterHook
     public function getCodes(): array
     {
         return [
+            'invalid-return-statement',
             'invalid-template-parameter',
             'missing-magic-method',
             'never-return',
@@ -46,6 +48,7 @@ final class TraitMemberFilter implements IssueFilterHook
         $issue = $context->issue;
         $codebase = $context->codebase;
         $isKnown = match ($issue->code) {
+            'invalid-return-statement' => $this->isRelationKnown($issue, $codebase),
             'invalid-template-parameter' => $this->isBoundKnown($issue, $codebase),
             'missing-magic-method' => $this->isMagicKnown($issue, $codebase),
             'never-return', 'no-value', 'non-existent-class-constant' => $this->isConstantKnown($context),
@@ -101,6 +104,22 @@ final class TraitMemberFilter implements IssueFilterHook
             && $codebase->traitExists($matches[1])
             && (class_exists($matches[2]) || interface_exists($matches[2]))
             && $this->members->extends($matches[1], $matches[2], $codebase)
+        );
+    }
+
+    /** A relation of `$this`, returned as a plain `HasMany`, which is one of any model. */
+    private function isRelationKnown(ReportedIssue $issue, Codebase $codebase): bool
+    {
+        $matches = [];
+
+        return (
+            preg_match(
+                '/expected `([\w\\\\]+)<Illuminate\\\\Database\\\\Eloquent\\\\Model, Illuminate\\\\Database\\\\Eloquent\\\\Model\b.*, but found `\1<.*?, ([\w\\\\]+)&static/',
+                $issue->message,
+                $matches,
+            ) === 1
+            && $codebase->traitExists($matches[2])
+            && $this->members->extends($matches[2], Model::class, $codebase)
         );
     }
 
