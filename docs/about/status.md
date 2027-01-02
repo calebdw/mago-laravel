@@ -34,7 +34,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - The closures you pass to joins, `whereExists()`, model events like `created()`,
   `$this->app->singleton()`, and `callAfterResolving()`
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
-- Your own pivot classes
+- Your own pivot classes, also under another name, such as `->as('subscription')`
 - [Validated data](../guide/validation.md), from form requests,
   `$request->validate([...])` and `Validator::make()`
 - `$request->title` after `$request->validate(['title' => 'required|string'])`

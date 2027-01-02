@@ -66,6 +66,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ModelResourceProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\NovaActionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\PivotResultProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
@@ -176,7 +177,8 @@ final class LaravelPlugin implements Plugin
         $registry->registerInitializationHook(new AddStubs($this->application, $this->forwardModelCalls));
         $dynamicRelations = new DynamicRelationHelper($modelHelper);
         $registry->registerMethodReturnTypeProvider(new DynamicRelationProvider($dynamicRelations));
-        $relations = new ModelRelationHelper(new RelationResultHelper($builderHelper), $dynamicRelations);
+        $results = new RelationResultHelper($builderHelper);
+        $relations = new ModelRelationHelper($results, $dynamicRelations);
         $schema = $this->createSchema($modelHelper);
         $propertyHelper = new ModelPropertyHelper($modelHelper, $schema, new ModelCastHelper());
         $properties = new ModelPropertyResolver($propertyHelper, $relations);
@@ -223,6 +225,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FacadeCallProvider($delegates));
         $registry->registerMethodReturnTypeProvider(new ModelAttributeProvider($columns, $modelHelper));
         $registry->registerMethodReturnTypeProvider(new ModelAggregateProvider($calls, $propertyHelper));
+        $registry->registerMethodReturnTypeProvider(new PivotResultProvider($results, $builderHelper));
         $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new PivotProvider());
@@ -238,11 +241,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryProvider($factories));
         $registry->registerMethodReturnTypeProvider(new FactoryCallProvider());
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
-        $resources = new ResourceHelper($extends);
-        $registry->registerMethodReturnTypeProvider(new ModelArrayProvider($columns, $resources));
-        $registry->registerMethodReturnTypeProvider(new ModelResourceProvider(new ModelResourceHelper($modelHelper)));
-        $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $resources));
-        $registry->registerMethodReturnTypeProvider(new ResourceClosureProvider($resources, $properties));
+        $this->registerResources($registry, $columns, $modelHelper, $properties, new ResourceHelper($extends));
         $registry->registerMethodReturnTypeProvider(new OneOfManyProvider($builderHelper));
 
         $registry->registerMethodReturnTypeProvider(
@@ -265,6 +264,19 @@ final class LaravelPlugin implements Plugin
             $propertyHelper,
             $relations,
         );
+    }
+
+    private function registerResources(
+        PluginRegistry $registry,
+        ColumnHelper $columns,
+        ModelHelper $modelHelper,
+        ModelPropertyResolver $properties,
+        ResourceHelper $resources,
+    ): void {
+        $registry->registerMethodReturnTypeProvider(new ModelArrayProvider($columns, $resources));
+        $registry->registerMethodReturnTypeProvider(new ModelResourceProvider(new ModelResourceHelper($modelHelper)));
+        $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $resources));
+        $registry->registerMethodReturnTypeProvider(new ResourceClosureProvider($resources, $properties));
     }
 
     private function registerModelRules(

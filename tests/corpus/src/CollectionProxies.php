@@ -68,3 +68,16 @@ function other_items(): \Illuminate\Support\Collection
     // @mago-expect analysis:invalid-return-statement
     return collect([1, 'sent']);
 }
+
+function named_pivots(Tag $tag): void
+{
+    \Mago\confirm($tag->pages, 'App\Models\PostCollection<int, App\Models\Post&object{placement: App\Models\Follow}>');
+    \Mago\confirm($tag->pages()->get(), 'App\Models\PostCollection<int, App\Models\Post&object{placement: App\Models\Follow}>');
+    \Mago\confirm($tag->pages()->firstOrFail()->placement, 'App\Models\Follow');
+    \Mago\confirm($tag->pages()->where('id', 1)->first()?->placement, 'App\Models\Follow|null');
+    \Mago\confirm($tag->pages()->findOrFail(1)->placement, 'App\Models\Follow');
+    \Mago\confirm($tag->pages()->find([1]), 'App\Models\PostCollection<int, App\Models\Post&object{placement: App\Models\Follow}>');
+    \Mago\confirm($tag->pages()->findOr(1, static fn(): int => 5), '(App\Models\Post&object{placement: App\Models\Follow})|int(5)');
+    \Mago\confirm($tag->pages()->paginate()->items(), 'array<int, App\Models\Post&object{placement: App\Models\Follow}>');
+    \Mago\confirm($tag->belongsToMany(Tag::class)->as('link')->firstOrFail()->link, 'Illuminate\Database\Eloquent\Relations\Pivot');
+}

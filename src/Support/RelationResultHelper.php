@@ -23,6 +23,7 @@ use Mago\Sdk\Analyzer\Type\ObjectShapeType;
 use ReflectionClass;
 
 use function array_key_exists;
+use function count;
 use function is_a;
 use function is_subclass_of;
 use function rescue;
@@ -95,7 +96,24 @@ final class RelationResultHelper
         );
     }
 
-    /** Only a pivot of the application's own, as every model is taken to have a plain one. */
+    /**
+     * The model of a relation with its pivot, as in `User&object{pivot: Membership}`.
+     *
+     * @return NamedObjectType|null Null for a plain `pivot`, as every model is taken to have one.
+     */
+    public function getPivotModel(NamedObjectType $relation): ?NamedObjectType
+    {
+        $models = $relation->parameters[0]->atomicTypes ?? [];
+        $model = count($models) === 1 ? $models[0] : null;
+        if (!$model instanceof NamedObjectType || !is_a($model->name, Model::class, allow_string: true)) {
+            return null;
+        }
+
+        $withPivot = $this->addPivot($model, $relation);
+
+        return $withPivot === $model ? null : $withPivot;
+    }
+
     private function addPivot(NamedObjectType $model, NamedObjectType $relation): NamedObjectType
     {
         $pivot = $relation->parameters[2] ?? null;
@@ -104,12 +122,15 @@ final class RelationResultHelper
             $pivot === null
             || !is_a($relation->name, BelongsToMany::class, allow_string: true)
             || !$class instanceof NamedObjectType
-            || $class->name === Pivot::class
         ) {
             return $model;
         }
 
-        $accessor = ($relation->parameters[3] ?? null)?->getLiteralString() ?? 'pivot';
+        $name = $relation->parameters[3] ?? null;
+        $accessor = $name === null ? 'pivot' : $name->getLiteralString();
+        if ($accessor === null || $accessor === 'pivot' && $class->name === Pivot::class) {
+            return $model;
+        }
 
         return new NamedObjectType(
             $model->name,

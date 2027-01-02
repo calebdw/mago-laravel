@@ -34,6 +34,12 @@ class Tag extends Model
         return $this->belongsToMany(User::class)->using(Follow::class);
     }
 
+    /** @return BelongsToMany<Post, $this, Follow, 'placement'> */
+    public function pages(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class)->using(Follow::class)->as('placement');
+    }
+
     /** @return HasOne<Post, $this> */
     public function latest(): HasOne
     {
