@@ -28,7 +28,7 @@ use function explode;
 use function is_a;
 
 /**
- * Types `pluck()` and `value()` by the columns they are asked for.
+ * Types `pluck()`, `value()` and the like by the columns they are asked for.
  */
 final class PluckProvider implements MethodReturnTypeProvider
 {
@@ -41,8 +41,9 @@ final class PluckProvider implements MethodReturnTypeProvider
     {
         $targets = [MethodTarget::exact(Enumerable::class, 'pluck')];
         foreach ([ModelCallProvider::QUERIES, Builder::class, Relation::class] as $class) {
-            $targets[] = MethodTarget::exact($class, 'pluck');
-            $targets[] = MethodTarget::exact($class, 'value');
+            foreach (['pluck', 'soleValue', 'value', 'valueOrFail'] as $method) {
+                $targets[] = MethodTarget::exact($class, $method);
+            }
         }
 
         return $targets;
@@ -94,8 +95,9 @@ final class PluckProvider implements MethodReturnTypeProvider
             return null;
         }
 
-        if ($invocation->name === 'value') {
-            return TypeParser::nullable($type);
+        if ($invocation->name !== 'pluck') {
+            // The others fail when there is no row.
+            return $invocation->name === 'value' ? TypeParser::nullable($type) : $type;
         }
 
         $key = Type::int();

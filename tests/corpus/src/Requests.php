@@ -59,6 +59,7 @@ function requests_safe(StoreInvoiceRequest $request, OpenRequest $open): void
     \Mago\confirm($request->safe()->only(['title', 'pages']), "array{'pages'?: int|numeric-string, 'title': string}");
     \Mago\confirm($request->safe()->only('title', 'nope'), "array{'title': string}");
     \Mago\confirm($request->safe()->input('title'), 'string');
+    \Mago\confirm($request->safe()->title, 'string');
     \Mago\confirm($open->safe()->except('title'), "array{'any'?: mixed, 'level': mixed, 'limit': int|numeric-string, 'section': int|numeric-string, ...<string, mixed>}");
     \Mago\confirm($open->safe()->all(), "array{'any'?: mixed, 'level': mixed, 'limit': int|numeric-string, 'section': int|numeric-string, 'title': string, ...<string, mixed>}");
 }

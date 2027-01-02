@@ -62,6 +62,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ModelAttributeProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ModelResourceProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\NovaActionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
@@ -74,6 +75,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ResponseFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatorFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatorProvider;
@@ -114,6 +116,7 @@ use CalebDW\MagoLaravel\Support\ModelHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyHelper;
 use CalebDW\MagoLaravel\Support\ModelPropertyResolver;
 use CalebDW\MagoLaravel\Support\ModelRelationHelper;
+use CalebDW\MagoLaravel\Support\ModelResourceHelper;
 use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
@@ -236,6 +239,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new FactoryResultProvider($builderHelper, $extends));
         $resources = new ResourceHelper($extends);
         $registry->registerMethodReturnTypeProvider(new ModelArrayProvider($columns, $resources));
+        $registry->registerMethodReturnTypeProvider(new ModelResourceProvider(new ModelResourceHelper($modelHelper)));
         $registry->registerPropertyTypeProvider(new ResourcePropertyProvider($properties, $resources));
         $registry->registerMethodReturnTypeProvider(new ResourceClosureProvider($resources, $properties));
         $registry->registerMethodReturnTypeProvider(new OneOfManyProvider($builderHelper));
@@ -364,6 +368,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerPropertyTypeProvider(new RequestPropertyProvider($validation));
         $registry->registerMethodReturnTypeProvider(new FormRequestProvider($validation, $columns));
         $registry->registerMethodReturnTypeProvider(new ValidatedInputProvider($validation, $columns));
+        $registry->registerPropertyTypeProvider(new ValidatedInputPropertyProvider($columns));
     }
 
     /** What is not about models. */

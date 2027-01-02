@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Corpus;
 
+use App\Http\PlainResource;
+use App\Models\Invoice;
 use App\Models\Post;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -23,6 +25,7 @@ function attributes(Post $post): void
     \Mago\confirm($post->getAttribute('title'), 'string');
     \Mago\confirm($post->getOriginal('title'), 'string');
     \Mago\confirm($post->getOriginal('user'), 'mixed');
+    \Mago\confirm(Post::query()->valueOrFail('title'), 'string');
     \Mago\confirm(Post::query()->max('id'), 'non-negative-int|null');
     \Mago\confirm(Post::query()->min('posts.title'), 'null|string');
 }
@@ -72,4 +75,15 @@ function arrays(array $data, array $posts, string $unknown): void
     \Mago\confirm(Arr::map($posts, static fn(Post $post): string => $post->title), 'list<string>');
     \Mago\confirm(data_get($data, 'user.name'), 'string');
     \Mago\confirm(data_get($posts, '*.title'), 'list<string>');
+}
+
+/** @param Collection<int, Invoice> $invoices */
+function resources(Invoice $invoice, Collection $invoices): void
+{
+    \Mago\confirm($invoice->toResource(), 'App\Http\InvoiceResource');
+    \Mago\confirm($invoice->toResource(PlainResource::class), 'App\Http\PlainResource');
+    \Mago\confirm(
+        $invoices->toResourceCollection(),
+        'Illuminate\Http\Resources\Json\AnonymousResourceCollection<int, App\Http\InvoiceResource>',
+    );
 }
