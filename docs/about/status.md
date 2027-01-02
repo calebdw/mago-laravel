@@ -52,6 +52,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - API and Nova resources that read from the model they wrap, and closures
   in `whenLoaded()` and the like
 - `$post->toResource()` and `$posts->toResourceCollection()`, by the resource your model has
+- Calls with a name of your own in them, such as `redirect('/')->withError('No')` and
+  `DB::table('users')->whereEmail($email)`
 - Macros and mixins, including `$this` inside them
 - `$payments->driver('stripe')` on your own managers, from what `createStripeDriver()` returns
 - `now()`, `Date::parse()`, `$request->date()` and the dates of a model, which follow

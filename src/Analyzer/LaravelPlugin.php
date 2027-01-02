@@ -72,6 +72,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\HttpClientProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\LivewirePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\MagicCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ManagerDriverProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelAggregateProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelArrayProvider;
@@ -247,6 +248,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($methods));
         $registry->registerMethodReturnTypeProvider(new ConnectionBuilderProvider($this->application, $methods));
         $registry->registerMethodReturnTypeProvider(new HttpClientProvider($methods));
+        $registry->registerMethodReturnTypeProvider(new MagicCallProvider());
         $registry->registerMethodReturnTypeProvider(new NovaActionProvider());
         $registry->registerFunctionReturnTypeProvider(new ResponseFunctionProvider());
         $registry->registerMethodReturnTypeProvider(new ManagerDriverProvider(new ManagerHelper($this->application)));
