@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Linter\RuleDefinitions;
 use CalebDW\MagoLaravel\Support\ClassSyntaxHelper;
 use CalebDW\MagoLaravel\Support\ImportHelper;
 use CalebDW\MagoLaravel\Support\RewriteHelper;
+use CalebDW\MagoLaravel\Support\SyntaxHelper;
 use Illuminate\Bus\Queueable as BusQueueable;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
@@ -58,7 +59,7 @@ final class QueueableTraitRule implements Rule
     public function lint(LintContext $context): void
     {
         $source = $context->file;
-        foreach ($source->getNodes(NodeKind::Class_) as $class) {
+        foreach (SyntaxHelper::search($source, '/\bSerializesModels\b/', NodeKind::Class_) as $class) {
             $this->check($class, $context);
         }
     }

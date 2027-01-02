@@ -43,16 +43,27 @@ final class ValidationRuleListRule implements Rule
             'validation-rule-list',
             'Use arrays for validation rules',
             'Use an array for validation rules instead of a string with `|` in it.',
-            NodeKind::FunctionCall,
-            NodeKind::MethodCall,
-            NodeKind::StaticMethodCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search(
+            $context->file,
+            '/(?:validate|validator|validateWithBag|make)\s*\(/i',
+            NodeKind::FunctionCall,
+            NodeKind::MethodCall,
+            NodeKind::StaticMethodCall,
+        ) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $call = CallExpression::fromNode($source, $context->node);
+        $call = CallExpression::fromNode($source, $node);
         $safety = $this->getSafety($call, $source);
         $rules = $safety === null ? null : $this->findRules($call, $source);
         if ($safety === null || $rules === null) {

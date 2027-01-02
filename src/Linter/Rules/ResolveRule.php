@@ -14,6 +14,7 @@ use Mago\Sdk\Linter\RuleDefinition;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function preg_match;
@@ -29,14 +30,21 @@ final class ResolveRule implements Rule
             'resolve',
             'Use resolve()',
             'Use `resolve()` to get a class from the container, and `app()` for the application.',
-            NodeKind::FunctionCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search($context->file, '/\bapp\s*\(/i', NodeKind::FunctionCall) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $call = CallExpression::fromNode($source, $context->node);
+        $call = CallExpression::fromNode($source, $node);
         if (
             !SyntaxHelper::hasPlainArguments($call, minimum: 1, maximum: 2)
             || preg_match('/^[\w\\\\]+::class$/Di', $source->getText($call->arguments[0]->value)) !== 1

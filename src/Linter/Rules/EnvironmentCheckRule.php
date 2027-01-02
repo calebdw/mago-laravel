@@ -37,23 +37,34 @@ final class EnvironmentCheckRule implements Rule
             'environment-check',
             'Let environment() compare',
             'Pass the name to `environment()` instead of comparing what it returns.',
-            NodeKind::Binary,
-            NodeKind::FunctionCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search(
+            $context->file,
+            '/environment\s*\(\s*\)/i',
+            NodeKind::Binary,
+            NodeKind::FunctionCall,
+        ) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $edits = $context->node->kind === NodeKind::Binary
-            ? $this->rewriteComparison($context->node, $source)
-            : $this->rewriteSearch($context->node, $source);
+        $edits = $node->kind === NodeKind::Binary
+            ? $this->rewriteComparison($node, $source)
+            : $this->rewriteSearch($node, $source);
         if ($edits === []) {
             return;
         }
 
         $issue = RewriteHelper::attach(
-            Issue::new('`environment()` can do this comparison.', $context->node->span)->withHelp('Pass it the name.'),
+            Issue::new('`environment()` can do this comparison.', $node->span)->withHelp('Pass it the name.'),
             $source,
             $edits,
         );

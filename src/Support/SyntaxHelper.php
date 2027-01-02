@@ -9,6 +9,9 @@ use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 use Mago\Sdk\Syntax\SourceFile;
 
+use function array_map;
+use function array_merge;
+use function array_values;
 use function count;
 use function in_array;
 use function ltrim;
@@ -30,6 +33,20 @@ final class SyntaxHelper
         NodeKind::BinaryOperator,
         NodeKind::UnaryPrefixOperator,
     ];
+
+    /**
+     * Finds nodes in a file, without going through it when the text does not match in the first place.
+     *
+     * @return list<Node>
+     */
+    public static function search(SourceFile $source, string $pattern, NodeKind ...$kinds): array
+    {
+        return (
+            preg_match($pattern, $source->contents) === 1
+                ? array_merge(...array_map($source->getNodes(...), array_values($kinds)))
+                : []
+        );
+    }
 
     /** Mago wraps a call in an `Expression` and a `Call`, neither of which says anything. */
     public static function unwrap(Node $node, SourceFile $source): Node

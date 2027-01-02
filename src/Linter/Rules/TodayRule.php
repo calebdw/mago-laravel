@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Linter\Rules;
 use CalebDW\MagoLaravel\Linter\RuleDefinitions;
 use CalebDW\MagoLaravel\Support\FunctionNameHelper;
 use CalebDW\MagoLaravel\Support\RewriteHelper;
+use CalebDW\MagoLaravel\Support\SyntaxHelper;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
 use Mago\Sdk\Linter\RuleDefinition;
@@ -14,6 +15,7 @@ use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function strtolower;
@@ -29,14 +31,21 @@ final class TodayRule implements Rule
             'today',
             'Use today()',
             'Use `today()` instead of `now()->startOfDay()`.',
-            NodeKind::MethodCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search($context->file, '/startOfDay/i', NodeKind::MethodCall) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $call = CallExpression::fromNode($source, $context->node);
+        $call = CallExpression::fromNode($source, $node);
         $now = $call->receiver === null ? null : CallExpression::fromExpression($source, $call->receiver);
         if (
             $now === null

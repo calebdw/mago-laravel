@@ -15,6 +15,7 @@ use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function sprintf;
@@ -33,15 +34,26 @@ final class RedirectHelperRule implements Rule
             'redirect-helper',
             'Use back() and to_route()',
             'Use `back()` and `to_route()` instead of going through `redirect()`.',
-            NodeKind::MethodCall,
-            NodeKind::StaticMethodCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search(
+            $context->file,
+            '/redirect/i',
+            NodeKind::MethodCall,
+            NodeKind::StaticMethodCall,
+        ) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $call = CallExpression::fromNode($source, $context->node);
+        $call = CallExpression::fromNode($source, $node);
         $helper = self::HELPERS[strtolower((string) $call->getName($source))] ?? null;
         if ($helper === null || $call->receiver === null || $call->member === null) {
             return;

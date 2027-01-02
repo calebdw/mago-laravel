@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Linter\RuleDefinitions;
 use CalebDW\MagoLaravel\Support\ClassSyntaxHelper;
 use CalebDW\MagoLaravel\Support\ImportHelper;
 use CalebDW\MagoLaravel\Support\RewriteHelper;
+use CalebDW\MagoLaravel\Support\SyntaxHelper;
 use Illuminate\Database\Migrations\Migration;
 use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\Rule;
@@ -43,7 +44,7 @@ final class AnonymousMigrationRule implements Rule
     public function lint(LintContext $context): void
     {
         $source = $context->file;
-        $classes = $source->getNodes(NodeKind::Class_);
+        $classes = SyntaxHelper::search($source, '/\bMigration\b/', NodeKind::Class_);
         $class = $classes[0] ?? null;
         $name = $class === null ? null : ClassSyntaxHelper::getName($class, $source);
         if (

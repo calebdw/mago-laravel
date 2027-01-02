@@ -14,6 +14,7 @@ use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 
 use function strtolower;
@@ -29,14 +30,21 @@ final class PermanentRedirectRule implements Rule
             'permanent-redirect',
             'Use permanentRedirect()',
             'Use `Route::permanentRedirect()` instead of a redirect with status 301.',
-            NodeKind::StaticMethodCall,
+            NodeKind::Program,
         );
     }
 
     public function lint(LintContext $context): void
     {
+        foreach (SyntaxHelper::search($context->file, '/301/i', NodeKind::StaticMethodCall) as $node) {
+            $this->check($node, $context);
+        }
+    }
+
+    private function check(Node $node, LintContext $context): void
+    {
         $source = $context->file;
-        $call = CallExpression::fromNode($source, $context->node);
+        $call = CallExpression::fromNode($source, $node);
         if (
             $call->member === null
             || !SyntaxHelper::hasPlainArguments($call, minimum: 3, maximum: 3)

@@ -71,12 +71,10 @@ final class NullsafeOptionalRule implements Rule
     public function lint(LintContext $context): void
     {
         $source = $context->file;
-        foreach (self::ACCESSES as $kind) {
-            foreach ($source->getNodes($kind) as $node) {
-                $issue = $this->check($node, $source);
-                if ($issue !== null) {
-                    $context->report($issue);
-                }
+        foreach (SyntaxHelper::search($source, '/\boptional\s*\(/i', ...self::ACCESSES) as $node) {
+            $issue = $this->check($node, $source);
+            if ($issue !== null) {
+                $context->report($issue);
             }
         }
     }
