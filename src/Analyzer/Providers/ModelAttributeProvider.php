@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
+use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\ModelHelper;
+use CalebDW\MagoLaravel\Support\ShapeHelper;
+use CalebDW\MagoLaravel\Support\StoredTypeHelper;
 use Illuminate\Database\Eloquent\Concerns\HasAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\Codebase;
@@ -21,6 +24,7 @@ use Throwable;
 
 use function property_exists;
 use function str_contains;
+use function str_ends_with;
 
 /**
  * Types the attributes of a model that are read by a method: `$post->getKey()` and `$post->getOriginal('title')`.
@@ -30,13 +34,14 @@ final class ModelAttributeProvider implements MethodReturnTypeProvider
     public function __construct(
         private readonly ColumnHelper $columns,
         private readonly ModelHelper $models,
+        private readonly StoredTypeHelper $stored,
     ) {}
 
     public function getTargets(): array
     {
         $targets = [];
         foreach ([HasAttributes::class, Model::class] as $class) {
-            foreach (['getAttribute', 'getOriginal', 'getKey', 'getRouteKey'] as $method) {
+            foreach (['getAttribute', 'getOriginal', 'getRawOriginal', 'getKey', 'getRouteKey'] as $method) {
                 $targets[] = MethodTarget::exact($class, $method);
             }
         }
@@ -87,10 +92,18 @@ final class ModelAttributeProvider implements MethodReturnTypeProvider
             return null;
         }
 
-        $type = $this->columns->getType(Type::fromAtomic($receiver), $attribute, $codebase);
-        $default = $invocation->name === 'getoriginal' ? $invocation->getArgument(1, '$default', 'default') : null;
+        $type = $invocation->name === 'getraworiginal'
+            ? $this->stored->getRaw($receiver->name, $attribute, $codebase)
+            : $this->columns->getType(Type::fromAtomic($receiver), $attribute, $codebase);
+        $default = str_ends_with($invocation->name, 'original')
+            ? $invocation->getArgument(1, '$default', 'default')
+            : null;
 
-        return $type === null || $default === null ? $type : Type::union($type, $default->type ?? Type::mixed());
+        return (
+            $type === null || $default === null
+                ? $type
+                : ArrayHelper::unique([$type, ShapeHelper::getValue($default->type)])
+        );
     }
 
     /** This is the code of the application, which may count on more than there is during an analysis. */

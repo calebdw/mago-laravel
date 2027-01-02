@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArgumentHelper;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\DotHelper;
 use CalebDW\MagoLaravel\Support\KeyHelper;
 use CalebDW\MagoLaravel\Support\LiteralHelper;
 use CalebDW\MagoLaravel\Support\PathHelper;
@@ -25,6 +26,7 @@ use Mago\Sdk\Analyzer\Type\ListType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
 use function array_map;
+use function count;
 use function implode;
 use function is_a;
 use function str_contains;
@@ -38,6 +40,7 @@ final class ArrProvider implements MethodReturnTypeProvider
 {
     private const array METHODS = [
         'collapse',
+        'dot',
         'except',
         'flatten',
         'get',
@@ -107,6 +110,14 @@ final class ArrProvider implements MethodReturnTypeProvider
         $item = ArrayHelper::getItem($array);
         if ($item === null) {
             return null;
+        }
+
+        if ($name === 'dot') {
+            $dotted = count($invocation->arguments) === 1
+                ? DotHelper::getDotted(ArrayHelper::getKey($array) ?? TypeParser::arrayKey(), $item)
+                : null;
+
+            return $dotted === null ? null : Type::array(...$dotted);
         }
 
         if ($name === 'select') {

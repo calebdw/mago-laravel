@@ -25,6 +25,12 @@ function attributes(Post $post): void
     \Mago\confirm($post->getAttribute('title'), 'string');
     \Mago\confirm($post->getOriginal('title'), 'string');
     \Mago\confirm($post->getOriginal('user'), 'mixed');
+    \Mago\confirm($post->getOriginal('title', static fn(): int => 1), 'int(1)|string');
+    \Mago\confirm($post->getRawOriginal('title'), 'string');
+    \Mago\confirm($post->getRawOriginal('created_at'), 'null|string');
+    \Mago\confirm($post->getRawOriginal('id'), 'mixed');
+    \Mago\confirm(Post::query()->aggregate('max', ['id']), 'non-negative-int|null');
+    \Mago\confirm(Post::query()->aggregate('count'), 'int|null');
     \Mago\confirm(Post::query()->valueOrFail('title'), 'string');
     \Mago\confirm(Post::query()->max('id'), 'non-negative-int|null');
     \Mago\confirm(Post::query()->min('posts.title'), 'null|string');
@@ -55,6 +61,20 @@ function collectionResults(Collection $rows, Collection $nested): void
     \Mago\confirm($rows->groupBy(['name', 'age'])->first()?->keys()->first(), 'int|null');
     \Mago\confirm($nested->collapse(), 'Illuminate\Support\Collection<int, App\Models\Post>');
     \Mago\confirm($nested->flatten(), 'Illuminate\Support\Collection<int, App\Models\Post>');
+}
+
+/**
+ * @param Collection<int, array<string, Post>> $maps
+ * @param Collection<string, non-empty-array<string, int>> $totals
+ * @param array{name: string, owner: array{name: string, age: int}} $data
+ * @param array<string, array<string, int>|string> $nested
+ */
+function flattened(Collection $maps, Collection $totals, array $data, array $nested): void
+{
+    \Mago\confirm($maps->collapseWithKeys(), 'Illuminate\Support\Collection<string, App\Models\Post>');
+    \Mago\confirm($totals->dot(), 'Illuminate\Support\Collection<string, int>');
+    \Mago\confirm(Arr::dot($data), 'array<string, int|string>');
+    \Mago\confirm(Arr::dot($nested), 'array<string, array{}|int|string>');
 }
 
 /**

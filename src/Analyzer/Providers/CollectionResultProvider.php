@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\ArrayHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
+use CalebDW\MagoLaravel\Support\DotHelper;
 use CalebDW\MagoLaravel\Support\KeyHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -35,6 +36,8 @@ final class CollectionResultProvider implements MethodReturnTypeProvider
 {
     private const array METHODS = [
         'collapse',
+        'collapseWithKeys',
+        'dot',
         'countBy',
         'duplicates',
         'duplicatesStrict',
@@ -113,6 +116,10 @@ final class CollectionResultProvider implements MethodReturnTypeProvider
                 : Type::namedObject($receiver->name, KeyHelper::fromValue($selected), $item),
             'select' => $this->getSelection($receiver, $key, $item, $context),
             'collapse' => $this->getFlat($base, ShapeHelper::collapse($item)),
+            'collapsewithkeys' => $this->getMap($base, self::getInnerKey($item), ShapeHelper::collapse($item)),
+            'dot' => $argument === null
+                ? $this->getMap($base, ...DotHelper::getDotted($key, $item) ?? [null, null])
+                : null,
             'flatten' => $this->getFlat($base, ShapeHelper::flatten(
                 $item,
                 $argument === null ? INF : $argument->type?->getLiteralInt(),
@@ -176,6 +183,27 @@ final class CollectionResultProvider implements MethodReturnTypeProvider
     /** @param class-string $collection */
     private function getFlat(string $collection, ?Type $flat): ?Type
     {
-        return $flat === null ? null : Type::namedObject($collection, Type::int(), $flat);
+        return $this->getMap($collection, Type::int(), $flat);
+    }
+
+    /** @param class-string $collection */
+    private function getMap(string $collection, ?Type $key, ?Type $item): ?Type
+    {
+        return $key === null || $item === null ? null : Type::namedObject($collection, $key, $item);
+    }
+
+    private static function getInnerKey(Type $item): ?Type
+    {
+        $keys = [];
+        foreach ($item->atomicTypes as $atomicType) {
+            $key = ArrayHelper::getKey($atomicType);
+            if ($key === null) {
+                return null;
+            }
+
+            $keys[] = $key;
+        }
+
+        return ArrayHelper::unique($keys);
     }
 }

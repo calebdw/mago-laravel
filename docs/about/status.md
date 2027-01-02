@@ -27,11 +27,12 @@ Here's where things stand, so you can decide if it's ready for you.
   `with(['posts' => fn ($query) => ...])`, also when you write `Builder $query` and the model has
   its own builder, and in `withWhereHas()` and `whereHasMorph()`
 - `pluck()`, `value()` and `config()`
-- What you read from a model by name, like `$post->getKey()` and `$post->getOriginal('title')`, and
-  `Post::query()->max('id')`
+- What you read from a model by name, like `$post->getKey()`, `$post->getOriginal('title')` and
+  `$post->getRawOriginal('created_at')`, and `Post::query()->max('id')`
 - What collections make of their items: `sum('price')`, `groupBy('status')`, `keyBy('id')`,
   `flatten()` and so on
-- `data_get()` and `Arr`: `Arr::get($data, 'user.name')`, `Arr::get($totals, $key)`, `Arr::only()`, `Arr::pluck()`, `Arr::map()`
+- `data_get()` and `Arr`: `Arr::get($data, 'user.name')`, `Arr::get($totals, $key)`, `Arr::only()`, `Arr::pluck()`,
+  `Arr::dot()`, `Arr::map()`
 - Facades that hand back what your closure returns, such as `DB::transaction()` and `Cache::remember()`
 - The closures you pass to joins, `whereExists()`, model events like `created()`,
   `$this->app->singleton()`, and `callAfterResolving()`
