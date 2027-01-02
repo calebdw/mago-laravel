@@ -29,6 +29,7 @@ final class ModelRelationHelper
     public function __construct(
         private readonly RelationResultHelper $results,
         private readonly DynamicRelationHelper $dynamic,
+        private readonly PlainRelationHelper $plain,
     ) {}
 
     public function getProperty(string $class, string $property, Codebase $codebase): ?PropertyType
@@ -105,6 +106,11 @@ final class ModelRelationHelper
             $relation = $this->dynamic->find($class, $method);
 
             return $relation === null ? [] : [$relation];
+        }
+
+        $relation = $this->plain->find($class, $method, $codebase);
+        if ($relation !== null) {
+            return [$relation];
         }
 
         $relations = [];

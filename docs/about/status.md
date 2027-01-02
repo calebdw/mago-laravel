@@ -56,6 +56,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$payments->driver('stripe')` on your own managers, from what `createStripeDriver()` returns
 - `now()`, `Date::parse()`, `$request->date()` and the dates of a model, which follow
   `Date::use(CarbonImmutable::class)`
+- Relations without generics, such as `public function author(): BelongsTo`. We
+  ask your model what it is to, just like `php artisan model:show` does
 - Calls that Laravel passes along: contracts, managers, your own facades, and
   Faker's providers
 - Typed collections, builders and relations throughout the framework
