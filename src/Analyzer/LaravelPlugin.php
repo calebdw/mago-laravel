@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer;
 use CalebDW\MagoLaravel\Analyzer\Filters\CollectionItemFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\CollectionListFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\CustomTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\MagicStaticCallFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelCounterFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
@@ -54,6 +55,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ModelArrayProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\NovaRedirectProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
@@ -186,6 +188,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerIssueFilterHook(new CollectionItemFilter());
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
+        $registry->registerIssueFilterHook(new MagicStaticCallFilter());
         $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
@@ -200,6 +203,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($methods));
         $registry->registerMethodReturnTypeProvider(new ConnectionBuilderProvider($this->application, $methods));
         $registry->registerMethodReturnTypeProvider(new HttpClientProvider($methods));
+        $registry->registerMethodReturnTypeProvider(new NovaRedirectProvider());
         $registry->registerMethodReturnTypeProvider(
             new DelegatedCallProvider(new DelegateHelper($this->application), $methods),
         );
