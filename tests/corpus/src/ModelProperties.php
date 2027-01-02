@@ -12,7 +12,7 @@ function columns(User $user): void
     \Mago\confirm($user->id, 'non-negative-int');
     \Mago\confirm($user->email, 'null|string');
     \Mago\confirm($user->role, "string('admin')|string('member')");
-    \Mago\confirm($user->created_at, 'Illuminate\Support\Carbon|null');
+    \Mago\confirm($user->created_at, 'Carbon\CarbonImmutable|null');
     \Mago\confirm($user->documented, 'numeric-string');
 
     // @mago-expect analysis:non-documented-property

@@ -94,7 +94,7 @@ final class ModelPropertyHelper
             $readable = $this->castHelper->getReadableType($cast, $readable, $codebase);
             $writable = $this->castHelper->getWritableType($cast, $writable, $codebase);
         } elseif ($isDate) {
-            $readable = $this->castHelper->dateType();
+            $readable = DateHelper::getType();
         }
 
         if ($isDate) {

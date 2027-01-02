@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Casts\AsEnumArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Casts\AsStringable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Stringable as IlluminateStringable;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\Type;
@@ -59,7 +58,7 @@ final class ModelCastHelper
                 TypeParser::arrayKey(),
                 Type::mixed(),
             ),
-            'date', 'datetime' => $this->dateType(),
+            'date', 'datetime' => DateHelper::getType(),
             'immutable_date', 'immutable_datetime' => TypeParser::plainObject(CarbonImmutable::class),
             AsArrayObject::class, AsEncryptedArrayObject::class => Type::namedObject(
                 ArrayObject::class,
@@ -106,11 +105,6 @@ final class ModelCastHelper
             AsStringable::class => Type::union(Type::string(), TypeParser::plainObject(Stringable::class)),
             default => $this->getCustomCastType($cast, $originalType, $codebase, writing: true),
         };
-    }
-
-    public function dateType(): Type
-    {
-        return TypeParser::plainObject(Date::now()::class);
     }
 
     public function dateWritableType(): Type

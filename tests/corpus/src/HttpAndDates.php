@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Corpus;
 
 use App\Models\User;
+use App\Models\Post;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 
@@ -43,4 +47,16 @@ function responses(?string $content, ?string $view): void
     \Mago\confirm(response(), 'Illuminate\Contracts\Routing\ResponseFactory');
     \Mago\confirm(view($view), 'Illuminate\View\View');
     \Mago\confirm(view(), 'Illuminate\Contracts\View\Factory');
+}
+
+function customDates(Request $request, Post $post, ScheduledEvent $event): void
+{
+    \Mago\confirm(now(), 'Carbon\CarbonImmutable');
+    \Mago\confirm(today()->addDay(), 'Carbon\CarbonImmutable');
+    \Mago\confirm(Date::parse('today'), 'Carbon\CarbonImmutable');
+    \Mago\confirm(Date::createFromFormat('Y', '2026'), 'Carbon\CarbonImmutable|null');
+    \Mago\confirm($request->date('starts_at'), 'Carbon\CarbonImmutable|null');
+    \Mago\confirm($post->freshTimestamp(), 'Carbon\CarbonImmutable');
+    \Mago\confirm($event->nextRunDate(), 'Carbon\CarbonImmutable');
+    \Mago\confirm(str('today')->toDate(), 'Carbon\CarbonImmutable');
 }

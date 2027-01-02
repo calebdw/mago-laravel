@@ -45,6 +45,8 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ContainerMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ContainerPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CustomTypeProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DataGetProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\DateFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\DateMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DelegatedCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DynamicRelationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\EagerLoadProvider;
@@ -410,6 +412,8 @@ final class LaravelPlugin implements Plugin
     {
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
         $registry->registerPropertyTypeProvider(new LivewirePropertyProvider());
+        $registry->registerFunctionReturnTypeProvider(new DateFunctionProvider());
+        $registry->registerMethodReturnTypeProvider(new DateMethodProvider());
         $container = new ContainerHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new ContainerFunctionProvider($container));
         $registry->registerMethodReturnTypeProvider(new ContainerMethodProvider($container));

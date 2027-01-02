@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\ReportConnection;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,6 +13,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -34,6 +36,7 @@ final class MacroServiceProvider extends ServiceProvider
                 $this->string($prefix . '_note');
             }
         });
+        Date::use(CarbonImmutable::class);
         Connection::resolverFor('sqlite', static fn(mixed ...$arguments): ReportConnection => new ReportConnection(
             ...$arguments,
         ));
