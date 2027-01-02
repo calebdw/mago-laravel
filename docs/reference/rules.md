@@ -203,6 +203,30 @@ you dispatched it. Has it been paid since? The job won't know. With `SerializesM
 only the id goes on the queue, and the job gets the invoice from your database when it
 runs. The `Queueable` trait from `Illuminate\Foundation\Queue` includes it.
 
+## Batchable job checks cancellation
+
+`Rule::BatchableJobChecksCancellation`
+
+Catches jobs for a batch that don't look if it was cancelled. Cancelling a batch
+doesn't take its jobs off the queue, so each of them has to check:
+
+```php
+class GenerateReport implements ShouldQueue
+{
+    use Batchable, Queueable;
+
+    public function middleware(): array
+    {
+        return [new SkipIfBatchCancelled()];
+    }
+
+    public function handle(): void { /* ... */ }
+}
+```
+
+`if ($this->batch()?->cancelled()) { return; }` in your `handle()` is just as good.
+Do you leave it to a parent, a trait, or a middleware of your own? That's fine too.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`

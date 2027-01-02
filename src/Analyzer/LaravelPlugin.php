@@ -104,6 +104,7 @@ use CalebDW\MagoLaravel\Support\Application;
 use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
 use CalebDW\MagoLaravel\Support\CallReceiverHelper;
+use CalebDW\MagoLaravel\Support\CancellationHelper;
 use CalebDW\MagoLaravel\Support\ClosureKeyReader;
 use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\ColumnHelper;
@@ -126,6 +127,7 @@ use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\ManagerHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
+use CalebDW\MagoLaravel\Support\MethodTextReader;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
 use CalebDW\MagoLaravel\Support\MissingTranslationHelper;
 use CalebDW\MagoLaravel\Support\ModelArrayHelper;
@@ -382,10 +384,11 @@ final class LaravelPlugin implements Plugin
     private function registerQueueRules(RuleRegistrar $rules): void
     {
         $rules->register(
-            new ReportJobDefinitions($this->rules),
+            new ReportJobDefinitions(new CancellationHelper(new MethodTextReader($this->application)), $this->rules),
             Rule::UniqueJobUniqueId,
             Rule::UniqueJobUniqueFor,
             Rule::JobSerializesModels,
+            Rule::BatchableJobChecksCancellation,
         );
     }
 

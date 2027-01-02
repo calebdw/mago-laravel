@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Hooks;
 
 use CalebDW\MagoLaravel\Rule;
+use CalebDW\MagoLaravel\Support\CancellationHelper;
 use CalebDW\MagoLaravel\Support\JobHelper;
 use CalebDW\MagoLaravel\Support\TraitUseFixer;
+use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\SerializesModels;
@@ -35,6 +37,7 @@ final class ReportJobDefinitions implements ClassLikeAnalysisHook
 {
     /** @param list<Rule> $rules */
     public function __construct(
+        private readonly CancellationHelper $cancellation,
         private readonly array $rules,
     ) {}
 
@@ -72,6 +75,20 @@ final class ReportJobDefinitions implements ClassLikeAnalysisHook
 
         if ($this->isOn(Rule::JobSerializesModels)) {
             $this->checkModels($context, $class, $job, $name->span);
+        }
+
+        if (
+            $this->isOn(Rule::BatchableJobChecksCancellation)
+            && JobHelper::usesTrait($job, Batchable::class)
+            && $this->cancellation->isIgnored($job, $context)
+        ) {
+            $context->report(
+                Level::Error,
+                Rule::BatchableJobChecksCancellation->value,
+                Issue::new(sprintf('`%s` still runs after its batch is cancelled.', $class), $name->span)->withHelp(
+                    'Use the `SkipIfBatchCancelled` middleware, or look at `$this->batch()?->cancelled()`.',
+                ),
+            );
         }
     }
 

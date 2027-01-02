@@ -57,6 +57,9 @@ enum Rule: string
     /** Reports jobs with a model in them that do not use `SerializesModels`. */
     case JobSerializesModels = 'laravel-job-serializes-models';
 
+    /** Reports batchable jobs that keep running when their batch is cancelled. */
+    case BatchableJobChecksCancellation = 'laravel-batchable-job-checks-cancellation';
+
     /**
      * These only report what is certainly missing.
      *
