@@ -140,3 +140,9 @@ function mcpRequests(McpRequest $request): void
 {
     \Mago\confirm($request->validate(['title' => 'required|string']), "array{'title': string}");
 }
+
+function requests_validated_maybe(?Request $request): void
+{
+    $request?->validate(['title' => 'required|string']);
+    \Mago\confirm($request?->headers, 'Symfony\Component\HttpFoundation\HeaderBag|null');
+}

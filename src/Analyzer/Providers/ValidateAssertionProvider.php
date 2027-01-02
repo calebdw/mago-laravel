@@ -72,20 +72,21 @@ final class ValidateAssertionProvider implements MethodAssertionProvider
     {
         $types = [];
         foreach ($request->atomicTypes as $atomicType) {
-            $class = $atomicType instanceof NamedObjectType ? $atomicType->name : '';
+            if (
+                !$atomicType instanceof NamedObjectType || !is_a($atomicType->name, Request::class, allow_string: true)
+            ) {
+                return null;
+            }
+
             // A request only looks at its input for a property it does not have itself.
             $properties = array_filter(
                 $input,
                 static fn(ObjectProperty $property): bool => !$context->codebase->propertyExists(
-                    $class,
+                    $atomicType->name,
                     '$' . $property->name,
                 ),
             );
-            if (
-                $properties === []
-                || !$atomicType instanceof NamedObjectType
-                || !is_a($class, Request::class, allow_string: true)
-            ) {
+            if ($properties === []) {
                 return null;
             }
 
