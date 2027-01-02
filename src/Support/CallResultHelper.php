@@ -121,17 +121,27 @@ final class CallResultHelper
             : null;
     }
 
+    /** What `new` makes of each of these classes. */
     private static function getInstance(Type $type): ?Type
     {
         $types = [];
-        foreach (LiteralHelper::getStrings($type) as $class) {
-            if (!class_exists($class) && !interface_exists($class)) {
+        foreach ($type->atomicTypes as $atomicType) {
+            $class = Type::fromAtomic($atomicType)->getLiteralString();
+            $refinement = $atomicType instanceof ScalarType ? $atomicType->refinement : null;
+            $constraint = $refinement instanceof ClassLikeStringType ? $refinement->constraint : null;
+            if ($class === null && $constraint !== null) {
+                $types[] = Type::fromAtomic($constraint);
+
+                continue;
+            }
+
+            if ($class === null || !class_exists($class) && !interface_exists($class)) {
                 return null;
             }
 
             $types[] = TypeParser::plainObject($class);
         }
 
-        return $types === [] ? null : TypeParser::union(...$types);
+        return TypeParser::union(...$types);
     }
 }

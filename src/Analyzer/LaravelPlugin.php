@@ -43,6 +43,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ConnectionBuilderProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ContainerFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ContainerMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ContainerPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CustomFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CustomTypeProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DataGetProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\DateFunctionProvider;
@@ -104,6 +105,7 @@ use CalebDW\MagoLaravel\Support\ColumnHelper;
 use CalebDW\MagoLaravel\Support\CommandHelper;
 use CalebDW\MagoLaravel\Support\ConfigHelper;
 use CalebDW\MagoLaravel\Support\ContainerHelper;
+use CalebDW\MagoLaravel\Support\CustomSignatureHelper;
 use CalebDW\MagoLaravel\Support\CustomTypeHelper;
 use CalebDW\MagoLaravel\Support\CustomTypeReader;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
@@ -359,10 +361,19 @@ final class LaravelPlugin implements Plugin
         MethodHelper $methods,
     ): void {
         $registry->registerIssueFilterHook(new CustomTypeFilter());
-        $targets = (new CustomTypeReader((new ParserFactory())->createForNewestSupportedVersion()))->getMethods();
+        $reader = new CustomTypeReader((new ParserFactory())->createForNewestSupportedVersion());
+        $signatures = new CustomSignatureHelper($types);
+        $targets = $reader->getMethods();
         if ($targets !== []) {
             $registry->registerMethodReturnTypeProvider(
-                new CustomTypeProvider($targets, $types, $declaredReturnType, $methods),
+                new CustomTypeProvider($targets, $types, $signatures, $declaredReturnType, $methods),
+            );
+        }
+
+        $functions = $reader->getFunctions();
+        if ($functions !== []) {
+            $registry->registerFunctionReturnTypeProvider(
+                new CustomFunctionProvider($functions, $types, $signatures, $declaredReturnType),
             );
         }
     }

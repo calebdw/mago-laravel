@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Support\CallResultHelper;
+use CalebDW\MagoLaravel\Support\CustomSignatureHelper;
 use CalebDW\MagoLaravel\Support\CustomTypeHelper;
 use CalebDW\MagoLaravel\Support\DeclaredReturnType;
 use CalebDW\MagoLaravel\Support\MethodHelper;
@@ -14,13 +16,10 @@ use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\EffectiveCallableSignature;
 use Mago\Sdk\Analyzer\Invocation;
 use Mago\Sdk\Analyzer\Metadata\FunctionLikeMetadata;
-use Mago\Sdk\Analyzer\Metadata\MetadataFlags;
 use Mago\Sdk\Analyzer\MethodReturnTypeProvider;
 use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
-use Mago\Sdk\Analyzer\Type\CallableParameter;
-use Mago\Sdk\Analyzer\Type\CallableType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 
 use function array_map;
@@ -34,6 +33,7 @@ final class CustomTypeProvider implements CallableSignatureOverride, CallableSig
     public function __construct(
         private readonly array $targets,
         private readonly CustomTypeHelper $types,
+        private readonly CustomSignatureHelper $signatures,
         private readonly DeclaredReturnType $declaredReturnType,
         private readonly MethodHelper $methods,
     ) {}
@@ -56,27 +56,14 @@ final class CustomTypeProvider implements CallableSignatureOverride, CallableSig
 
         $receiver = $this->getReceiver($invocation);
         $templates = $receiver === null ? [] : $this->methods->getTemplates($receiver, $context->codebase);
-        $found = false;
-        $parameters = [];
-        foreach ($method->parameters as $parameter) {
-            $type = $parameter->type?->type;
-            $resolved = $type === null ? null : $this->types->resolve($type, $receiver, $templates, $context->codebase);
-            $found = $found || $resolved !== null && $this->hasCallable($resolved);
-            $parameters[] = new CallableParameter(
-                $parameter->name,
-                $resolved ?? $type,
-                byReference: $parameter->flags->contains(MetadataFlags::BY_REFERENCE),
-                variadic: $parameter->flags->contains(MetadataFlags::VARIADIC),
-                hasDefault: $parameter->flags->contains(MetadataFlags::HAS_DEFAULT),
-            );
-        }
 
-        return $found
-            ? new EffectiveCallableSignature(
-                $parameters,
-                displayName: ($invocation->declaringClass ?? '') . '::' . $method->originalName,
-            )
-            : null;
+        return $this->signatures->create(
+            $method,
+            ($invocation->declaringClass ?? '') . '::' . $method->originalName,
+            $receiver,
+            $templates,
+            $context->codebase,
+        );
     }
 
     public function getReturnType(ReturnTypeProviderContext $context): ?Type
@@ -92,19 +79,13 @@ final class CustomTypeProvider implements CallableSignatureOverride, CallableSig
 
         $templates = $receiver === null ? [] : $this->methods->getTemplates($receiver, $context->codebase);
 
-        return $type === null ? null : $this->types->resolve($type, $receiver, $templates, $context->codebase);
-    }
-
-    /** Anything else is accepted as it is. */
-    private function hasCallable(Type $type): bool
-    {
-        foreach ($type->atomicTypes as $atomicType) {
-            if ($atomicType instanceof CallableType) {
-                return true;
-            }
+        if ($type === null) {
+            return null;
         }
 
-        return false;
+        $known = CallResultHelper::resolve($type, $method, $context->invocation, $context->types);
+
+        return $this->types->resolve($known, $receiver, $templates, $context->codebase);
     }
 
     private function getMethod(Invocation $invocation, Codebase $codebase): ?FunctionLikeMetadata

@@ -35,7 +35,24 @@ public static function pick(Closure $query): static
 
     `model-property` and `view-string` are plain strings for now. The name isn't checked yet.
 
-The types work on methods of your own classes. A function outside of a class can't use them yet.
+The types work on your own methods and functions, and with a `@template` that the arguments fill in:
+
+```php
+/**
+ * @template T of Model
+ * @param class-string<T> $model
+ * @return collection-of<T>
+ */
+function allOf(string $model): Collection
+{
+    return $model::query()->get();
+}
+
+allOf(Post::class); // PostCollection<int, Post>
+```
+
+They count where you call the method or function. Inside of it, Mago doesn't know what such a parameter is yet, so it
+isn't checked there.
 
 They are the same types that [phpstan-laravel](https://github.com/calebdw/phpstan-laravel) has, so one PHPDoc is
 enough if you use both tools.

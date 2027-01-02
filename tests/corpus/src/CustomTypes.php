@@ -64,3 +64,41 @@ function custom_types(CustomTypes $types): void
         \Mago\confirm($relation, 'Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Post, App\Models\User>');
     });
 }
+
+/** @return builder-of<User, 'posts'> */
+function postsOfUser(): Builder
+{
+    return Post::query();
+}
+
+/**
+ * @template T of Model
+ *
+ * @param class-string<T> $model
+ *
+ * @return collection-of<T>
+ */
+function allOf(string $model): Collection
+{
+    return $model::query()->get();
+}
+
+/**
+ * @param Closure(builder-of<Post>): mixed $callback
+ * @param model-property<Post> $order
+ */
+function eachPost(Closure $callback, string $order = 'id'): void
+{
+    $callback(Post::query()->orderBy($order));
+}
+
+/** @param class-string<User> $class */
+function custom_functions(string $class): void
+{
+    \Mago\confirm(postsOfUser(), 'Illuminate\Database\Eloquent\Builder<App\Models\Post>');
+    \Mago\confirm(allOf(Post::class), 'App\Models\PostCollection<int, App\Models\Post>');
+    \Mago\confirm(allOf($class), 'Illuminate\Database\Eloquent\Collection<int, App\Models\User>');
+    eachPost(static function ($query): void {
+        \Mago\confirm($query, 'Illuminate\Database\Eloquent\Builder<App\Models\Post>');
+    }, order: 'title');
+}
