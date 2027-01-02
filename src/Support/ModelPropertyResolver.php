@@ -67,8 +67,9 @@ final class ModelPropertyResolver
         return match (true) {
             $class === Model::class, $class === Pivot::class, $class === MorphPivot::class => new PropertyType(
                 Type::mixed(),
+                Type::mixed(),
             ),
-            $property === 'pivot' => new PropertyType(Type::namedObject(Pivot::class)),
+            $property === 'pivot' => new PropertyType(Type::namedObject(Pivot::class), Type::mixed()),
             default => null,
         };
     }

@@ -1,5 +1,16 @@
 <?php
 
+namespace Carbon;
+
+class CarbonPeriod extends \Carbon\DatePeriodBase implements \Countable, \JsonSerializable, \Carbon\Constants\UnitValue
+{
+    /**
+     * @return \Iterator<int, \Carbon\CarbonInterface>
+     */
+    public function getIterator(): \Generator
+    {
+    }
+}
 namespace Illuminate\Http\Concerns;
 
 trait InteractsWithFlashData

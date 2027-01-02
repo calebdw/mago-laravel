@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\AtomicType;
+use Mago\Sdk\Analyzer\Type\EnumType;
 use Mago\Sdk\Analyzer\Type\IntegerType;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
@@ -79,11 +80,22 @@ final class ColumnHelper
     private function read(AtomicType $row, string $column, Codebase $codebase, Type $default): ?Type
     {
         if ($row instanceof NamedObjectType && is_a($row->name, Model::class, allow_string: true)) {
-            return $this->properties->getReadType($row->name, $column, $codebase);
+            return (
+                $this->properties->getReadType($row->name, $column, $codebase)
+                ?? $codebase->getDeclaringProperty($row->name, '$' . $column)?->type?->type
+            );
         }
 
         if ($row instanceof NamedObjectType) {
             return $codebase->getDeclaringProperty($row->name, '$' . $column)?->type?->type;
+        }
+
+        if ($row instanceof EnumType) {
+            return match ($column) {
+                'name' => Type::string(),
+                'value' => $codebase->getEnum($row->name)?->enumType,
+                default => null,
+            };
         }
 
         if ($row instanceof KeyedArrayType) {

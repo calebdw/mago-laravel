@@ -114,6 +114,7 @@ function filtered(\Illuminate\Support\Collection $ages): void
 function flashed(Request $request, Invoice $invoice): void
 {
     \Mago\confirm($request->old(), 'array<array-key, mixed>');
+    \Mago\confirm($request->header('X-Id'), 'null|string');
     \Mago\confirm($request->user('web'), 'App\Models\User|null');
     $invoice->increment('id');
 

@@ -37,4 +37,14 @@ trait InteractsWithInput
     public function server($key = null, $default = null)
     {
     }
+    /**
+     * Retrieve a header from the request.
+     *
+     * @param  string|null  $key
+     * @param  string|array|null  $default
+     * @return ($key is null ? array<string, list<string|null>> : string|null)
+     */
+    public function header($key = null, $default = null)
+    {
+    }
 }

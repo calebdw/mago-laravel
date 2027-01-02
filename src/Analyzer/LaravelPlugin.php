@@ -8,6 +8,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\CollectionListFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\CustomTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelCounterFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\PivotCollectionFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
@@ -43,6 +44,8 @@ use CalebDW\MagoLaravel\Analyzer\Providers\FactoryProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FactoryResultProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FindProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\FormRequestProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\HttpClientProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\LivewirePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
@@ -175,6 +178,7 @@ final class LaravelPlugin implements Plugin
         );
         $registry->registerIssueFilterHook(new ModelCounterFilter());
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
+        $registry->registerIssueFilterHook(new PivotCollectionFilter());
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
         $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
@@ -189,6 +193,7 @@ final class LaravelPlugin implements Plugin
             new MacroProvider($macros, new ReflectionTypeHelper(), $builderHelper),
         );
         $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($methods));
+        $registry->registerMethodReturnTypeProvider(new HttpClientProvider($methods));
         $registry->registerMethodReturnTypeProvider(
             new DelegatedCallProvider(new DelegateHelper($this->application), $methods),
         );
@@ -337,6 +342,7 @@ final class LaravelPlugin implements Plugin
     private function registerApplication(PluginRegistry $registry): void
     {
         $registry->registerMethodReturnTypeProvider(new ArtisanCommandProvider());
+        $registry->registerPropertyTypeProvider(new LivewirePropertyProvider());
         $registry->registerMethodReturnTypeProvider(new CommandInputProvider(new CommandHelper($this->application)));
 
         $config = new ConfigHelper($this->application);

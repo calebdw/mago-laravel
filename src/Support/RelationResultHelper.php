@@ -13,13 +13,20 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection as BaseCollection;
 use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\ObjectProperty;
 use Mago\Sdk\Analyzer\Type\ObjectShapeType;
+use ReflectionClass;
 
+use function array_key_exists;
 use function is_a;
+use function is_subclass_of;
+use function rescue;
+use function str_starts_with;
 
 /**
  * Knows what a relation holds: a model, or a collection of them.
@@ -27,6 +34,9 @@ use function is_a;
 final class RelationResultHelper
 {
     private const SINGLE = [BelongsTo::class, HasOne::class, HasOneThrough::class, MorphOne::class];
+
+    /** @var array<string, bool> */
+    private array $single = [];
 
     public function __construct(
         private readonly ModelBuilderHelper $builderHelper,
@@ -47,6 +57,10 @@ final class RelationResultHelper
             return $relation->parameters[$result] ?? TypeParser::nullable($related);
         }
 
+        if ($this->isSingle($relation->name)) {
+            return TypeParser::nullable($related);
+        }
+
         $types = [];
         foreach ($related->atomicTypes as $model) {
             $types[] = $model instanceof NamedObjectType && is_a($model->name, Model::class, allow_string: true)
@@ -55,6 +69,30 @@ final class RelationResultHelper
         }
 
         return TypeParser::union(...$types);
+    }
+
+    /** A relation of a package does not say so, but it does start with a model or a collection. */
+    private function isSingle(string $class): bool
+    {
+        if (array_key_exists($class, $this->single)) {
+            return $this->single[$class];
+        }
+
+        if (str_starts_with($class, 'Illuminate\\') || !is_subclass_of($class, Relation::class)) {
+            return $this->single[$class] = false;
+        }
+
+        return $this->single[$class] = rescue(
+            static function () use ($class): bool {
+                $model = new class extends Model {};
+                $relation = (new ReflectionClass($class))->newInstanceWithoutConstructor();
+                $relation->initRelation([$model], relation: 'related');
+
+                return $model->relationLoaded('related') && !$model->getRelation('related') instanceof BaseCollection;
+            },
+            rescue: false,
+            report: false,
+        );
     }
 
     /** Only a pivot of the application's own, as every model is taken to have a plain one. */
@@ -81,7 +119,7 @@ final class RelationResultHelper
             $model->isThis,
             [
                 ...($model->intersections ?? []),
-                new ObjectShapeType([new ObjectProperty($accessor, optional: false, type: $pivot)], sealed: false),
+                new ObjectShapeType([new ObjectProperty($accessor, optional: false, type: $pivot)], sealed: true),
             ],
             $model->remappedParameters,
         );

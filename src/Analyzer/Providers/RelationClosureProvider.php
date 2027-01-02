@@ -11,6 +11,7 @@ use CalebDW\MagoLaravel\Support\ModelRelationHelper;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\QueriesRelationships;
+use Illuminate\Database\Eloquent\Model;
 use Mago\Sdk\Analyzer\CallableSignatureOverride;
 use Mago\Sdk\Analyzer\CallableSignatureProvider;
 use Mago\Sdk\Analyzer\CallableSignatureProviderContext;
@@ -77,24 +78,26 @@ final class RelationClosureProvider implements
         $relation = $this->getRelation($invocation);
         $model = $receiver instanceof NamedObjectType ? $this->calls->getModel($receiver, $context->codebase) : null;
         $method = $context->codebase->getMethod(Builder::class, $invocation->name);
-        if ($model === null || $relation === null || $method === null) {
+        if ($model === null || $method === null) {
             return null;
         }
 
-        $related = $this->relations->getRelated($model, $relation, $context->codebase);
-        if ($related === null) {
+        $related = $relation === null ? null : $this->relations->getRelated($model, $relation, $context->codebase);
+        if ($relation !== null && $related === null) {
             return null;
         }
+
+        // Laravel says that it is a query for the same model, which a relation rarely is.
+        $query = $related === null
+            ? Type::namedObject(Builder::class, TypeParser::plainObject(Model::class))
+            : $this->builderHelper->getBuilderType($related, $context->codebase);
 
         $closure = Type::fromAtomic(
             new CallableType(
                 new CallableSignature(
                     pure: false,
                     closure: true,
-                    parameters: [new CallableParameter('$query', $this->builderHelper->getBuilderType(
-                        $related,
-                        $context->codebase,
-                    ))],
+                    parameters: [new CallableParameter('$query', $query)],
                     returnType: Type::mixed(),
                     source: null,
                     constraints: [],

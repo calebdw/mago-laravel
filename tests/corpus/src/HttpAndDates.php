@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus;
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Http;
+
+enum Suit: string
+{
+    case Hearts = 'h';
+    case Clubs = 'c';
+
+    public function isRed(): bool
+    {
+        return $this === self::Hearts;
+    }
+}
+
+function http_and_dates(Factory $http, CarbonImmutable $from): void
+{
+    \Mago\confirm(Http::get('x'), 'Illuminate\Http\Client\Response');
+    \Mago\confirm(Http::withToken('x'), 'Illuminate\Http\Client\PendingRequest<false>');
+    \Mago\confirm(Http::withToken('x')->get('x'), 'Illuminate\Http\Client\Response');
+    \Mago\confirm($http->baseUrl('x')->get('x'), 'Illuminate\Http\Client\Response');
+    \Mago\confirm($http->get('x'), 'Illuminate\Http\Client\Response');
+    \Mago\confirm(Http::async()->get('x'), 'Illuminate\Http\Client\Promises\LazyPromise');
+    foreach ($from->weeksUntil($from) as $week) {
+        \Mago\confirm($week, 'Carbon\CarbonInterface');
+    }
+    \Mago\confirm(collect($from->toPeriod($from)), 'Illuminate\Support\Collection<int, Carbon\CarbonInterface>');
+    \Mago\confirm(collect(Suit::cases())->filter->isRed(), 'Illuminate\Support\Collection<int, enum(Corpus\Suit)>');
+    \Mago\confirm(collect(Suit::cases())->map->value, 'Illuminate\Support\Collection<int, string>');
+    \Mago\confirm(User::all()->filter->exists, 'Illuminate\Database\Eloquent\Collection<int, App\Models\User>');
+}

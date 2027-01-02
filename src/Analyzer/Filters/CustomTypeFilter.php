@@ -9,6 +9,7 @@ use Mago\Sdk\Analyzer\IssueFilterContext;
 use Mago\Sdk\Analyzer\IssueFilterDecision;
 use Mago\Sdk\Analyzer\IssueFilterHook;
 
+use function implode;
 use function preg_match;
 
 /**
@@ -29,6 +30,7 @@ final class CustomTypeFilter implements IssueFilterHook
             'invalid-property-access',
             'invalid-property-assignment-value',
             'invalid-return-statement',
+            'mismatched-array-index',
             'non-existent-class-like',
             'possibly-invalid-argument',
         ];
@@ -36,7 +38,12 @@ final class CustomTypeFilter implements IssueFilterHook
 
     public function filterIssue(IssueFilterContext $context): IssueFilterDecision
     {
-        return preg_match(self::PATTERN, $context->issue->message) === 1
+        $messages = [$context->issue->message];
+        foreach ($context->issue->annotations as $annotation) {
+            $messages[] = $annotation->message ?? '';
+        }
+
+        return preg_match(self::PATTERN, implode("\n", $messages)) === 1
             ? IssueFilterDecision::Remove
             : IssueFilterDecision::Keep;
     }

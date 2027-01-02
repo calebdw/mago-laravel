@@ -241,6 +241,7 @@ $visitor = new class extends NodeVisitorAbstract {
                 }
 
                 if ($parameter === '@return') {
+                    $doc = $doc === '' ? "/**\n     * @return mixed\n     */" : $doc;
                     $doc = (string) preg_replace('/@return\h+\K.+/', addcslashes($types, '\\'), $doc, limit: 1);
 
                     continue;

@@ -46,6 +46,7 @@ final class CustomTypes
     public static function fill(array $attributes): void
     {
         $attributes['title'] = 'x';
+        var_dump($attributes['name']);
     }
 }
 

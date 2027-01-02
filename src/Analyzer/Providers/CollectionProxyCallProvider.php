@@ -19,6 +19,7 @@ use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\CallableParameter;
+use Mago\Sdk\Analyzer\Type\EnumType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\Visibility;
 
@@ -69,6 +70,10 @@ final class CollectionProxyCallProvider implements CallableSignatureProvider, Me
 
         $calls = [];
         foreach ($proxy->value->atomicTypes as $item) {
+            if ($item instanceof EnumType) {
+                $item = TypeParser::plainObject($item->name)->atomicTypes[0];
+            }
+
             $method = $item instanceof NamedObjectType
                 ? $codebase->getDeclaringMethod($item->name, $invocation->name)
                 : null;

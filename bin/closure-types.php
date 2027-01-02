@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonPeriod;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Database\Eloquent\Concerns\HasEvents;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasRelationships;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Concerns\InteractsWithFlashData;
+use Illuminate\Http\Concerns\InteractsWithInput;
 use Illuminate\Mail\Mailer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\DatabaseRule;
@@ -51,6 +53,10 @@ return [
         ),
         ...array_fill_keys(['joinSub', 'leftJoinSub', 'rightJoinSub'], ['query' => $query, 'first' => $join]),
         ...array_fill_keys(['selectSub', 'fromSub', 'union', 'unionAll'], ['query' => $query]),
+    ],
+    CarbonPeriod::class => ['getIterator' => ['@return' => '\Iterator<int, \Carbon\CarbonInterface>']],
+    InteractsWithInput::class => [
+        'header' => ['@return' => '($key is null ? array<string, list<string|null>> : string|null)'],
     ],
     InteractsWithFlashData::class => [
         'old' => ['@return' => '($key is null ? array<array-key, mixed> : array|string|null)'],
