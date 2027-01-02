@@ -8,6 +8,7 @@ use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Database\Eloquent\Concerns\HasEvents;
 use Illuminate\Database\Eloquent\Concerns\HasRelationships;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Concerns\InteractsWithFlashData;
 use Illuminate\Http\Concerns\InteractsWithInput;
@@ -54,8 +55,13 @@ return [
         ...array_fill_keys(['joinSub', 'leftJoinSub', 'rightJoinSub'], ['query' => $query, 'first' => $join]),
         ...array_fill_keys(['selectSub', 'fromSub', 'union', 'unionAll'], ['query' => $query]),
     ],
+    BelongsToMany::class => array_fill_keys(['saveMany', 'saveManyQuietly'], ['@template' => 'TContainer of iterable<mixed, TRelatedModel>', 'models' => '=TContainer']),
     CarbonPeriod::class => ['getIterator' => ['@return' => '\Iterator<int, \Carbon\CarbonInterface>']],
     InteractsWithInput::class => [
+        'cookie' => ['@return' => '($key is null ? array<string, string|null> : string|null)'],
+        'server' => [
+            '@return' => '($key is null ? array<string, float|int|list<string>|string> : ($key is \'argv\' ? list<string>|TDefault : float|int|string|TDefault))',
+        ],
         'header' => ['@return' => '($key is null ? array<string, list<string|null>> : string|null)'],
     ],
     InteractsWithFlashData::class => [

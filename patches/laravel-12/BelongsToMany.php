@@ -407,4 +407,30 @@ class BelongsToMany extends \Illuminate\Database\Eloquent\Relations\Relation
     public function createMany(iterable $records, array $joinings = [])
     {
     }
+    /**
+     * Save an array of new models and attach them to the parent model.
+     *
+     * @template TContainer of \Illuminate\Support\Collection<array-key, TRelatedModel>|array<array-key, TRelatedModel>
+     *
+     * @template TContainer of iterable<mixed, TRelatedModel>
+     * @param  TContainer  $models
+     * @param  array  $pivotAttributes
+     * @return TContainer
+     */
+    public function saveMany($models, array $pivotAttributes = [])
+    {
+    }
+    /**
+     * Save an array of new models without raising any events and attach them to the parent model.
+     *
+     * @template TContainer of \Illuminate\Support\Collection<array-key, TRelatedModel>|array<array-key, TRelatedModel>
+     *
+     * @template TContainer of iterable<mixed, TRelatedModel>
+     * @param  TContainer  $models
+     * @param  array  $pivotAttributes
+     * @return TContainer
+     */
+    public function saveManyQuietly($models, array $pivotAttributes = [])
+    {
+    }
 }

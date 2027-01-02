@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\BuilderCall;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
+use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -37,7 +38,11 @@ final class BuilderCallProvider implements
 
     public function getTargets(): array
     {
-        $targets = [MethodTarget::allMethods(Builder::class), MethodTarget::allMethods(Relation::class)];
+        $targets = [
+            MethodTarget::allMethods(Builder::class),
+            MethodTarget::allMethods(BuilderContract::class),
+            MethodTarget::allMethods(Relation::class),
+        ];
         if ($this->forwardModelCalls) {
             $targets[] = MethodTarget::allMethods(Model::class);
         }

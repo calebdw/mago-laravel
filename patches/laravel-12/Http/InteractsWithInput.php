@@ -32,9 +32,19 @@ trait InteractsWithInput
      * @template TDefault
      * @param  string|null  $key
      * @param  TDefault  $default
-     * @return ($key is null ? array<string, float|int|list<string>|string> : float|int|list<string>|string|TDefault)
+     * @return ($key is null ? array<string, float|int|list<string>|string> : ($key is 'argv' ? list<string>|TDefault : float|int|string|TDefault))
      */
     public function server($key = null, $default = null)
+    {
+    }
+    /**
+     * Retrieve a cookie from the request.
+     *
+     * @param  string|null  $key
+     * @param  string|array|null  $default
+     * @return ($key is null ? array<string, string|null> : string|null)
+     */
+    public function cookie($key = null, $default = null)
     {
     }
     /**

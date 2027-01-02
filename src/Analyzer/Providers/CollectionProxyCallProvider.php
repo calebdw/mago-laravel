@@ -6,6 +6,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Support\BuilderCall;
+use CalebDW\MagoLaravel\Support\CallResultHelper;
 use CalebDW\MagoLaravel\Support\CollectionProxyHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use Illuminate\Support\HigherOrderCollectionProxy;
@@ -21,7 +22,10 @@ use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\CallableParameter;
 use Mago\Sdk\Analyzer\Type\EnumType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\SimpleAtomicType;
+use Mago\Sdk\Analyzer\Type\SimpleAtomicTypeKind;
 use Mago\Sdk\Analyzer\Type\Visibility;
+use Mago\Sdk\Analyzer\TypeComparator;
 
 use function array_map;
 
@@ -42,19 +46,19 @@ final class CollectionProxyCallProvider implements CallableSignatureProvider, Me
 
     public function getCallableSignature(CallableSignatureProviderContext $context): ?EffectiveCallableSignature
     {
-        return $this->find($context->invocation, $context->codebase)?->signature;
+        return $this->find($context->invocation, $context->codebase, $context->types)?->signature;
     }
 
     public function getReturnType(ReturnTypeProviderContext $context): ?Type
     {
         $receiver = $context->invocation->receiverType;
         $proxy = $receiver === null ? null : $this->proxies->getProxy($receiver);
-        $call = $this->find($context->invocation, $context->codebase);
+        $call = $this->find($context->invocation, $context->codebase, $context->types);
 
         return $proxy === null || $call === null ? null : $this->proxies->getResult($proxy, $call->returnType);
     }
 
-    private function find(Invocation $invocation, Codebase $codebase): ?BuilderCall
+    private function find(Invocation $invocation, Codebase $codebase, TypeComparator $comparator): ?BuilderCall
     {
         $proxy = $invocation->receiverType === null ? null : $this->proxies->getProxy($invocation->receiverType);
         if ($proxy === null) {
@@ -70,6 +74,11 @@ final class CollectionProxyCallProvider implements CallableSignatureProvider, Me
 
         $calls = [];
         foreach ($proxy->value->atomicTypes as $item) {
+            // Mago has its own say on what may be null.
+            if ($item instanceof SimpleAtomicType && $item->kind === SimpleAtomicTypeKind::Null) {
+                continue;
+            }
+
             if ($item instanceof EnumType) {
                 $item = TypeParser::plainObject($item->name)->atomicTypes[0];
             }
@@ -81,7 +90,21 @@ final class CollectionProxyCallProvider implements CallableSignatureProvider, Me
                 return null;
             }
 
-            $calls[] = $this->methods->describe($method, $item, $codebase);
+            $calls[] = $this->methods->describe(
+                $method,
+                $item,
+                $codebase,
+                CallResultHelper::resolve(
+                    $method->returnType->type ?? Type::mixed(),
+                    $method,
+                    $invocation,
+                    $comparator,
+                ),
+            );
+        }
+
+        if ($calls === []) {
+            return null;
         }
 
         return new BuilderCall(

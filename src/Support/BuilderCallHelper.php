@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Support;
 
+use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -81,6 +82,11 @@ final class BuilderCallHelper
     {
         if (is_a($receiver->name, Model::class, allow_string: true)) {
             return $receiver;
+        }
+
+        // The contract does not say which model it queries.
+        if (strcasecmp($receiver->name, BuilderContract::class) === 0) {
+            return new NamedObjectType(Model::class, null, null, false, false, null, false);
         }
 
         if (
@@ -164,13 +170,13 @@ final class BuilderCallHelper
 
         return new BuilderCall(
             $this->methods->getSignature($method, $metadata->parameters, $model, $codebase),
-            $returnType === null || $this->returnsItself($returnType, $builder)
+            $returnType === null || self::returnsItself($returnType, $builder)
                 ? $forwarder
                 : $this->methods->specialize($returnType, $model, $codebase),
         );
     }
 
-    private function returnsItself(Type $type, string $builder): bool
+    public static function returnsItself(Type $type, string $builder): bool
     {
         foreach ($type->atomicTypes as $atomicType) {
             if (

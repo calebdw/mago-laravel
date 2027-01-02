@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
 use CalebDW\MagoLaravel\Support\BuilderCall;
+use CalebDW\MagoLaravel\Support\CallResultHelper;
 use CalebDW\MagoLaravel\Support\DelegateHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use Faker\Generator;
@@ -21,6 +22,7 @@ use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\TypeComparator;
 use Mago\Sdk\Analyzer\UndeclaredReturnTypeProvider;
 
 /**
@@ -50,15 +52,15 @@ final class DelegatedCallProvider implements
 
     public function getCallableSignature(CallableSignatureProviderContext $context): ?EffectiveCallableSignature
     {
-        return $this->find($context->invocation, $context->codebase)?->signature;
+        return $this->find($context->invocation, $context->codebase, $context->types)?->signature;
     }
 
     public function getReturnType(ReturnTypeProviderContext $context): ?Type
     {
-        return $this->find($context->invocation, $context->codebase)?->returnType;
+        return $this->find($context->invocation, $context->codebase, $context->types)?->returnType;
     }
 
-    private function find(Invocation $invocation, Codebase $codebase): ?BuilderCall
+    private function find(Invocation $invocation, Codebase $codebase, TypeComparator $comparator): ?BuilderCall
     {
         $receiver = $invocation->receiverType->atomicTypes[0] ?? null;
         if (!$receiver instanceof NamedObjectType) {
@@ -67,6 +69,18 @@ final class DelegatedCallProvider implements
 
         $method = $this->delegates->findMethod($receiver->name, $invocation->name, $codebase);
 
-        return $method === null ? null : $this->methods->describe($method, $receiver, $codebase);
+        return $method === null
+            ? null
+            : $this->methods->describe(
+                $method,
+                $receiver,
+                $codebase,
+                CallResultHelper::resolve(
+                    $method->returnType->type ?? Type::mixed(),
+                    $method,
+                    $invocation,
+                    $comparator,
+                ),
+            );
     }
 }

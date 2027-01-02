@@ -49,3 +49,22 @@ function pivots(Tag $tag): void
         return [$user->name => $user->id];
     });
 }
+
+/** @return \Illuminate\Support\Collection<int, string> */
+function general_items(): \Illuminate\Support\Collection
+{
+    return collect(['draft', 'sent']);
+}
+
+/** @return \Illuminate\Support\Collection<string, array{size: int, paid: bool}> */
+function general_shapes(): \Illuminate\Support\Collection
+{
+    return collect(['a', 'b'])->mapWithKeys(static fn(string $name): array => [$name => ['size' => 2, 'paid' => true]]);
+}
+
+/** @return \Illuminate\Support\Collection<int, string> */
+function other_items(): \Illuminate\Support\Collection
+{
+    // @mago-expect analysis:invalid-return-statement
+    return collect([1, 'sent']);
+}

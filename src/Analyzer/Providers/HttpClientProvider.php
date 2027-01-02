@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
-use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
+use CalebDW\MagoLaravel\Support\CallResultHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
@@ -13,7 +13,6 @@ use Mago\Sdk\Analyzer\MethodReturnTypeProvider;
 use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\ReturnTypeProviderContext;
 use Mago\Sdk\Analyzer\Type;
-use Mago\Sdk\Analyzer\Type\ConditionalType;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
 use Mago\Sdk\Analyzer\Type\Visibility;
 
@@ -61,23 +60,9 @@ final class HttpClientProvider implements MethodReturnTypeProvider
             return null;
         }
 
-        return $this->select($this->methods->describe($method, $request, $context->codebase)->returnType, $context);
-    }
-
-    private function select(Type $type, ReturnTypeProviderContext $context): Type
-    {
-        $types = [];
-        foreach ($type->atomicTypes as $atomicType) {
-            if (!$atomicType instanceof ConditionalType) {
-                $types[] = Type::fromAtomic($atomicType);
-
-                continue;
-            }
-
-            $isMet = $context->types->isContainedBy($atomicType->subject, $atomicType->target);
-            $types[] = $isMet !== $atomicType->negated ? $atomicType->then : $atomicType->otherwise;
-        }
-
-        return TypeParser::union(...$types);
+        return CallResultHelper::select(
+            $this->methods->describe($method, $request, $context->codebase)->returnType,
+            $context->types,
+        );
     }
 }

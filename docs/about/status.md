@@ -7,9 +7,14 @@ Here's where things stand, so you can decide if it's ready for you.
 - Columns, casts, accessors and relations on your models
 - `builder-of<Post>` and the other [types for your own PHPDocs](../guide/phpdoc-types.md)
 - Collections: `->filter()` and `->whereNotNull()` drop `null`, and `->values()->all()` is a list
+- Collections of exact values, where `collect(['draft', 'sent'])` is fine as a
+  `Collection<int, string>`
 - The HTTP client: `Http::get()` gives a response, `Http::async()->get()` a promise
 - Computed properties of Livewire components
 - Traits, where `$this` has what every class that uses the trait has
+- Columns your own `Blueprint` macros add in a migration
+- The query builder of your connection, such as the one from a package for common table expressions
+- `$app->config` and whatever else you read from the container that way
 - Translations by their key, and aliases such as `\DB`
 - Relations you add with `resolveRelationUsing()`
 - Queries that start with `User::query()`, and `User::where()` too if you

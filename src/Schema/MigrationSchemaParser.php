@@ -12,6 +12,7 @@ use Exception;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PhpParser\ConstExprEvaluator;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
@@ -438,6 +439,12 @@ final class MigrationSchemaParser
                 continue;
             }
 
+            if (Blueprint::hasMacro($methodName)) {
+                $this->runMacro($methodName, $firstMethodCall, $table, $argName, $nullable, $stmt);
+
+                continue;
+            }
+
             // The methods that name their column after a model rather than
             // passing one, so the column has to be derived before the name
             // based dispatch below can do anything with it.
@@ -595,6 +602,69 @@ final class MigrationSchemaParser
     }
 
     /**
+     * Runs a macro on a blueprint that is never executed, to see its columns.
+     *
+     * @throws Exception
+     */
+    private function runMacro(
+        string $macro,
+        MethodCall $call,
+        Table $table,
+        string $argName,
+        bool $nullable,
+        Expression $stmt,
+    ): void {
+        $blueprint = rescue(function () use ($macro, $call, $table): Blueprint {
+            $evaluator = new ConstExprEvaluator();
+            $arguments = [];
+            foreach ($call->getArgs() as $argument) {
+                $arguments[$argument->name->name ?? count($arguments)] =
+                    $this->resolveName($argument->value) ?? $evaluator->evaluateDirectly($argument->value);
+            }
+
+            $connection = DB::connection($this->getCurrentConnection()->name);
+            $connection->getSchemaBuilder();
+            $blueprint = new Blueprint($connection, $table->name);
+            $blueprint->__call($macro, $arguments);
+
+            return $blueprint;
+        }, report: false);
+
+        if (!$blueprint instanceof Blueprint) {
+            return;
+        }
+
+        $columns = $blueprint->getColumns();
+        foreach ($columns as $column) {
+            /** @var array{type: string, name: string, nullable?: bool, unsigned?: bool, allowed?: array<int, mixed>, ...} $attributes */
+            $attributes = $column->getAttributes();
+            $type = strtolower($attributes['type']);
+            $isUnsigned = ($attributes['unsigned'] ?? false) && in_array($type, self::UNSIGNABLE_METHODS, strict: true);
+
+            $this->processStatementAlterMethod(
+                $isUnsigned ? 'unsigned' . $type : $type,
+                null,
+                $table,
+                $attributes['name'],
+                ($attributes['nullable'] ?? false) || $nullable && count($columns) === 1,
+                null,
+                $argName,
+                $table->name,
+                $attributes['allowed'] ?? null,
+                $stmt,
+            );
+        }
+
+        foreach ($blueprint->getCommands() as $command) {
+            /** @var array{name: string, columns?: list<string>, ...} $attributes */
+            $attributes = $command->getAttributes();
+            foreach ($attributes['name'] === 'dropColumn' ? $attributes['columns'] ?? [] : [] as $column) {
+                $table->dropColumn($column);
+            }
+        }
+    }
+
+    /**
      * The table or column a literal or a class constant names.
      *
      * A constant only answers when it resolves to exactly one string.
@@ -641,6 +711,7 @@ final class MigrationSchemaParser
             return null;
         }
 
+        /** @var mixed $name */
         $name = rescue(static fn() => $constant->getValue(), report: false);
 
         return is_string($name) ? $name : null;

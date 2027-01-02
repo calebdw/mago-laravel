@@ -38,9 +38,14 @@ final class MethodHelper
         return $metadata === null ? null : $this->describe($metadata, $model, $codebase);
     }
 
-    public function describe(FunctionLikeMetadata $method, NamedObjectType $receiver, Codebase $codebase): BuilderCall
-    {
-        $returnType = $method->returnType->type ?? Type::mixed();
+    /** @param Type|null $returnType When this call is known to give something more precise. */
+    public function describe(
+        FunctionLikeMetadata $method,
+        NamedObjectType $receiver,
+        Codebase $codebase,
+        ?Type $returnType = null,
+    ): BuilderCall {
+        $returnType ??= $method->returnType->type ?? Type::mixed();
         $templates = $this->getTemplates($receiver, $codebase);
         $bind = match (true) {
             is_a($receiver->name, Model::class, allow_string: true) => fn(Type $type): Type => $this->specialize(

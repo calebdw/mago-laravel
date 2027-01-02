@@ -10,6 +10,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('invoices', static function (Blueprint $table): void {
+            $table->signedOff('approved', withNote: true);
             $table->id();
             $table->foreignId('owner_id');
             $table->integer('total');
