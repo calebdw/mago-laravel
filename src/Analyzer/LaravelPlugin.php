@@ -74,6 +74,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResponseFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ValidateAssertionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidatedInputProvider;
@@ -364,6 +365,7 @@ final class LaravelPlugin implements Plugin
         );
         $registry->registerFunctionReturnTypeProvider(new ValidatorFunctionProvider($validation));
         $registry->registerMethodReturnTypeProvider(new ValidateCallProvider($validation));
+        $registry->registerMethodAssertionProvider(new ValidateAssertionProvider($validation));
         $registry->registerMethodReturnTypeProvider(new ValidatorProvider($validation));
         $registry->registerPropertyTypeProvider(new RequestPropertyProvider($validation));
         $registry->registerMethodReturnTypeProvider(new FormRequestProvider($validation, $columns));

@@ -89,3 +89,48 @@ function requests_inline(Request $request, Factory $factory, array $more, bool $
     \Mago\confirm($factory->make([], ['title' => 'required|string'])->validate(), "array{'title': string}");
     \Mago\confirm(validator([], ['title' => 'required|string'])->validated(), "array{'title': string}");
 }
+
+function requests_validated_properties(Request $request, PatchRequest $patch): void
+{
+    \Mago\confirm($request->title, 'mixed');
+    $request->validate(['title' => 'required|string', 'pages' => 'integer', 'headers' => 'required|string']);
+    \Mago\confirm($request->title, 'string');
+    \Mago\confirm($request->pages, 'int|null|numeric-string');
+    \Mago\confirm($request->unknown, 'mixed');
+    \Mago\confirm($request->headers, 'Symfony\Component\HttpFoundation\HeaderBag');
+    \Mago\confirm($request->user(), 'App\Models\User|null');
+    \Mago\confirm($request->string('title'), 'Illuminate\Support\Stringable');
+    \Mago\confirm($request->input('title'), 'mixed');
+    $request->validate(['pages' => 'required|integer', 'extra' => 'required|string']);
+    \Mago\confirm($request->pages, 'int|numeric-string');
+    \Mago\confirm($request->extra, 'string');
+    \Mago\confirm($request->title, 'string');
+    $patch->validateWithBag('post', ['extra' => 'required|string']);
+    \Mago\confirm($patch->extra, 'string');
+    \Mago\confirm($patch->title, 'null|string');
+    $request->validate(['pages' => 'required|array', 'extra' => 'required|integer']);
+    \Mago\confirm($request->pages, 'int|numeric-string');
+    \Mago\confirm($request->title, 'string');
+}
+
+final class RequestController
+{
+    use \Illuminate\Foundation\Validation\ValidatesRequests;
+
+    public function store(Request $request): void
+    {
+        $this->validate($request, ['title' => 'required|string']);
+        \Mago\confirm($request->title, 'string');
+        $this->validateWithBag('post', $request, ['body' => 'nullable|string']);
+        \Mago\confirm($request->body, 'null|string');
+        \Mago\confirm($request->title, 'string');
+    }
+}
+
+/** @param Request&object{page?: int, title: string} $request */
+function requests_declared_shape(Request $request): void
+{
+    $request->validate(['title' => 'required|in:a,b', 'more' => 'required|string']);
+    \Mago\confirm($request->title, "string('a')|string('b')");
+    \Mago\confirm($request->more, 'string');
+}

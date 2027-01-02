@@ -15,6 +15,7 @@ use Mago\Sdk\Analyzer\Type\ArrayItem;
 use Mago\Sdk\Analyzer\Type\ArrayKey;
 use Mago\Sdk\Analyzer\Type\ArrayKeyKind;
 use Mago\Sdk\Analyzer\Type\KeyedArrayType;
+use Mago\Sdk\Analyzer\Type\ObjectProperty;
 
 use function array_filter;
 use function array_key_exists;
@@ -63,13 +64,40 @@ final class ValidationHelper
         return $hasFields ? TypeParser::union(...array_map($this->builder->build(...), $rules)) : null;
     }
 
+    /**
+     * What the properties of a request hold once its input passed these rules.
+     *
+     * @return list<ObjectProperty>
+     */
+    public function getInput(Type $rules): array
+    {
+        $shape = $this->getShapeOfRules($rules);
+        $properties = [];
+        foreach ($shape->atomicTypes ?? [] as $atomicType) {
+            foreach ($atomicType instanceof KeyedArrayType ? $atomicType->knownItems ?? [] : [] as $item) {
+                $name = (string) $item->key->value;
+                $type = self::getValue($shape, $name);
+                if ($type !== null) {
+                    $properties[$name] = new ObjectProperty($name, optional: false, type: $type);
+                }
+            }
+        }
+
+        return array_values($properties);
+    }
+
     /** The type of `$request->name`, which is null for a field that was not sent. */
     public function getInputType(string $class, string $name): ?Type
     {
+        return self::getValue($this->getShape($class), $name);
+    }
+
+    private static function getValue(?Type $data, string $name): ?Type
+    {
         $types = [];
         $isMissing = false;
-        foreach ($this->getShape($class)->atomicTypes ?? [] as $shape) {
-            $item = $shape instanceof KeyedArrayType ? $this->getItem($shape, $name) : null;
+        foreach ($data->atomicTypes ?? [] as $shape) {
+            $item = $shape instanceof KeyedArrayType ? self::getItem($shape, $name) : null;
             $isMissing = $isMissing || $item === null || $item->optional;
             if ($item !== null) {
                 $types[] = $item->type;
@@ -93,7 +121,7 @@ final class ValidationHelper
         return $this->rebuild($data, function (KeyedArrayType $shape) use ($keys): KeyedArrayType {
             $items = [];
             foreach ($keys as $key) {
-                $item = $this->getItem($shape, $key);
+                $item = self::getItem($shape, $key);
                 $items[] =
                     $item === null && $shape->valueType !== null
                         ? new ArrayItem(
@@ -142,7 +170,7 @@ final class ValidationHelper
         return TypeParser::union(...$types);
     }
 
-    private function getItem(KeyedArrayType $shape, string $key): ?ArrayItem
+    private static function getItem(KeyedArrayType $shape, string $key): ?ArrayItem
     {
         foreach ($shape->knownItems ?? [] as $item) {
             if ((string) $item->key->value === $key) {

@@ -34,6 +34,7 @@ It works without a form request too:
 ```php
 $data = $request->validate(['title' => 'required|string']);
 // array{title: string}
+$request->title; // string
 
 Validator::make($input, ['title' => 'required|string'])->validated();
 // array{title: string}

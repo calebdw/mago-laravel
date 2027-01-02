@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer\Providers;
 
+use CalebDW\MagoLaravel\Support\ObjectShapeHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use Illuminate\Http\Request;
 use Mago\Sdk\Analyzer\PropertyTarget;
@@ -34,6 +35,10 @@ final class RequestPropertyProvider implements PropertyTypeProvider
         return $context->codebase->propertyExists($class, $property)
         || $context->codebase->magicPropertyExists($class, $property)
             ? null
-            : new PropertyType($this->validation->getInputType($class, $context->access->property) ?? Type::mixed());
+            : new PropertyType(
+                ObjectShapeHelper::getProperty($context->access->receiverType, $context->access->property)
+                ?? $this->validation->getInputType($class, $context->access->property)
+                ?? Type::mixed(),
+            );
     }
 }
