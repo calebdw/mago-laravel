@@ -77,6 +77,9 @@ enum Rule: string
     /** Reports `Config::string('app.debug')`, as that is a boolean. */
     case ConfigAccessor = 'laravel-config-accessor';
 
+    /** Reports deferred service providers without a `provides()` method. */
+    case DeferredProviderProvides = 'laravel-deferred-provider-provides';
+
     /**
      * These only report what is certainly missing.
      *

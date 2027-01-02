@@ -297,6 +297,28 @@ There is more than one way to wait, and they all count: `->afterCommit()`, an
 connection in `config/queue.php`. With the `database` driver the jobs are part of
 the transaction already, so those are fine as well.
 
+## Deferred provider provides
+
+`Rule::DeferredProviderProvides`
+
+Catches deferred service providers without a `provides()` method. Laravel waits with
+those until someone needs what they provide, so if yours doesn't say what that is, it
+is never loaded:
+
+```php
+class PaymentServiceProvider extends ServiceProvider implements DeferrableProvider
+{
+    public function register(): void { /* ... */ }
+
+    public function provides(): array
+    {
+        return [PaymentGateway::class];
+    }
+}
+```
+
+A provider with a `when()` method is fine, as those events load it too.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`
