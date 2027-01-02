@@ -16,6 +16,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\UnusedMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportBatchedJobs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
@@ -390,6 +391,7 @@ final class LaravelPlugin implements Plugin
             Rule::JobSerializesModels,
             Rule::BatchableJobChecksCancellation,
         );
+        $rules->register(new ReportBatchedJobs($this->rules), Rule::BatchedJobIsBatchable, Rule::BatchedUniqueJob);
     }
 
     private function registerCustomTypes(

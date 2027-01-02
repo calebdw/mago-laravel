@@ -203,6 +203,31 @@ you dispatched it. Has it been paid since? The job won't know. With `SerializesM
 only the id goes on the queue, and the job gets the invoice from your database when it
 runs. The `Queueable` trait from `Illuminate\Foundation\Queue` includes it.
 
+## Batched job is batchable
+
+`Rule::BatchedJobIsBatchable`
+
+Catches jobs that can't be in a batch, as they don't use the `Batchable` trait.
+Laravel throws an exception for those:
+
+```php
+Bus::batch([
+    new ResizePhoto($photo),
+    [new CropPhoto($photo), new SendPhoto($photo)],
+]);
+```
+
+It looks at every job in the list, those in a chain as well. A variable or a
+collection works too, as long as Mago knows what is in it.
+
+## Batched unique job
+
+`Rule::BatchedUniqueJob`
+
+Catches unique jobs in `Bus::batch()`, `Bus::bulk()` and `Queue::bulk()`. Laravel
+only checks if a job is unique when you dispatch it by itself, so there can be two of
+it after all.
+
 ## Batchable job checks cancellation
 
 `Rule::BatchableJobChecksCancellation`

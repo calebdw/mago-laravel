@@ -60,6 +60,12 @@ enum Rule: string
     /** Reports batchable jobs that keep running when their batch is cancelled. */
     case BatchableJobChecksCancellation = 'laravel-batchable-job-checks-cancellation';
 
+    /** Reports `Bus::batch([new SendInvoice()])` when that job is not batchable. */
+    case BatchedJobIsBatchable = 'laravel-batched-job-is-batchable';
+
+    /** Reports unique jobs in a batch, where nothing keeps them unique. */
+    case BatchedUniqueJob = 'laravel-batched-unique-job';
+
     /**
      * These only report what is certainly missing.
      *
