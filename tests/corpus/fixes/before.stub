@@ -6,7 +6,10 @@ namespace Corpus\Fixes;
 
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Collection;
@@ -59,4 +62,26 @@ function archive(): void
         Archive::dispatch();
         dispatch(new Archive())->onQueue('archive');
     });
+}
+
+final class Folder extends Model
+{
+    /** @param Builder<self> $query */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereKey(1);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    function closed(Builder $query): void
+    {
+        $query->whereKey(1);
+    }
+
+    /** @return Attribute<string, never> */
+    public function title(): Attribute
+    {
+        return Attribute::get(static fn(): string => 'title');
+    }
 }

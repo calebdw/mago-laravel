@@ -27,6 +27,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslationCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMethodVisibility;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportTransactionDispatches;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
@@ -361,6 +362,7 @@ final class LaravelPlugin implements Plugin
             Rule::UnnecessaryToArray,
         );
         $rules->register(new ReportModelMake($receivers), Rule::ModelMake);
+        $rules->register(new ReportModelMethodVisibility(), Rule::ModelMethodVisibility);
         $this->registerApplicationRules($rules, $receivers);
     }
 

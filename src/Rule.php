@@ -6,6 +6,8 @@ namespace CalebDW\MagoLaravel;
 
 /**
  * The checks an application can turn on. Those in `defaults()` are always on.
+ *
+ * @mago-expect lint:too-many-enum-cases
  */
 enum Rule: string
 {
@@ -68,6 +70,9 @@ enum Rule: string
 
     /** Reports jobs dispatched in `DB::transaction()` without `->afterCommit()`. */
     case DispatchInTransactionAfterCommit = 'laravel-dispatch-in-transaction-after-commit';
+
+    /** Reports scopes and accessors that are public, while only Laravel calls them. */
+    case ModelMethodVisibility = 'laravel-model-method-visibility';
 
     /**
      * These only report what is certainly missing.

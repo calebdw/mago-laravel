@@ -45,6 +45,7 @@ vendor/bin/mago analyze --fix
 | `$query->get()->first()` | `$query->first()` |
 | `$query->get()->isEmpty()` | `$query->doesntExist()` |
 | `$query->get()->isNotEmpty()` | `$query->exists()` |
+| `public function scopeActive()` | `protected function scopeActive()` |
 | a job without `SerializesModels` | a job with it |
 | `SendInvoice::dispatch()` in a transaction | `SendInvoice::dispatch()->afterCommit()` |
 
@@ -53,6 +54,7 @@ too, and a quick look from you:
 
 - The ones that drop a `get()`. If `$query` got a limit or a `groupBy()` somewhere
   else, the result could change.
+- Scopes and accessors that are no longer public, in case you do call one directly.
 - `afterCommit()`, as the job then starts a bit later.
 - `SerializesModels`, as the job then works with what is in your database by the time
   it runs.
@@ -326,6 +328,26 @@ Catches `value('a')` and `with($user)`, which hand back what you gave them.
 
 Catches `Post::make([...])`. It sets up a whole query just to create a model, and
 `new Post([...])` gives you the same thing.
+
+## Model method visibility
+
+`Rule::ModelMethodVisibility`
+
+Catches scopes and accessors that aren't `protected`:
+
+```php
+#[Scope]
+public function active(Builder $query): void { /* ... */ }   // caught
+
+public function fullName(): Attribute { /* ... */ }          // caught
+
+protected function initials(): Attribute { /* ... */ }       // fine
+```
+
+You write `User::query()->active()` and `$user->full_name`, and Laravel calls the
+method for you. If it's public, someone may call it directly by accident. If it's
+private, Laravel can't reach it at all. A method that a parent, a trait or an
+interface wants to be public is left alone.
 
 ## Model forwarding to builder
 
