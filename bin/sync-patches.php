@@ -492,6 +492,8 @@ $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false])
 $statements = $traverser->traverse($parser->parse("<?php\n" . $remaining) ?? []);
 file_put_contents($target . '/Closures.php', $printer->prettyPrintFile($statements) . "\n");
 
+copy(__DIR__ . '/functions.stub', $target . '/Functions.php');
+
 printf("Laravel %s: %d patches\n", $laravel, count($files));
 foreach ($visitor->dropped as $symbol) {
     printf("  dropped %s\n", $symbol);

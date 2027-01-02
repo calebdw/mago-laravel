@@ -54,6 +54,8 @@ Here's where things stand, so you can decide if it's ready for you.
 - `$post->toResource()` and `$posts->toResourceCollection()`, by the resource your model has
 - Calls with a name of your own in them, such as `redirect('/')->withError('No')` and
   `DB::table('users')->whereEmail($email)`
+- What you check with `abort_if()`, `abort_unless()`, `throw_if()` and `throw_unless()`:
+  after `abort_unless($user, 404)` there is a user
 - Macros and mixins, including `$this` inside them
 - `$payments->driver('stripe')` on your own managers, from what `createStripeDriver()` returns
 - `now()`, `Date::parse()`, `$request->date()` and the dates of a model, which follow

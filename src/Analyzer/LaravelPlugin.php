@@ -97,6 +97,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ResourceClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResponseFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ScopeMacroProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ThrowUnlessProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateAssertionProvider;
@@ -253,6 +254,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new MagicCallProvider());
         $registry->registerMethodReturnTypeProvider(new NovaActionProvider());
         $registry->registerFunctionReturnTypeProvider(new ResponseFunctionProvider());
+        $registry->registerFunctionReturnTypeProvider(new ThrowUnlessProvider());
         $registry->registerMethodReturnTypeProvider(new ManagerDriverProvider(new ManagerHelper($this->application)));
         $delegates = new DelegateHelper($this->application);
         $registry->registerMethodReturnTypeProvider(new DelegatedCallProvider($delegates, $methods));
