@@ -41,6 +41,10 @@ vendor/bin/mago analyze --fix
 | `Post::make(['title' => 'Hi'])` | `new Post(['title' => 'Hi'])` |
 | `$names->toArray()` | `$names->all()` |
 | `value('a')` | `'a'` |
+| `$names->count() === 0` | `$names->isEmpty()` |
+| `! $names->contains('a')` | `$names->doesntContain('a')` |
+| `where('likes', null)` | `whereNull('likes')` |
+| `$post->comments()->orderBy('created_at', 'desc')` | `$post->comments()->latest()` |
 | `$query->get()->count()` | `$query->count()` |
 | `$query->get()->first()` | `$query->first()` |
 | `$query->get()->isEmpty()` | `$query->doesntExist()` |
@@ -61,6 +65,11 @@ too, and a quick look from you:
 - `afterCommit()`, as the job then starts a bit later.
 - `SerializesModels`, as the job then works with what is in your database by the time
   it runs.
+
+So does `latest()` on a model. It puts the table in front of the column when there
+are joins, which is almost always what you want, but it's a different query.
+
+There are [more fixes](fixes.md) that come with `mago lint`.
 
 It only fixes what a rule reports, so turn on the rules you want first. Mago's
 own fixes run along with them.
@@ -384,6 +393,47 @@ User::query()->pluck('id')->max();          // caught
 User::query()->count();                     // fine
 User::all()->where('initials', 'CW');       // fine, if that's an accessor
 ```
+
+## Collection count comparison
+
+`Rule::CollectionCountComparison`
+
+```php
+$names->count() === 0;    // caught: use isEmpty()
+$names->count() > 0;      // caught: use isNotEmpty()
+$names->count() > 1;      // fine
+```
+
+## Negated collection call
+
+`Rule::NegatedCollectionCall`
+
+```php
+! $names->contains('a');    // caught: use doesntContain()
+! $names->isEmpty();        // caught: use isNotEmpty()
+```
+
+## Where null comparison
+
+`Rule::WhereNullComparison`
+
+```php
+$query->where('likes', null);          // caught: use whereNull()
+$query->where('likes', '!=', null);    // caught: use whereNotNull()
+```
+
+These do the same thing, but one of them says so.
+
+## Order by created at
+
+`Rule::OrderByCreatedAt`
+
+```php
+$query->orderBy('created_at', 'desc');    // caught: use latest()
+$query->orderBy('created_at');            // caught: use oldest()
+```
+
+It leaves models alone that have another name for that column.
 
 ## Unnecessary to array
 

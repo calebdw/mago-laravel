@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Fixes;
+
+use App\Models\PostCollection;
+use App\Models\User;
+use Countable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
+
+/**
+ * @param Collection<int, string> $names
+ * @param LazyCollection<int, string> $lines
+ * @param array{names?: Collection<int, string>} $data
+ */
+function conditions(Collection $names, LazyCollection $lines, PostCollection $posts, User $user, Countable $other, array $data, ?User $maybe): bool
+{
+    if ($names->count() === 0) {
+        return true;
+    }
+
+    if ($names->count() > 0 && $lines->count() == 0 || 0 === $posts->count()) {
+        return 1 <= $names->filter()->count();
+    }
+
+    $a = $names->count() !== 0;
+    $a = 0 < $names
+        ->values()
+        ->count();
+    $a = $names->count() < 1 ? 1 : 2;
+    $a = ! $names->contains('a');
+    $a = !$posts->contains(static fn($post) => $post->id === 1) && $a;
+    $a = ! $lines->doesntContain('a');
+    $a = ! $names->containsStrict('a');
+    $a = ! $names->isEmpty();
+    $a = ! $names->isNotEmpty();
+    $a = ! $names->contains(! $names->isEmpty());
+
+    $a = ! ! $names->isEmpty();
+    $a = $names->count() === 1;
+    $a = $names->count() > 1;
+    $a = $names->count() >= 0;
+    $a = 1 + $names->count() === 1;
+    $a = $names->count() + 1 > 0;
+    $a = $names->count() === 0.0;
+    $a = ! $names->contains('a') instanceof User;
+    $a = $maybe?->posts->count() === 0;
+    $a = $other->count() === 0;
+    $a = ! $names->values()->isEmpty() /* nothing */ === true;
+    $a = $names->count() /* nothing */ === 0;
+    $a = ! /* nothing */ $names->isEmpty();
+    $a = ! $names->isEmpty(...);
+
+    return $a;
+}

@@ -19,6 +19,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportAuthInRequestScope;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportBatchedJobs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionConditions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportConfigAccessors;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDeferredProviders;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
@@ -32,6 +33,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMethodVisibility;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportOctaneBindings;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportQueryShorthands;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportTransactionDispatches;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
@@ -380,6 +382,14 @@ final class LaravelPlugin implements Plugin
             Rule::UnnecessaryToArray,
         );
         $rules->register(new ReportModelMake($receivers), Rule::ModelMake);
+        $rules->register(
+            new ReportCollectionConditions($this->rules),
+            Rule::CollectionCountComparison,
+            Rule::NegatedCollectionCall,
+        );
+        foreach ([Rule::WhereNullComparison, Rule::OrderByCreatedAt] as $rule) {
+            $rules->register(new ReportQueryShorthands($receivers, $calls, $builderHelper, $modelHelper, $rule), $rule);
+        }
         $rules->register(new ReportModelMethodVisibility(), Rule::ModelMethodVisibility);
         $this->registerApplicationRules($rules, $receivers);
     }

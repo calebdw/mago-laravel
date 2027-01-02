@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Fixes;
+
+use App\Models\Invoice;
+use App\Models\Post;
+use App\Models\User;
+use App\ReportQuery;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * @param Builder<Post> $posts
+ * @param Builder<Model> $models
+ * @param Collection<int, Post> $loaded
+ */
+function shorthands(Builder $posts, Builder $models, QueryBuilder $query, User $user, Collection $loaded, string $column): void
+{
+    $query->whereNull('a');
+    $query->whereNull('a')->orWhereNull("b");
+    $query->whereNotNull('a')->orWhereNotNull('a');
+    DB::table('posts')->whereNull('posts.a')->get();
+    $posts
+        ->whereNull('a')
+        ->get();
+    $user->posts()->whereNull('a')->get();
+    Invoice::query()->whereNotNull('a')->get();
+    Post::query()->whereNull('a')->get();
+    $posts->where(static fn(Builder $query) => $query->whereNull('a'));
+
+    $query->latest();
+    $query->oldest();
+    $query->oldest();
+    $query->latest();
+    DB::table('posts')->latest()->get();
+    $posts->orderBy('created_at', 'desc')->get();
+    $user->posts()->orderByDesc('created_at')->get();
+    Post::query()->orderBy('created_at')->get();
+
+    $query->where('a', 1);
+    $query->where('a');
+    $query->where('a', '>', null);
+    $query->where('a', '=', null, 'or');
+    $query->where($column, null);
+    $query->where(column: 'a', operator: null);
+    $query->where('a', /* not set */ null);
+    $loaded->where('a', null);
+    $query->orderBy('updated_at', 'desc');
+    $query->orderBy('created_at', $column);
+    $query->orderBy('posts.created_at', 'desc');
+    $models->orderBy('created_at', 'desc')->get();
+    $query->orderBy(...);
+}

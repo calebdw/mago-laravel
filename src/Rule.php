@@ -86,6 +86,18 @@ enum Rule: string
     /** Reports singletons that hold on to the container, the request or the config. */
     case OctaneCompatibility = 'laravel-octane-compatibility';
 
+    /** Reports `$posts->count() === 0`. */
+    case CollectionCountComparison = 'laravel-collection-count-comparison';
+
+    /** Reports `! $posts->contains($post)`. */
+    case NegatedCollectionCall = 'laravel-negated-collection-call';
+
+    /** Reports `where('deleted_at', null)`. */
+    case WhereNullComparison = 'laravel-where-null-comparison';
+
+    /** Reports `orderBy('created_at', 'desc')`. */
+    case OrderByCreatedAt = 'laravel-order-by-created-at';
+
     /**
      * These only report what is certainly missing.
      *

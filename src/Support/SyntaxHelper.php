@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Support;
 
+use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
 use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
@@ -15,6 +16,7 @@ use function array_values;
 use function count;
 use function in_array;
 use function ltrim;
+use function max;
 use function preg_match;
 use function strtolower;
 use function substr;
@@ -46,6 +48,18 @@ final class SyntaxHelper
                 ? array_merge(...array_map($source->getNodes(...), array_values($kinds)))
                 : []
         );
+    }
+
+    /** Finds a node of one file in another copy of it, where it has another number. */
+    public static function findAt(Node $node, SourceFile $source): ?Node
+    {
+        foreach ($source->getNodes($node->kind) as $candidate) {
+            if ($candidate->span->start === $node->span->start && $candidate->span->end === $node->span->end) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /** Mago wraps a call in an `Expression` and a `Call`, neither of which says anything. */
@@ -142,11 +156,14 @@ final class SyntaxHelper
     /** Whether there is a `!` right in front of it. */
     public static function isNegated(Node $node, SourceFile $source): bool
     {
-        $start = $node->span->start;
-        $before = $start > 50
-            ? substr($source->contents, $start - 50, length: 50)
-            : substr($source->contents, offset: 0, length: $start);
+        return self::isPrecededBy($node->span, '/!\s*$/D', $source);
+    }
 
-        return preg_match('/!\s*$/D', $before) === 1;
+    /** Looks back no further than a line or so. */
+    public static function isPrecededBy(Span $span, string $pattern, SourceFile $source): bool
+    {
+        $start = max(0, $span->start - 50);
+
+        return preg_match($pattern, substr($source->contents, $start, $span->start - $start)) === 1;
     }
 }
