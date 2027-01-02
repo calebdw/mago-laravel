@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class PublishPost implements ShouldQueue
+{
+    use Dispatchable;
+    use InteractsWithQueue, Queueable, WritesLogs, SerializesModels;
+
+    public function handle(): void
+    {
+    }
+}
+
+class MissesOne implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue;
+}
+
+class Adapts implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, \Illuminate\Bus\Batchable, SerializesModels {
+        dispatch as send;
+    }
+}

@@ -55,11 +55,16 @@ These are short names. Put `laravel/laravel-` in front of them.
 | --- | --- | --- |
 | `abort-if` | `if ($x) { abort(404); }` | `abort_if($x, 404);` |
 | `abort-if` | `if (! $x) { abort(404); }` | `abort_unless($x, 404);` |
+| `anonymous-migration` (have a look) | `class CreatePosts extends Migration {}` | `return new class extends Migration {};` |
+| `default-authorize` (have a look) | `public function authorize() { return true; }` | gone |
 | `environment-check` | `app()->environment() === 'local'` | `app()->environment('local')` |
+| `facade-alias` (have a look) | `use DB;` | `use Illuminate\Support\Facades\DB;` |
+| `facade-alias` (have a look) | `\DB::table('posts')` | `DB::table('posts')`, and the import |
 | `filled-blank` | `! blank($name)` | `filled($name)` |
 | `filled-blank` | `! filled($name)` | `blank($name)` |
 | `nullsafe-optional` (have a look) | `optional($user)->name` | `$user?->name` |
 | `permanent-redirect` | `Route::redirect('/a', '/b', 301)` | `Route::permanentRedirect('/a', '/b')` |
+| `queueable-trait` | `use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;` | `use Queueable;` |
 | `redirect-helper` | `redirect()->back()` | `back()` |
 | `redirect-helper` | `redirect()->route('home')` | `to_route('home')` |
 | `report-if` | `if ($x) { report('Oops'); }` | `report_if($x, 'Oops');` |
@@ -73,11 +78,35 @@ PHP works out the arguments of `abort_if()` even when there's nothing wrong. So
 this only touches plain values, like `404` or `'Not found'`. An
 `abort(404, $this->explain())` stays in its `if`.
 
+### `anonymous-migration`
+
+If a test or another migration asks for the class by its name, that stops working.
+So search for the name before you accept the change.
+
+### `default-authorize`
+
+A form request without `authorize()` lets everyone in, which is just what
+`return true` does. It stays if there's more to it, like a comment that says why.
+
+### `facade-alias`
+
+It knows the aliases that come with Laravel. Did you give one of them to a class
+of your own? Then don't use this one.
+
+If the name is already taken in a file, you get the full name instead of an
+import.
+
 ### `nullsafe-optional`
 
 For null and for objects, these do the same. But `optional()` also keeps quiet
 about a string or an array, and about a property that isn't there. If some of
 your code counts on that, `?->` will complain about it.
+
+### `queueable-trait`
+
+Laravel has a trait that combines the other four, and it's called `Queueable` too.
+The one you get is `Illuminate\Foundation\Queue\Queueable`. Imports that are no
+longer needed go away with it.
 
 ### `validation-rule-list`
 

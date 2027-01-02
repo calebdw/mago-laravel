@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class First extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [];
+    }
+}
+
+class Last extends FormRequest
+{
+    public function rules(): array
+    {
+        return [];
+    }
+
+    public function authorize()
+    {
+        return true;
+    }
+}
+
+class Only extends FormRequest
+{
+    public function authorize(): bool { return true; }
+}
+
+class Explained extends FormRequest
+{
+    /** Anyone may do this, as agreed with the team. */
+    public function authorize(): bool
+    {
+        return true;
+    }
+}
+
+class ExplainedInside extends FormRequest
+{
+    public function authorize(): bool
+    {
+        // The route checks this.
+        return true;
+    }
+}
+
+class Strict extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+}
+
+class Asked extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->authorize();
+    }
+}
+
+class Child extends First
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+}
+
+class WithTrait extends FormRequest
+{
+    use ChecksTeam;
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+}
+
+class WithInterface extends FormRequest implements Authorizable
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+}

@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate as Access;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Log as Logger;
+use Zoo\File;
+
+use function strtolower;
+
+class Aliases
+{
+    public function run(): Cache|null
+    {
+        DB::table('users');
+        DB::table('users');
+        Logger::info('Hi');
+        Logger::info('Hi');
+        Access::allows('see');
+        Cache::get('a');
+        Queue::size();
+        \Illuminate\Support\Facades\File::get('a');
+        Mail::fake();
+        URL::to('/');
+        \Other::get('a');
+        \DB('users');
+        Cookie::get('a');
+        \Illuminate\Support\Facades\Cookie::get('a');
+
+        return null;
+    }
+}

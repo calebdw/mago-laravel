@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Nobody reads these anymore.
+ */
+final class CreatePostsTable extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('posts', static fn($table) => $table->id());
+    }
+}

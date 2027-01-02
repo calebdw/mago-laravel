@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Foundation\Queue\Queueable as Queues;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+
+/** Has to be {@see Dispatchable}. */
+class PublishPost implements ShouldQueue
+{
+    use Queues;
+
+    public function __construct(
+        public readonly int $id,
+    ) {}
+}
