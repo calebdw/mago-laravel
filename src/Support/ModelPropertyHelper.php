@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Support;
 use CalebDW\MagoLaravel\Analyzer\Types\TypeParser;
 use CalebDW\MagoLaravel\Schema\Column;
 use CalebDW\MagoLaravel\Schema\ModelSchema;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -14,6 +15,8 @@ use Mago\Sdk\Analyzer\Codebase;
 use Mago\Sdk\Analyzer\PropertyType;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ScalarType;
+use Mago\Sdk\Analyzer\Type\ScalarTypeKind;
 use Mago\Sdk\Analyzer\Type\SimpleAtomicType;
 use Mago\Sdk\Analyzer\Type\SimpleAtomicTypeKind;
 use Mago\Sdk\Analyzer\Type\Visibility;
@@ -97,13 +100,37 @@ final class ModelPropertyHelper
             $readable = DateHelper::getType();
         }
 
-        if ($isDate) {
-            $writable = $this->castHelper->dateWritableType();
-        }
+        $writable = match (true) {
+            $isDate => $this->castHelper->dateWritableType(),
+            $cast === null => self::addConverted($writable),
+            default => $writable,
+        };
 
         return $column->nullable
             ? new PropertyType(TypeParser::nullable($readable), TypeParser::nullable($writable))
             : new PropertyType($readable, $writable);
+    }
+
+    /** Laravel turns dates into strings and booleans into numbers on their way to the database. */
+    private static function addConverted(Type $type): Type
+    {
+        $types = [$type];
+        foreach ($type->atomicTypes as $atomicType) {
+            $added = match ($atomicType instanceof ScalarType ? $atomicType->kind : null) {
+                // The options of an enum column are all there is.
+                ScalarTypeKind::String => Type::fromAtomic($atomicType)->getLiteralString() === null
+                    ? Type::namedObject(DateTimeInterface::class)
+                    : null,
+                ScalarTypeKind::Integer => Type::bool(),
+                ScalarTypeKind::Boolean => Type::int(),
+                default => null,
+            };
+            if ($added !== null) {
+                $types[] = $added;
+            }
+        }
+
+        return TypeParser::union(...$types);
     }
 
     /** What the database holds for a column, before any cast. */
