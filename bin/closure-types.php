@@ -13,6 +13,8 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Concerns\InteractsWithFlashData;
 use Illuminate\Http\Concerns\InteractsWithInput;
 use Illuminate\Mail\Mailer;
+use Illuminate\Pagination\AbstractCursorPaginator;
+use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\DatabaseRule;
 
@@ -87,6 +89,9 @@ return [
         ],
         ['callback' => 'static'],
     ),
+    // Mago does not read `@phpstan-this-out` from a patch, and the items are only known to change by it.
+    AbstractPaginator::class => ['through' => ['@return' => 'static<TKey, TMapValue>']],
+    AbstractCursorPaginator::class => ['through' => ['@return' => 'static<TKey, TMapValue>']],
     Container::class => $bindings,
     ContainerContract::class => $bindings,
     ServiceProvider::class => [

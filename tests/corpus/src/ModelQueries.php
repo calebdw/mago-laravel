@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Corpus;
 
+use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 
@@ -37,4 +38,12 @@ function ownMethods(Tag $tag): void
 {
     \Mago\confirm(Tag::find(1), 'string');
     \Mago\confirm($tag->latest()->first(), 'App\Models\Post|null');
+}
+
+function paginated(): void
+{
+    \Mago\confirm(
+        Post::query()->paginate()->through(static fn(Post $post): string => $post->title),
+        'Illuminate\Pagination\LengthAwarePaginator<int, string>',
+    );
 }

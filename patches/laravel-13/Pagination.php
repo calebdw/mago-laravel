@@ -42,7 +42,7 @@ abstract class AbstractPaginator implements \Illuminate\Contracts\Support\CanBeE
      * @template TMapValue
      *
      * @param  callable(TValue, TKey): TMapValue  $callback
-     * @return $this
+     * @return static<TKey, TMapValue>
      *
      * @phpstan-this-out static<TKey, TMapValue>
      */
@@ -118,7 +118,7 @@ abstract class AbstractCursorPaginator implements \Illuminate\Contracts\Support\
      * @template TMapValue
      *
      * @param  callable(TValue, TKey): TMapValue  $callback
-     * @return $this
+     * @return static<TKey, TMapValue>
      *
      * @phpstan-this-out static<TKey, TMapValue>
      */
