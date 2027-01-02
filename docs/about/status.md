@@ -41,7 +41,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - Shortcuts like `$users->map->name` and `$users->each->delete()`
 - Your own pivot classes, also under another name, such as `->as('subscription')`
 - [Validated data](../guide/validation.md), from form requests,
-  `$request->validate([...])` and `Validator::make()`
+  `$request->validate([...])`, also in an MCP tool, and `Validator::make()`
 - `$request->title` after `$request->validate(['title' => 'required|string'])`
 - `$this->argument()` and `$this->option()` in your commands
 - Factories, including your own states and `hasPosts()`

@@ -24,6 +24,8 @@ use function is_a;
  */
 final class ValidateCallProvider implements MethodReturnTypeProvider
 {
+    private const string MCP_REQUEST = 'Laravel\\Mcp\\Request';
+
     public function __construct(
         private readonly ValidationHelper $validation,
     ) {}
@@ -31,6 +33,7 @@ final class ValidateCallProvider implements MethodReturnTypeProvider
     public function getTargets(): array
     {
         return [
+            MethodTarget::exact(self::MCP_REQUEST, 'validate'),
             MethodTarget::exact(Request::class, 'validate'),
             MethodTarget::exact(Request::class, 'validateWithBag'),
             MethodTarget::exact(ValidatesRequests::class, 'validate'),
@@ -48,6 +51,7 @@ final class ValidateCallProvider implements MethodReturnTypeProvider
         $invocation = $context->invocation;
         $class = $invocation->declaringClass ?? '';
         $position = match (true) {
+            $class === self::MCP_REQUEST => 0,
             is_a($class, Request::class, allow_string: true) => $invocation->name === 'validate' ? 0 : 1,
             $class === ValidatesRequests::class && $invocation->name !== 'validate' => 2,
             default => 1,

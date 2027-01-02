@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
+use Laravel\Mcp\Request as McpRequest;
 
 function requests_validated(
     NestedRequest $nested,
@@ -133,4 +134,9 @@ function requests_declared_shape(Request $request): void
     $request->validate(['title' => 'required|in:a,b', 'more' => 'required|string']);
     \Mago\confirm($request->title, "string('a')|string('b')");
     \Mago\confirm($request->more, 'string');
+}
+
+function mcpRequests(McpRequest $request): void
+{
+    \Mago\confirm($request->validate(['title' => 'required|string']), "array{'title': string}");
 }
