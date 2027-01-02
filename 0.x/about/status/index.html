@@ -569,6 +569,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/phpdoc-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Types for your PHPDocs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/config/" class="md-nav__link">
         
   
@@ -1011,6 +1038,18 @@
 <p><strong>Works:</strong></p>
 <ul>
 <li>Columns, casts, accessors and relations on your models</li>
+<li><code>builder-of&lt;Post&gt;</code> and the other <a href="../../guide/phpdoc-types/">types for your own PHPDocs</a></li>
+<li>Collections: <code>-&gt;filter()</code> and <code>-&gt;whereNotNull()</code> drop <code>null</code>, and <code>-&gt;values()-&gt;all()</code> is a list</li>
+<li>Collections of exact values, where <code>collect(['draft', 'sent'])</code> is fine as a
+  <code>Collection&lt;int, string&gt;</code></li>
+<li>The HTTP client: <code>Http::get()</code> gives a response, <code>Http::async()-&gt;get()</code> a promise</li>
+<li>Computed properties of Livewire components</li>
+<li>Traits, where <code>$this</code> has what every class that uses the trait has</li>
+<li>Columns your own <code>Blueprint</code> macros add in a migration</li>
+<li>The query builder of your connection, such as the one from a package for common table expressions</li>
+<li><code>$app-&gt;config</code> and whatever else you read from the container that way</li>
+<li>Translations by their key, and aliases such as <code>\DB</code></li>
+<li>Relations you add with <code>resolveRelationUsing()</code></li>
 <li>Queries that start with <code>User::query()</code>, and <code>User::where()</code> too if you
   <a href="../../reference/configuration/#forwardmodelcalls">turn it on</a></li>
 <li>Scopes, soft deletes, and your own builders and collections</li>
@@ -1019,7 +1058,7 @@
   <code>with(['posts' =&gt; fn ($query) =&gt; ...])</code></li>
 <li><code>pluck()</code>, <code>value()</code> and <code>config()</code></li>
 <li>The closures you pass to joins, <code>whereExists()</code>, model events like <code>created()</code>,
-  and <code>$this-&gt;app-&gt;singleton()</code></li>
+  <code>$this-&gt;app-&gt;singleton()</code>, and <code>callAfterResolving()</code></li>
 <li>Shortcuts like <code>$users-&gt;map-&gt;name</code> and <code>$users-&gt;each-&gt;delete()</code></li>
 <li>Your own pivot classes</li>
 <li><a href="../../guide/validation/">Validated data</a>, from form requests,
