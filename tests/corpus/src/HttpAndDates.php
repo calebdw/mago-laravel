@@ -36,3 +36,11 @@ function http_and_dates(Factory $http, CarbonImmutable $from): void
     \Mago\confirm(collect(Suit::cases())->map->value, 'Illuminate\Support\Collection<int, string>');
     \Mago\confirm(User::all()->filter->exists, 'Illuminate\Database\Eloquent\Collection<int, App\Models\User>');
 }
+
+function responses(?string $content, ?string $view): void
+{
+    \Mago\confirm(response($content), 'Illuminate\Http\Response');
+    \Mago\confirm(response(), 'Illuminate\Contracts\Routing\ResponseFactory');
+    \Mago\confirm(view($view), 'Illuminate\View\View');
+    \Mago\confirm(view(), 'Illuminate\Contracts\View\Factory');
+}

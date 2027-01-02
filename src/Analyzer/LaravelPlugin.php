@@ -55,7 +55,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\ModelArrayProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelCounterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelPropertyProvider;
-use CalebDW\MagoLaravel\Analyzer\Providers\NovaRedirectProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\NovaActionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\OneOfManyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PivotProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\PluckProvider;
@@ -63,6 +63,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\RelationClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourceClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ResponseFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateCallProvider;
@@ -203,7 +204,8 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new ModelCounterProvider($methods));
         $registry->registerMethodReturnTypeProvider(new ConnectionBuilderProvider($this->application, $methods));
         $registry->registerMethodReturnTypeProvider(new HttpClientProvider($methods));
-        $registry->registerMethodReturnTypeProvider(new NovaRedirectProvider());
+        $registry->registerMethodReturnTypeProvider(new NovaActionProvider());
+        $registry->registerFunctionReturnTypeProvider(new ResponseFunctionProvider());
         $registry->registerMethodReturnTypeProvider(
             new DelegatedCallProvider(new DelegateHelper($this->application), $methods),
         );
