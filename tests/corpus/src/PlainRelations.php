@@ -14,6 +14,7 @@ function plain_relations(Review $review): void
     );
     \Mago\confirm($review->author()->first(), 'App\Models\User|null');
     \Mago\confirm($review->author?->email, 'null|string');
+    \Mago\confirm($review->editor, 'App\Models\User');
     \Mago\confirm($review->posts, 'App\Models\PostCollection<int, App\Models\Post>');
     \Mago\confirm($review->posts()->firstOrFail()->title, 'string');
     \Mago\confirm($review->subject, 'Illuminate\Database\Eloquent\Model|null');

@@ -18,8 +18,10 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Mago\Sdk\Analyzer\Type;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use ReflectionProperty;
 
 use function in_array;
+use function property_exists;
 
 /**
  * Describes a real relation as a type, such as `HasMany<Post, User>`.
@@ -44,7 +46,7 @@ final class RelationTypeHelper
             || $relation instanceof HasOneThrough
             || $relation instanceof MorphOne;
         if ($isSingle) {
-            $parameters[] = TypeParser::nullable($related);
+            $parameters[] = self::hasDefault($relation) ? $related : TypeParser::nullable($related);
         }
 
         $isPlain =
@@ -65,5 +67,18 @@ final class RelationTypeHelper
             intersections: null,
             remappedParameters: false,
         );
+    }
+
+    /** With `withDefault()` there is always a model. */
+    private static function hasDefault(Relation $relation): bool
+    {
+        if (!property_exists($relation, 'withDefault')) {
+            return false;
+        }
+
+        /** @var mixed $default */
+        $default = (new ReflectionProperty($relation, 'withDefault'))->getValue($relation);
+
+        return !in_array($default, [null, false, []], strict: true);
     }
 }

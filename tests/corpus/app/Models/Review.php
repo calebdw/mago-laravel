@@ -17,6 +17,11 @@ final class Review extends Model
         return $this->belongsTo(User::class)->whereNotNull('email');
     }
 
+    public function editor(): BelongsTo
+    {
+        return $this->belongsTo(User::class)->withDefault();
+    }
+
     public function posts()
     {
         return $this->belongsToMany(Post::class);
