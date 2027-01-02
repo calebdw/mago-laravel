@@ -46,12 +46,14 @@ vendor/bin/mago analyze --fix
 | `$query->get()->isEmpty()` | `$query->doesntExist()` |
 | `$query->get()->isNotEmpty()` | `$query->exists()` |
 | a job without `SerializesModels` | a job with it |
+| `SendInvoice::dispatch()` in a transaction | `SendInvoice::dispatch()->afterCommit()` |
 
 Some of these can change what your code does, so they need `--potentially-unsafe`
 too, and a quick look from you:
 
 - The ones that drop a `get()`. If `$query` got a limit or a `groupBy()` somewhere
   else, the result could change.
+- `afterCommit()`, as the job then starts a bit later.
 - `SerializesModels`, as the job then works with what is in your database by the time
   it runs.
 
@@ -251,6 +253,29 @@ class GenerateReport implements ShouldQueue
 
 `if ($this->batch()?->cancelled()) { return; }` in your `handle()` is just as good.
 Do you leave it to a parent, a trait, or a middleware of your own? That's fine too.
+
+## Dispatch in transaction after commit
+
+`Rule::DispatchInTransactionAfterCommit`
+
+Catches queued jobs that you dispatch in a transaction, and that don't wait for it:
+
+```php
+DB::transaction(function () use ($order) {
+    $order->save();
+
+    SendInvoice::dispatch($order);                  // caught
+    SendInvoice::dispatch($order)->afterCommit();   // fine
+});
+```
+
+A worker can be faster than your transaction, and then the order isn't there yet. And
+if the transaction fails, the invoice is sent all the same.
+
+There is more than one way to wait, and they all count: `->afterCommit()`, an
+`$afterCommit` property, `ShouldQueueAfterCommit`, and `after_commit` for the
+connection in `config/queue.php`. With the `database` driver the jobs are part of
+the transaction already, so those are fine as well.
 
 ## Env call outside config
 

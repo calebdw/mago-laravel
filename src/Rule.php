@@ -66,6 +66,9 @@ enum Rule: string
     /** Reports unique jobs in a batch, where nothing keeps them unique. */
     case BatchedUniqueJob = 'laravel-batched-unique-job';
 
+    /** Reports jobs dispatched in `DB::transaction()` without `->afterCommit()`. */
+    case DispatchInTransactionAfterCommit = 'laravel-dispatch-in-transaction-after-commit';
+
     /**
      * These only report what is certainly missing.
      *

@@ -27,6 +27,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslationCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportTransactionDispatches;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedConfigNames;
 use CalebDW\MagoLaravel\Analyzer\Providers\ArrProvider;
@@ -101,6 +102,7 @@ use CalebDW\MagoLaravel\Schema\SchemaDumpParser;
 use CalebDW\MagoLaravel\Schema\Sql\SqlParserManager;
 use CalebDW\MagoLaravel\Schema\Type\PostgresDataTypeToPhpTypeConverter;
 use CalebDW\MagoLaravel\Schema\Type\SqlDataTypeToPhpTypeConverter;
+use CalebDW\MagoLaravel\Support\AfterCommitHelper;
 use CalebDW\MagoLaravel\Support\Application;
 use CalebDW\MagoLaravel\Support\AuthHelper;
 use CalebDW\MagoLaravel\Support\BuilderCallHelper;
@@ -384,14 +386,19 @@ final class LaravelPlugin implements Plugin
 
     private function registerQueueRules(RuleRegistrar $rules): void
     {
+        $methods = new MethodTextReader($this->application);
         $rules->register(
-            new ReportJobDefinitions(new CancellationHelper(new MethodTextReader($this->application)), $this->rules),
+            new ReportJobDefinitions(new CancellationHelper($methods), $this->rules),
             Rule::UniqueJobUniqueId,
             Rule::UniqueJobUniqueFor,
             Rule::JobSerializesModels,
             Rule::BatchableJobChecksCancellation,
         );
         $rules->register(new ReportBatchedJobs($this->rules), Rule::BatchedJobIsBatchable, Rule::BatchedUniqueJob);
+        $rules->register(
+            new ReportTransactionDispatches(new AfterCommitHelper($this->application, $methods)),
+            Rule::DispatchInTransactionAfterCommit,
+        );
     }
 
     private function registerCustomTypes(
