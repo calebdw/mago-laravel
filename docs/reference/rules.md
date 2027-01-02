@@ -95,6 +95,24 @@ DB::connection('mysqll');      // caught: not in database.connections
 It also checks cache stores, queue and broadcast connections, mailers, log
 channels and guards.
 
+## Config accessor
+
+`Rule::ConfigAccessor`
+
+Catches config that isn't what you ask for. Laravel doesn't convert it, but throws an
+exception:
+
+```php
+Config::string('app.name');              // fine
+Config::array('app.name');               // caught: that's a string
+config()->float('session.lifetime');     // caught: that's an int
+Config::string('app.debug', 'default');  // caught: a default doesn't help
+```
+
+It reads the config of the application as Mago runs it. Values from `env()` are often
+strings, so cast those in your config file: `(int) env('SESSION_LIFETIME', 120)`. Keys
+that are missing or `null` are left alone.
+
 ## Undefined command input
 
 `Rule::UndefinedCommandInput`, always on

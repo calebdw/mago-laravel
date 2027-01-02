@@ -18,6 +18,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportBatchedJobs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportConfigAccessors;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
@@ -380,6 +381,7 @@ final class LaravelPlugin implements Plugin
             Rule::UndefinedCommandInput,
         );
         $rules->register(new ReportDispatchArguments($receivers), Rule::DispatchArguments);
+        $rules->register(new ReportConfigAccessors($this->application), Rule::ConfigAccessor);
         $translations = new MissingTranslationHelper($this->application);
         $rules->register(new ReportMissingTranslations($translations), Rule::MissingTranslation);
         $rules->register(new ReportMissingTranslationCalls($translations), Rule::MissingTranslation);

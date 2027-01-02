@@ -74,6 +74,9 @@ enum Rule: string
     /** Reports scopes and accessors that are public, while only Laravel calls them. */
     case ModelMethodVisibility = 'laravel-model-method-visibility';
 
+    /** Reports `Config::string('app.debug')`, as that is a boolean. */
+    case ConfigAccessor = 'laravel-config-accessor';
+
     /**
      * These only report what is certainly missing.
      *
