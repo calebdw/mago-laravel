@@ -45,6 +45,9 @@ enum Rule: string
     /** Reports `SendInvoice::dispatch('a')` when the job takes something else. */
     case DispatchArguments = 'laravel-dispatch-arguments';
 
+    /** Reports `__('messages.welcom')` when none of your languages have it. */
+    case MissingTranslation = 'laravel-missing-translation';
+
     /**
      * These only report what is certainly missing.
      *

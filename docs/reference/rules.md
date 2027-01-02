@@ -123,6 +123,32 @@ SendInvoice::dispatchIf($paid, $invoice);    // caught: it also needs $email
 you only find out when it runs. It keeps quiet about arguments that could be right,
 such as an `?Invoice`.
 
+## Missing translation
+
+`Rule::MissingTranslation`
+
+Catches keys that none of your languages have:
+
+```php
+// lang/en/messages.php
+return ['welcome' => 'Welcome!'];
+```
+
+```php
+__('messages.welcome');      // fine
+__('messages.welcom');       // caught
+Lang::get('messages.bye');   // caught
+__('Save changes');          // fine, that's just text
+```
+
+One language is enough, so this doesn't tell you what is still to be translated. Keys
+of a package, like `shop::messages.welcome`, are checked too if that package is
+loaded.
+
+It asks your application, so translations in JSON files or from a loader of your own
+count as well. Are they in a database? Then leave this off, unless Mago can reach it.
+Blade views aren't checked, as Mago doesn't read those.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`

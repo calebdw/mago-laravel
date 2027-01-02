@@ -21,6 +21,8 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslationCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportModelMake;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportUndefinedCommandInput;
@@ -124,6 +126,7 @@ use CalebDW\MagoLaravel\Support\MacroHelper;
 use CalebDW\MagoLaravel\Support\ManagerHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
+use CalebDW\MagoLaravel\Support\MissingTranslationHelper;
 use CalebDW\MagoLaravel\Support\ModelArrayHelper;
 use CalebDW\MagoLaravel\Support\ModelBuilderHelper;
 use CalebDW\MagoLaravel\Support\ModelCastHelper;
@@ -369,6 +372,9 @@ final class LaravelPlugin implements Plugin
             Rule::UndefinedCommandInput,
         );
         $rules->register(new ReportDispatchArguments($receivers), Rule::DispatchArguments);
+        $translations = new MissingTranslationHelper($this->application);
+        $rules->register(new ReportMissingTranslations($translations), Rule::MissingTranslation);
+        $rules->register(new ReportMissingTranslationCalls($translations), Rule::MissingTranslation);
     }
 
     private function registerCustomTypes(
