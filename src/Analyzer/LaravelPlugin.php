@@ -234,10 +234,9 @@ final class LaravelPlugin implements Plugin
             $declaredReturnType,
             $methods,
         );
-        $this->registerFilters($registry);
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
-        $registry->registerIssueFilterHook(new TraitMemberFilter(new TraitMemberHelper($calls, $macros, $properties)));
+        $this->registerFilters($registry, $calls, $macros, $properties);
         $columns = new ColumnHelper(new RowHelper($properties));
         // `$request->validate()` is a macro as well, and it can only say `array`.
         $this->registerValidation($registry, $columns);
@@ -316,8 +315,15 @@ final class LaravelPlugin implements Plugin
         );
     }
 
-    private function registerFilters(PluginRegistry $registry): void
-    {
+    private function registerFilters(
+        PluginRegistry $registry,
+        BuilderCallHelper $calls,
+        MacroHelper $macros,
+        ModelPropertyResolver $properties,
+    ): void {
+        $registry->registerIssueFilterHook(new TraitMemberFilter(
+            new TraitMemberHelper($calls, $macros, $properties, $this->forwardModelCalls),
+        ));
         $registry->registerIssueFilterHook(new CollectionListFilter(new ListReader(
             new SourceReader((new ParserFactory())->createForNewestSupportedVersion()),
         )));

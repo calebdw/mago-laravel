@@ -33,6 +33,7 @@ final class TraitMemberHelper
         private readonly BuilderCallHelper $calls,
         private readonly MacroHelper $macros,
         private readonly ModelPropertyResolver $properties,
+        private readonly bool $forwardModelCalls,
     ) {}
 
     public function hasMethod(string $trait, string $method, Codebase $codebase): bool
@@ -46,9 +47,22 @@ final class TraitMemberHelper
                 $codebase->methodExists($class, $method)
                 || $this->macros->find($class, $method) !== null
                 || $this->calls->find($this->createType($class), $method, $codebase) !== null
-                || (is_subclass_of($class, Builder::class) || is_subclass_of($class, Relation::class))
-                && $codebase->methodExists(QueryBuilder::class, $method)
+                || $this->isForwarded($class, $method, $codebase)
             ),
+        );
+    }
+
+    /** Models pass what they do not know on to a query, and a query does so to the one below it. */
+    private function isForwarded(string $class, string $method, Codebase $codebase): bool
+    {
+        $isModel = $this->forwardModelCalls && is_subclass_of($class, Model::class);
+        if (!$isModel && !is_subclass_of($class, Builder::class) && !is_subclass_of($class, Relation::class)) {
+            return false;
+        }
+
+        return (
+            $codebase->methodExists(QueryBuilder::class, $method)
+            || $isModel && $codebase->methodExists(Builder::class, $method)
         );
     }
 

@@ -36,4 +36,12 @@ trait Counts
         self::query();
         static::whereKey(1);
     }
+
+    public static function findByName(string $name): void
+    {
+        static::where('name', $name);
+        static::whereIn('name', [$name]);
+        // @mago-expect analysis:non-existent-method
+        static::wher('name', $name);
+    }
 }
