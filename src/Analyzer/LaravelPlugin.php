@@ -16,6 +16,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\UnusedMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportAuthInRequestScope;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportBatchedJobs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportConfigAccessors;
@@ -383,6 +384,7 @@ final class LaravelPlugin implements Plugin
         );
         $rules->register(new ReportDispatchArguments($receivers), Rule::DispatchArguments);
         $rules->register(new ReportConfigAccessors($this->application), Rule::ConfigAccessor);
+        $rules->register(new ReportAuthInRequestScope(), Rule::AuthInRequestScope);
         $rules->register(new ReportDeferredProviders(), Rule::DeferredProviderProvides);
         $translations = new MissingTranslationHelper($this->application);
         $rules->register(new ReportMissingTranslations($translations), Rule::MissingTranslation);

@@ -46,6 +46,8 @@ vendor/bin/mago analyze --fix
 | `$query->get()->isEmpty()` | `$query->doesntExist()` |
 | `$query->get()->isNotEmpty()` | `$query->exists()` |
 | `public function scopeActive()` | `protected function scopeActive()` |
+| `Auth::user()` | `$request->user()` |
+| `Auth::check()` | `$request->user() !== null` |
 | a job without `SerializesModels` | a job with it |
 | `SendInvoice::dispatch()` in a transaction | `SendInvoice::dispatch()->afterCommit()` |
 
@@ -55,6 +57,7 @@ too, and a quick look from you:
 - The ones that drop a `get()`. If `$query` got a limit or a `groupBy()` somewhere
   else, the result could change.
 - Scopes and accessors that are no longer public, in case you do call one directly.
+- `$request->user()`, in case you gave the request another user.
 - `afterCommit()`, as the job then starts a bit later.
 - `SerializesModels`, as the job then works with what is in your database by the time
   it runs.
@@ -318,6 +321,24 @@ class PaymentServiceProvider extends ServiceProvider implements DeferrableProvid
 ```
 
 A provider with a `when()` method is fine, as those events load it too.
+
+## Auth in request scope
+
+`Rule::AuthInRequestScope`
+
+Catches `Auth` and `auth()` where you already have the request:
+
+```php
+public function show(Request $request)
+{
+    $user = Auth::user();          // caught
+    $user = $request->user();      // the same, without a global
+    $admin = Auth::guard('admin')->user();  // fine
+}
+```
+
+In a form request that is `$this->user()`. It looks at `user()`, `check()` and
+`guest()` for the default guard, and only if the request is called `$request`.
 
 ## Env call outside config
 

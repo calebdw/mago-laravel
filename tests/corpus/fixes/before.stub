@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -84,4 +86,13 @@ final class Folder extends Model
     {
         return Attribute::get(static fn(): string => 'title');
     }
+}
+
+function greet(Request $request): mixed
+{
+    if (Auth::check()) {
+        return !auth()->guest();
+    }
+
+    return auth()->user()?->getAuthIdentifier() ?? Auth::guest();
 }

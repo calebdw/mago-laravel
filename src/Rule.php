@@ -80,6 +80,9 @@ enum Rule: string
     /** Reports deferred service providers without a `provides()` method. */
     case DeferredProviderProvides = 'laravel-deferred-provider-provides';
 
+    /** Reports `Auth::user()` where you could use `$request->user()`. */
+    case AuthInRequestScope = 'laravel-auth-in-request-scope';
+
     /**
      * These only report what is certainly missing.
      *
