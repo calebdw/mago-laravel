@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer\Filters;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Manager;
 use Mago\Sdk\Analyzer\IssueFilterContext;
 use Mago\Sdk\Analyzer\IssueFilterDecision;
 use Mago\Sdk\Analyzer\IssueFilterHook;
@@ -15,6 +16,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 
 use function array_pop;
+use function class_exists;
 use function is_a;
 use function is_subclass_of;
 use function method_exists;
@@ -23,9 +25,9 @@ use function preg_match_all;
 use function substr;
 
 /**
- * Allows accessors and scopes that nothing calls by name, as Laravel calls them.
+ * Allows accessors, scopes and the `createCardDriver()` of a manager that nothing calls by name, as Laravel does.
  */
-final class UnusedModelMethodFilter implements IssueFilterHook
+final class UnusedMethodFilter implements IssueFilterHook
 {
     public function getCodes(): array
     {
@@ -39,24 +41,26 @@ final class UnusedModelMethodFilter implements IssueFilterHook
         if (
             $class === null
             || preg_match('/`(\w+)\(\)`/', $context->issue->message, $matches) !== 1
-            || !is_subclass_of($class, Model::class)
+            || !class_exists($class)
             || !method_exists($class, $matches[1])
         ) {
             return IssueFilterDecision::Keep;
         }
 
-        return $this->isCalledByLaravel(new ReflectionMethod($class, $matches[1]))
-            ? IssueFilterDecision::Remove
-            : IssueFilterDecision::Keep;
+        $method = new ReflectionMethod($class, $matches[1]);
+        $isCalled = match (true) {
+            // Laravel calls these from the parent, which cannot see private methods.
+            $method->isPrivate() => false,
+            is_subclass_of($class, Model::class) => $this->isCalledByModel($method),
+            is_subclass_of($class, Manager::class) => preg_match('/^create\w+Driver$/', $method->getName()) === 1,
+            default => false,
+        };
+
+        return $isCalled ? IssueFilterDecision::Remove : IssueFilterDecision::Keep;
     }
 
-    private function isCalledByLaravel(ReflectionMethod $method): bool
+    private function isCalledByModel(ReflectionMethod $method): bool
     {
-        // Laravel calls these from the model's parent, which cannot see private methods.
-        if ($method->isPrivate()) {
-            return false;
-        }
-
         $type = $method->getReturnType();
 
         return (

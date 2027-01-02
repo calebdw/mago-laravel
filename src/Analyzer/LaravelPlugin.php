@@ -13,7 +13,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
-use CalebDW\MagoLaravel\Analyzer\Filters\UnusedModelMethodFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\UnusedMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
@@ -60,6 +60,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\HttpClientProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\LivewirePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\MacroRegistrationProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ManagerDriverProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelAggregateProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelArrayProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ModelAttributeProvider;
@@ -116,6 +117,7 @@ use CalebDW\MagoLaravel\Support\FileHelper;
 use CalebDW\MagoLaravel\Support\ListReader;
 use CalebDW\MagoLaravel\Support\LoadedModelHelper;
 use CalebDW\MagoLaravel\Support\MacroHelper;
+use CalebDW\MagoLaravel\Support\ManagerHelper;
 use CalebDW\MagoLaravel\Support\MethodHelper;
 use CalebDW\MagoLaravel\Support\MissingRelationHelper;
 use CalebDW\MagoLaravel\Support\ModelArrayHelper;
@@ -222,6 +224,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new HttpClientProvider($methods));
         $registry->registerMethodReturnTypeProvider(new NovaActionProvider());
         $registry->registerFunctionReturnTypeProvider(new ResponseFunctionProvider());
+        $registry->registerMethodReturnTypeProvider(new ManagerDriverProvider(new ManagerHelper($this->application)));
         $delegates = new DelegateHelper($this->application);
         $registry->registerMethodReturnTypeProvider(new DelegatedCallProvider($delegates, $methods));
         $registry->registerMethodReturnTypeProvider(new FacadeCallProvider($delegates));
@@ -284,7 +287,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
         $registry->registerIssueFilterHook(new MagicStaticCallFilter());
-        $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
+        $registry->registerIssueFilterHook(new UnusedMethodFilter());
     }
 
     private function registerResources(

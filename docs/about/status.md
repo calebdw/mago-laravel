@@ -51,6 +51,7 @@ Here's where things stand, so you can decide if it's ready for you.
   in `whenLoaded()` and the like
 - `$post->toResource()` and `$posts->toResourceCollection()`, by the resource your model has
 - Macros and mixins, including `$this` inside them
+- `$payments->driver('stripe')` on your own managers, from what `createStripeDriver()` returns
 - `now()`, `Date::parse()`, `$request->date()` and the dates of a model, which follow
   `Date::use(CarbonImmutable::class)`
 - Calls that Laravel passes along: contracts, managers, your own facades, and
