@@ -1,7 +1,8 @@
 [source]
 patches = ["vendor/calebdw/mago-laravel/patches/laravel-12"]
-# Left in, the other patches would load as vendor code and replace Laravel's classes.
-excludes = ["vendor/calebdw/mago-laravel/patches/laravel-13"]
+# Left in, these would load as vendor code and replace Laravel's classes: our patches
+# for the other version, and files that only exist for an editor.
+excludes = ["vendor/calebdw/mago-laravel/patches/laravel-13", "vendor/*/*/_ide_helper.php"]
 
 [extension-hosts.laravel]
 command = ["php", "vendor/calebdw/mago-laravel/worker.php"]
