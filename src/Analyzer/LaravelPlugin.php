@@ -388,7 +388,7 @@ final class LaravelPlugin implements Plugin
             Rule::CollectionCountComparison,
             Rule::NegatedCollectionCall,
         );
-        foreach ([Rule::WhereNullComparison, Rule::OrderByCreatedAt] as $rule) {
+        foreach ([Rule::WhereNullComparison, Rule::WhereIlikeComparison, Rule::OrderByCreatedAt] as $rule) {
             $rules->register(new ReportQueryShorthands($receivers, $calls, $builderHelper, $modelHelper, $rule), $rule);
         }
         $rules->register(new ReportMissingFactoryTypes(new FactoryHelper()), Rule::MissingFactoryType);

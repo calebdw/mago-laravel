@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * @param Builder<Model> $models
  * @param Collection<int, Post> $loaded
  */
-function shorthands(Builder $posts, Builder $models, QueryBuilder $query, User $user, Collection $loaded, string $column): void
+function shorthands(Builder $posts, Builder $models, QueryBuilder $query, User $user, Collection $loaded, string $column, string|QueryBuilder $loose): void
 {
     $query->where('a', null);
     $query->where('a', '=', null)->orWhere("b", NULL);
@@ -41,6 +41,13 @@ function shorthands(Builder $posts, Builder $models, QueryBuilder $query, User $
     $posts->orderBy('created_at', 'desc')->get();
     $user->posts()->orderByDesc('created_at')->get();
     Post::orderBy('created_at')->get();
+
+    $query->where('a', 'ilike', "%{$column}%")->orWhere('a', 'ILIKE', $column);
+    $query->where('a', 'not ilike', '%b')->orWhere('a', 'not ilike', $column);
+    $posts->where('a', 'ilike', $column)->get();
+    $query->where('a', 'ilike', $loose);
+    $query->where('a', 'like', $column);
+    $query->where('a', 'ilike', $column, 'or');
 
     $query->where('a', 1);
     $query->where('a');

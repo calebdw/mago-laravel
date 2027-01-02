@@ -22,12 +22,15 @@ use Mago\Sdk\Analyzer\MethodCallAnalysisHook;
 use Mago\Sdk\Analyzer\MethodTarget;
 use Mago\Sdk\Analyzer\NodeAnalysisContext;
 use Mago\Sdk\Analyzer\Type\NamedObjectType;
+use Mago\Sdk\Analyzer\Type\ScalarType;
+use Mago\Sdk\Analyzer\Type\ScalarTypeKind;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
 use Mago\Sdk\Reporting\Safety;
 use Mago\Sdk\Reporting\TextEdit;
 use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\SourceFile;
 
 use function count;
@@ -80,10 +83,11 @@ final class ReportQueryShorthands implements MethodCallAnalysisHook
     {
         $call = CallExpression::fromNode($context->source, $context->node);
         $method = strtolower((string) $call->getName($context->source));
-        $isOrder = $this->rule === Rule::OrderByCreatedAt;
-        $replacement = $isOrder
-            ? $this->getOrder($call, $method, $context->source)
-            : $this->getNullCheck($call, $method, $context->source);
+        $replacement = match ($this->rule) {
+            Rule::OrderByCreatedAt => $this->getOrder($call, $method, $context->source),
+            Rule::WhereIlikeComparison => $this->getLike($call, $method, $context->source),
+            default => $this->getNullCheck($call, $method, $context->source),
+        };
         $list = SyntaxHelper::getArgumentList($call, $context->source);
         $receivers = $this->receivers->get($call, $context);
         if ($replacement === null || $call->member === null || $list === null || count($receivers) !== 1) {
@@ -94,7 +98,7 @@ final class ReportQueryShorthands implements MethodCallAnalysisHook
         $model = $this->calls->getModel($receiver, $context->codebase);
         if (
             !$this->isFromLaravel($receiver, $model, [$method, $replacement])
-            || $isOrder
+            || $this->rule === Rule::OrderByCreatedAt
             && $model !== null
             && $this->models->getModelInstance($model->name)?->getCreatedAtColumn() !== 'created_at'
         ) {
@@ -102,21 +106,13 @@ final class ReportQueryShorthands implements MethodCallAnalysisHook
         }
 
         $issue = RewriteHelper::attach(
-            Issue::new(
-                $isOrder
-                    ? sprintf('`%s()` is the word for this order.', $replacement)
-                    : sprintf('`%s()` says what this does.', $replacement),
-                $call->member->span,
-            )->withHelp(sprintf('Use `%s()`.', $replacement)),
+            Issue::new(sprintf('There is `%s()` for this.', $replacement), $call->member->span)->withHelp(sprintf(
+                'Use `%s()`.',
+                $replacement,
+            )),
             $context->source,
-            [
-                TextEdit::replace($call->member->span, $replacement),
-                $isOrder
-                    ? TextEdit::replace($list->span, '()')
-                    : TextEdit::replace(new Span($call->arguments[0]->node->span->end, $list->span->end), ')'),
-            ],
-            // With a join, a model puts its table in front of the column.
-            $isOrder && $model !== null ? Safety::PotentiallyUnsafe : Safety::Safe,
+            [TextEdit::replace($call->member->span, $replacement), $this->getArgumentEdit($call, $list)],
+            $this->isSafe($call, $model, $context) ? Safety::Safe : Safety::PotentiallyUnsafe,
         );
         if ($issue !== null) {
             $context->report(Level::Error, $this->rule->value, $issue);
@@ -127,6 +123,57 @@ final class ReportQueryShorthands implements MethodCallAnalysisHook
     private function getMethods(): array
     {
         return $this->rule === Rule::OrderByCreatedAt ? ['orderBy', 'orderByDesc'] : ['where', 'orWhere'];
+    }
+
+    private function getArgumentEdit(CallExpression $call, Node $list): TextEdit
+    {
+        return match ($this->rule) {
+            Rule::OrderByCreatedAt => TextEdit::replace($list->span, '()'),
+            Rule::WhereIlikeComparison => TextEdit::delete(
+                new Span($call->arguments[1]->node->span->start, $call->arguments[2]->node->span->start),
+            ),
+            default => TextEdit::replace(new Span($call->arguments[0]->node->span->end, $list->span->end), ')'),
+        };
+    }
+
+    private function isSafe(CallExpression $call, ?NamedObjectType $model, NodeAnalysisContext $context): bool
+    {
+        return match ($this->rule) {
+            // With a join, a model puts its table in front of the column.
+            Rule::OrderByCreatedAt => $model === null,
+            // A query or an expression only works with `where()`.
+            Rule::WhereIlikeComparison => $this->isString($call->arguments[2]->value, $context),
+            default => true,
+        };
+    }
+
+    private function isString(Node $value, NodeAnalysisContext $context): bool
+    {
+        $node = SyntaxHelper::findAt($value, $context->analysis->getSourceFile());
+        $types = $node === null ? [] : $context->analysis->getExpressionType($node)->atomicTypes ?? [];
+        foreach ($types as $type) {
+            if (!$type instanceof ScalarType || $type->kind !== ScalarTypeKind::String) {
+                return false;
+            }
+        }
+
+        return $types !== [];
+    }
+
+    private function getLike(CallExpression $call, string $method, SourceFile $source): ?string
+    {
+        if (
+            !SyntaxHelper::hasPlainArguments($call, minimum: 3, maximum: 3)
+            || SyntaxHelper::getString($call->arguments[0]->value, $source) === null
+        ) {
+            return null;
+        }
+
+        return match (strtolower((string) SyntaxHelper::getString($call->arguments[1]->value, $source))) {
+            'ilike' => $method === 'where' ? 'whereLike' : 'orWhereLike',
+            'not ilike' => $method === 'where' ? 'whereNotLike' : 'orWhereNotLike',
+            default => null,
+        };
     }
 
     private function getOrder(CallExpression $call, string $method, SourceFile $source): ?string

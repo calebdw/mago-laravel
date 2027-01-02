@@ -95,6 +95,9 @@ enum Rule: string
     /** Reports `use HasFactory;` without `@use HasFactory<UserFactory>`. */
     case MissingFactoryType = 'laravel-missing-factory-type';
 
+    /** Reports `where('title', 'ilike', $search)`. */
+    case WhereIlikeComparison = 'laravel-where-ilike-comparison';
+
     /** Reports `where('deleted_at', null)`. */
     case WhereNullComparison = 'laravel-where-null-comparison';
 

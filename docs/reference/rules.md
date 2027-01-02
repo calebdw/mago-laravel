@@ -45,6 +45,7 @@ vendor/bin/mago analyze --fix
 | `! $names->contains('a')` | `$names->doesntContain('a')` |
 | `use HasFactory;` | `/** @use HasFactory<PostFactory> */` above it |
 | `where('likes', null)` | `whereNull('likes')` |
+| `where('title', 'ilike', $search)` | `whereLike('title', $search)` |
 | `$post->comments()->orderBy('created_at', 'desc')` | `$post->comments()->latest()` |
 | `$query->get()->count()` | `$query->count()` |
 | `$query->get()->first()` | `$query->first()` |
@@ -441,6 +442,21 @@ $query->where('likes', '!=', null);    // caught: use whereNotNull()
 ```
 
 These do the same thing, but one of them says so.
+
+## Where ilike comparison
+
+`Rule::WhereIlikeComparison`
+
+```php
+$query->where('title', 'ilike', $search);        // caught: use whereLike()
+$query->where('title', 'not ilike', $search);    // caught: use whereNotLike()
+$query->where('title', 'like', $search);         // fine
+```
+
+Only Postgres has `ilike`, and there it's the same query. But `whereLike()` works on
+the other databases as well, so your tests could run on SQLite.
+
+A plain `like` stays, as it depends on the database whether it minds capitals.
 
 ## Order by created at
 
