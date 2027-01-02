@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace CalebDW\MagoLaravel\Linter;
 
 use CalebDW\MagoLaravel\Linter\Rules\ConditionalHelperRule;
+use CalebDW\MagoLaravel\Linter\Rules\EnvironmentCheckRule;
 use CalebDW\MagoLaravel\Linter\Rules\FilledBlankRule;
+use CalebDW\MagoLaravel\Linter\Rules\NullsafeOptionalRule;
 use CalebDW\MagoLaravel\Linter\Rules\PermanentRedirectRule;
 use CalebDW\MagoLaravel\Linter\Rules\RedirectHelperRule;
 use CalebDW\MagoLaravel\Linter\Rules\ResolveRule;
 use CalebDW\MagoLaravel\Linter\Rules\TodayRule;
+use CalebDW\MagoLaravel\Linter\Rules\ValidationRuleListRule;
 use Mago\Sdk\Linter\Rule;
 
 /**
@@ -23,11 +26,14 @@ final class LinterRules
         return [
             new ConditionalHelperRule('abort'),
             new ConditionalHelperRule('report'),
+            new EnvironmentCheckRule(),
             new FilledBlankRule(),
+            new NullsafeOptionalRule(),
             new PermanentRedirectRule(),
             new RedirectHelperRule(),
             new ResolveRule(),
             new TodayRule(),
+            new ValidationRuleListRule(),
         ];
     }
 }

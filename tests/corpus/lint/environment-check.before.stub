@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+use Illuminate\Support\Facades\App;
+
+app()->environment() === 'local';
+app()->environment() == 'local' && $a;
+$a || 'production' !== app()->environment();
+if (app()->environment() != "testing") {
+}
+App::environment() === 'local';
+\App::environment() === 'local';
+in_array(app()->environment(), ['local', 'testing']);
+if (! in_array(App::environment(), ['local'], true)) {
+}
+app()
+    ->environment()
+    === 'local';
+app()->environment('local') === true;
+app()->environment() === 'prod*';
+app()->environment() === $name;
+app()->environment() === 'local' . $suffix;
+app()->environment() . 'x' === 'localx';
+app()?->environment() === 'local';
+app()->environment() /* where */ === 'local';
+app('config')->environment() === 'local';
+in_array(app()->environment(), $names);
+in_array(app()->environment(), ['local', $name]);
+in_array('local', [app()->environment()]);
+$app->environment() === 'local';

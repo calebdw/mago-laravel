@@ -55,20 +55,38 @@ These are short names. Put `laravel/laravel-` in front of them.
 | --- | --- | --- |
 | `abort-if` | `if ($x) { abort(404); }` | `abort_if($x, 404);` |
 | `abort-if` | `if (! $x) { abort(404); }` | `abort_unless($x, 404);` |
+| `environment-check` | `app()->environment() === 'local'` | `app()->environment('local')` |
 | `filled-blank` | `! blank($name)` | `filled($name)` |
 | `filled-blank` | `! filled($name)` | `blank($name)` |
+| `nullsafe-optional` (have a look) | `optional($user)->name` | `$user?->name` |
 | `permanent-redirect` | `Route::redirect('/a', '/b', 301)` | `Route::permanentRedirect('/a', '/b')` |
 | `redirect-helper` | `redirect()->back()` | `back()` |
 | `redirect-helper` | `redirect()->route('home')` | `to_route('home')` |
 | `report-if` | `if ($x) { report('Oops'); }` | `report_if($x, 'Oops');` |
 | `resolve` | `app(Mailer::class)` | `resolve(Mailer::class)` |
 | `today` | `now()->startOfDay()` | `today()` |
+| `validation-rule-list` | `'required\|string'` | `['required', 'string']` |
 
 ### `abort-if` and `report-if`
 
 PHP works out the arguments of `abort_if()` even when there's nothing wrong. So
 this only touches plain values, like `404` or `'Not found'`. An
 `abort(404, $this->explain())` stays in its `if`.
+
+### `nullsafe-optional`
+
+For null and for objects, these do the same. But `optional()` also keeps quiet
+about a string or an array, and about a property that isn't there. If some of
+your code counts on that, `?->` will complain about it.
+
+### `validation-rule-list`
+
+This is for the rules you pass to `validate()`, `validator()` and
+`Validator::make()`. For `$request->validate()` and `$this->validate()` it goes by
+the name of the variable, so those need `--potentially-unsafe`.
+
+For the `rules()` method of a form request, Mago already has
+`prefer-array-validation-rules`. They go well together.
 
 ## Looking for more?
 

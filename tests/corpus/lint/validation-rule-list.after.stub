@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Validator;
+
+request()->validate([
+    'title' => ['required', 'string'],
+    "body" => ["nullable", "max:255", "in:a,b"],
+    'tags' => 'array',
+    'slug' => ['required', 'a|b'],
+    'code' => 'required|regex:/^a|b$/',
+    'odd' => 'required||string',
+    'age' => "required|max:{$max}",
+    'name' => 'required|' . $rule,
+    'kind' => /* one of a few */ ['required', 'string'],
+    ...$rules,
+]);
+request()->validateWithBag('post', ['title' => ['required', 'string']]);
+Validator::make($data, ['title' => ['required', 'string']], ['title' => 'Pick a|title']);
+Validator::make(rules: ['title' => ['required', 'string']], data: ['title' => 'a|b']);
+\Validator::validate(['title' => 'a|b'], ['title' => ['required', 'string']]);
+validator(['title' => 'a|b'], ['title' => ['required', 'string']]);
+validator();
+$form->validate(['title' => 'required|string']);
+Validator::extend('title', ['title' => 'required|string']);
+Validator::make($data, $rules);

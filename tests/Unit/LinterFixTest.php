@@ -18,12 +18,14 @@ use function count;
 use function dirname;
 use function exec;
 use function file_get_contents;
+use function file_put_contents;
 use function getcwd;
 use function glob;
 use function implode;
 use function is_file;
 use function json_decode;
 use function sort;
+use function sprintf;
 use function unlink;
 
 final class LinterFixTest extends TestCase
@@ -43,12 +45,15 @@ final class LinterFixTest extends TestCase
     public static function rules(): iterable
     {
         yield 'abort-if' => ['abort-if', 8, Safety::Safe];
+        yield 'environment-check' => ['environment-check', 9, Safety::Safe];
         yield 'filled-blank' => ['filled-blank', 6, Safety::Safe];
+        yield 'nullsafe-optional' => ['nullsafe-optional', 19, Safety::PotentiallyUnsafe];
         yield 'permanent-redirect' => ['permanent-redirect', 3, Safety::Safe];
         yield 'redirect-helper' => ['redirect-helper', 8, Safety::Safe];
         yield 'report-if' => ['report-if', 2, Safety::Safe];
         yield 'resolve' => ['resolve', 3, Safety::Safe];
         yield 'today' => ['today', 4, Safety::Safe];
+        yield 'validation-rule-list' => ['validation-rule-list', 8, Safety::Safe];
     }
 
     #[DataProvider('rules')]
@@ -77,12 +82,24 @@ final class LinterFixTest extends TestCase
         self::assertSame(0, $status, implode("\n", $lines));
     }
 
+    public function testItOnlyTrustsTheNameOfAVariableWhenAskedTo(): void
+    {
+        $code = "<?php\n\n\$request->validate(['a' => '%s']);\n\$this->validate(\$request, ['a' => '%s']);\n";
+        file_put_contents(self::FILE, sprintf($code, 'required|string', 'required|string'));
+
+        $this->lint('validation-rule-list', '--fix 2>&1');
+        self::assertStringEqualsFile(self::FILE, sprintf($code, 'required|string', 'required|string'));
+
+        $this->lint('validation-rule-list', '--fix --potentially-unsafe 2>&1');
+        self::assertStringNotContainsString('|', (string) file_get_contents(self::FILE));
+    }
+
     public function testItTellsYourFunctionsFromThoseOfLaravel(): void
     {
         copy(self::DIRECTORY . 'shadowed.stub', self::FILE);
 
-        $this->lint('today', '--fix');
-        $this->lint('filled-blank', '--fix');
+        $this->lint('today', '--fix 2>&1');
+        $this->lint('filled-blank', '--fix 2>&1');
 
         $contents = (string) file_get_contents(self::FILE);
         self::assertStringContainsString("\n\\today();\n! blank(\$name);\n\\filled(\$name);\n", $contents);

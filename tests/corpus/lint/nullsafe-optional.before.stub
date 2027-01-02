@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Lint;
+
+optional($user)->name;
+optional($user)->posts()->count();
+optional($user)?->name;
+\optional(value: $user)->name;
+optional(optional($user)->team)->name;
+optional($user ?? $guest)->name;
+optional($a ? $b : $c)->name;
+optional($user = find())->name;
+optional(request()->user())->id ?? 0;
+optional($users[0])
+    ->profile
+    ->name;
+foo(optional($user)->name, [optional($user)->id => optional($user)->name]);
+isset(optional($user)->name);
+end(optional($user)->posts());
+"{$a[optional($user)->id]}";
+$names[optional($user)->id] = 1;
+foreach (optional($user)->posts as $post) {
+}
+optional($user)->team::NAME;
+optional($user)->name = 'Caleb';
+optional($user)->team->name = 'Caleb';
+optional($user)->roles[] = 1;
+optional($user)->visits++;
+--optional($user)->visits;
+unset(optional($user)->name);
+$name = &optional($user)->name;
+[optional($user)->name] = ['Caleb'];
+['name' => optional($user)->name] = ['name' => 'Caleb'];
+foreach ($names as optional($user)->name) {
+}
+foreach (optional($user)->posts as &$post) {
+}
+end(optional($user)->posts);
+optional($user)->save(...);
+optional($user)->team->save(...);
+optional($user, fn ($user) => $user->team)->name;
+optional(...$users)->name;
+optional($user)['name'];
+optional(null)->name;
+optional(new User())->name;
+optional($user) /* may be gone */ ->name;
+optional(/* may be gone */ $user)->name;
+$this->optional($user)->name;
