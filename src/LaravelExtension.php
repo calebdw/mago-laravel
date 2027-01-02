@@ -13,7 +13,7 @@ use function getcwd;
 
 final class LaravelExtension
 {
-    private const VERSION = '0.1.2';
+    private const VERSION = '0.1.3';
 
     private function __construct() {}
 
