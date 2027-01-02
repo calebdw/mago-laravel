@@ -182,4 +182,14 @@ abstract class Model implements \Illuminate\Contracts\Support\Arrayable, \ArrayA
  */
 class ModelNotFoundException extends \Illuminate\Database\RecordsNotFoundException
 {
+    /**
+     * Set the affected Eloquent model and instance ids.
+     *
+     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  array<int, int|string>|int|string  $ids
+     * @return $this
+     */
+    public function setModel($model, $ids = [])
+    {
+    }
 }

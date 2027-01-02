@@ -81,3 +81,41 @@ function input(Request $request): void
     \Mago\confirm($request->query('page'), 'array<array-key, mixed>|null|string');
     \Mago\confirm($request->post('page', 1), 'array<array-key, mixed>|int(1)|string');
 }
+
+/** @return list<string> */
+function list_of_names(): array
+{
+    return \App\Models\User::all()->pluck('name')->map(static fn($name) => $name)->all();
+}
+
+/** @return list<string> */
+function not_a_list(): array
+{
+    // @mago-expect analysis:invalid-return-statement
+    return collect(['a', 'b'])->filter()->all();
+}
+
+/** @return \Illuminate\Support\Collection<int, string> */
+function collected(string $name): \Illuminate\Support\Collection
+{
+    return collect([$name, $name]);
+}
+
+/** @param \Illuminate\Support\Collection<string, int|null> $ages */
+function filtered(\Illuminate\Support\Collection $ages): void
+{
+    \Mago\confirm($ages->filter(), 'Illuminate\Support\Collection<string, int>');
+    \Mago\confirm($ages->whereNotNull(), 'Illuminate\Support\Collection<string, int>');
+    \Mago\confirm($ages->filter(static fn(?int $age): bool => $age !== null), 'Illuminate\Support\Collection<string, int>');
+    \Mago\confirm($ages->filter(static fn($age) => $age !== 1), 'Illuminate\Support\Collection<string, int|null>');
+    \Mago\confirm($ages->whereNotNull('x'), 'Illuminate\Support\Collection<string, int|null>');
+}
+
+function flashed(Request $request, Invoice $invoice): void
+{
+    \Mago\confirm($request->old(), 'array<array-key, mixed>');
+    \Mago\confirm($request->user('web'), 'App\Models\User|null');
+    $invoice->increment('id');
+
+    throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(Invoice::class);
+}

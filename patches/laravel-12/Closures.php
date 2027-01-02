@@ -1,5 +1,20 @@
 <?php
 
+namespace Illuminate\Http\Concerns;
+
+trait InteractsWithFlashData
+{
+    /**
+     * Retrieve an old input item.
+     *
+     * @param  string|null  $key
+     * @param  \Illuminate\Database\Eloquent\Model|string|array|null  $default
+     * @return ($key is null ? array<array-key, mixed> : array|string|null)
+     */
+    public function old($key = null, $default = null)
+    {
+    }
+}
 namespace Illuminate\Container;
 
 class Container implements \ArrayAccess, \Illuminate\Contracts\Container\Container

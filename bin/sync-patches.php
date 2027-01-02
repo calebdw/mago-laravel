@@ -240,6 +240,12 @@ $visitor = new class extends NodeVisitorAbstract {
                     continue;
                 }
 
+                if ($parameter === '@return') {
+                    $doc = (string) preg_replace('/@return\h+\K.+/', addcslashes($types, '\\'), $doc, limit: 1);
+
+                    continue;
+                }
+
                 // The whole type, for a parameter that is no closure or has no docblock.
                 if (str_starts_with($types, '=')) {
                     $type = substr($types, 1);

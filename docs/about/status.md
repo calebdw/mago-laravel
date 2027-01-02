@@ -6,6 +6,7 @@ Here's where things stand, so you can decide if it's ready for you.
 
 - Columns, casts, accessors and relations on your models
 - `builder-of<Post>` and the other [types for your own PHPDocs](../guide/phpdoc-types.md)
+- Collections: `->filter()` and `->whereNotNull()` drop `null`, and `->values()->all()` is a list
 - Traits, where `$this` has what every class that uses the trait has
 - Translations by their key, and aliases such as `\DB`
 - Relations you add with `resolveRelationUsing()`

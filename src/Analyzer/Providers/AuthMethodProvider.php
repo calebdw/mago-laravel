@@ -41,7 +41,12 @@ final class AuthMethodProvider implements MethodReturnTypeProvider
                 $context->invocation->getArgument(0, '$name', 'name')?->type?->getLiteralString(),
             ),
             'authenticate' => $this->auth->getUserType(),
-            default => TypeParser::nullable($this->auth->getUserType()),
+            // Only `$request->user()` takes the name of a guard.
+            default => TypeParser::nullable(
+                $this->auth->getUserTypeOf(
+                    $context->invocation->getArgument(0, '$guard', 'guard')?->type?->getLiteralString(),
+                ),
+            ),
         };
     }
 }

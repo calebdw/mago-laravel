@@ -71,6 +71,14 @@ final class AuthHelper
         );
     }
 
+    /** The user of a guard that is named in the call. */
+    public function getUserTypeOf(?string $guard): Type
+    {
+        $model = $guard === null ? null : $this->getModel($guard);
+
+        return $model === null ? $this->getUserType() : Type::namedObject($model);
+    }
+
     private function getModel(string $guard): ?string
     {
         /** @var mixed $provider */

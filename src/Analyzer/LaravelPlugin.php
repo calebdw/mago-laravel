@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace CalebDW\MagoLaravel\Analyzer;
 
+use CalebDW\MagoLaravel\Analyzer\Filters\CollectionListFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\CustomTypeFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\ModelCounterFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
@@ -25,8 +27,10 @@ use CalebDW\MagoLaravel\Analyzer\Providers\AuthFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\AuthMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\BuilderCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionCallProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CollectionFilterProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionProxyCallProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CollectionProxyPropertyProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\CollectProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\CommandInputProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ConfigMethodProvider;
@@ -166,6 +170,10 @@ final class LaravelPlugin implements Plugin
             $declaredReturnType,
             $methods,
         );
+        $registry->registerIssueFilterHook(
+            new CollectionListFilter((new ParserFactory())->createForNewestSupportedVersion()),
+        );
+        $registry->registerIssueFilterHook(new ModelCounterFilter());
         $registry->registerIssueFilterHook(new ModelPropertyTypeFilter());
         $registry->registerIssueFilterHook(new ResolvingClosureFilter());
         $registry->registerIssueFilterHook(new ResourceOverrideFilter());
@@ -298,6 +306,7 @@ final class LaravelPlugin implements Plugin
     ): void {
         $proxies = new CollectionProxyHelper($columns);
         $registry->registerMethodReturnTypeProvider(new PluckProvider($calls, $columns));
+        $registry->registerMethodReturnTypeProvider(new CollectionFilterProvider());
         $registry->registerPropertyTypeProvider(new CollectionProxyPropertyProvider($proxies, $columns));
         $registry->registerMethodReturnTypeProvider(new CollectionProxyCallProvider($proxies, $methods));
     }
@@ -332,6 +341,7 @@ final class LaravelPlugin implements Plugin
 
         $config = new ConfigHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new ConfigFunctionProvider($config));
+        $registry->registerFunctionReturnTypeProvider(new CollectProvider());
         $translations = new TranslationHelper($this->application);
         $registry->registerFunctionReturnTypeProvider(new TranslationFunctionProvider($translations));
         $registry->registerMethodReturnTypeProvider(new TranslationMethodProvider($translations));

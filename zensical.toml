@@ -19,6 +19,7 @@ nav = [
     { "Model properties" = "guide/model-properties.md" },
     { "Queries" = "guide/queries.md" },
     { "Validation" = "guide/validation.md" },
+    { "Types for your PHPDocs" = "guide/phpdoc-types.md" },
     { "Config" = "guide/config.md" },
     { "Factories, auth and macros" = "guide/factories-auth-macros.md" },
   ]},

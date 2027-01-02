@@ -6,7 +6,9 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Database\Eloquent\Concerns\HasEvents;
 use Illuminate\Database\Eloquent\Concerns\HasRelationships;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\Concerns\InteractsWithFlashData;
 use Illuminate\Mail\Mailer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\DatabaseRule;
@@ -49,6 +51,12 @@ return [
         ),
         ...array_fill_keys(['joinSub', 'leftJoinSub', 'rightJoinSub'], ['query' => $query, 'first' => $join]),
         ...array_fill_keys(['selectSub', 'fromSub', 'union', 'unionAll'], ['query' => $query]),
+    ],
+    InteractsWithFlashData::class => [
+        'old' => ['@return' => '($key is null ? array<array-key, mixed> : array|string|null)'],
+    ],
+    ModelNotFoundException::class => [
+        'setModel' => ['model' => '=class-string<\Illuminate\Database\Eloquent\Model>'],
     ],
     HasRelationships::class => ['resolveRelationUsing' => ['callback' => 'static']],
     HasEvents::class => array_fill_keys(
