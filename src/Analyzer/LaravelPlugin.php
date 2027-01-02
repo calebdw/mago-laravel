@@ -20,6 +20,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportJobDefinitions;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslationCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
@@ -375,6 +376,12 @@ final class LaravelPlugin implements Plugin
         $translations = new MissingTranslationHelper($this->application);
         $rules->register(new ReportMissingTranslations($translations), Rule::MissingTranslation);
         $rules->register(new ReportMissingTranslationCalls($translations), Rule::MissingTranslation);
+        $this->registerQueueRules($rules);
+    }
+
+    private function registerQueueRules(RuleRegistrar $rules): void
+    {
+        $rules->register(new ReportJobDefinitions($this->rules), Rule::UniqueJobUniqueId, Rule::UniqueJobUniqueFor);
     }
 
     private function registerCustomTypes(

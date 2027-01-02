@@ -149,6 +149,37 @@ It asks your application, so translations in JSON files or from a loader of your
 count as well. Are they in a database? Then leave this off, unless Mago can reach it.
 Blade views aren't checked, as Mago doesn't read those.
 
+## Unique job unique id
+
+`Rule::UniqueJobUniqueId`
+
+Catches unique jobs that get something to work on, but have no `uniqueId()`:
+
+```php
+class SyncCompany implements ShouldQueue, ShouldBeUnique
+{
+    use Queueable;
+
+    public int $uniqueFor = 3600;
+
+    public function __construct(public int $companyId) {}
+}
+
+SyncCompany::dispatch(1);
+SyncCompany::dispatch(2); // never runs if the first one is still waiting
+```
+
+Laravel doesn't look at what you pass to a job, so it takes these two for the same.
+Add a `uniqueId()` method that returns the company's id, and both will run.
+
+## Unique job unique for
+
+`Rule::UniqueJobUniqueFor`
+
+Catches unique jobs without a `$uniqueFor`. Laravel then keeps the lock until the job
+is done, and if a worker dies halfway, that job can't be queued again. A property, a
+`uniqueFor()` method and the `UniqueFor` attribute are all fine.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`

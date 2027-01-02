@@ -48,6 +48,12 @@ enum Rule: string
     /** Reports `__('messages.welcom')` when none of your languages have it. */
     case MissingTranslation = 'laravel-missing-translation';
 
+    /** Reports unique jobs without a `uniqueId()`, although they get something to work on. */
+    case UniqueJobUniqueId = 'laravel-unique-job-unique-id';
+
+    /** Reports unique jobs that do not say how long their lock lasts. */
+    case UniqueJobUniqueFor = 'laravel-unique-job-unique-for';
+
     /**
      * These only report what is certainly missing.
      *
