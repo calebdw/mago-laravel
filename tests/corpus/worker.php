@@ -6,16 +6,11 @@ use CalebDW\MagoLaravel\LaravelExtension;
 use CalebDW\MagoLaravel\Rule;
 use Mago\Sdk\Worker;
 
-require dirname(__DIR__, 2) . '/vendor/autoload.php';
-
-spl_autoload_register(static function (string $class): void {
-    foreach (['App\\' => '/app/', 'Corpus\\Rules\\' => '/rules/', 'Database\\Factories\\' => '/database/factories/'] as $prefix => $directory) {
-        $file = __DIR__ . $directory . strtr(substr($class, strlen($prefix)), '\\', '/') . '.php';
-        if (str_starts_with($class, $prefix) && is_file($file)) {
-            require $file;
-        }
-    }
-});
+$loader = require dirname(__DIR__, 2) . '/vendor/autoload.php';
+$loader->addPsr4('App\\', __DIR__ . '/app');
+$loader->addPsr4('Corpus\\', __DIR__ . '/src');
+$loader->addPsr4('Corpus\\Rules\\', __DIR__ . '/rules');
+$loader->addPsr4('Database\\Factories\\', __DIR__ . '/database/factories');
 
 (new Worker(LaravelExtension::create(
     basePath: __DIR__,

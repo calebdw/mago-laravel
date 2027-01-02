@@ -7,6 +7,7 @@ namespace CalebDW\MagoLaravel\Analyzer;
 use CalebDW\MagoLaravel\Analyzer\Filters\ModelPropertyTypeFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResolvingClosureFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\ResourceOverrideFilter;
+use CalebDW\MagoLaravel\Analyzer\Filters\TraitMemberFilter;
 use CalebDW\MagoLaravel\Analyzer\Filters\UnusedModelMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
@@ -91,6 +92,7 @@ use CalebDW\MagoLaravel\Support\ReflectionTypeHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
+use CalebDW\MagoLaravel\Support\TraitMemberHelper;
 use CalebDW\MagoLaravel\Support\TranslationHelper;
 use CalebDW\MagoLaravel\Support\ValidationHelper;
 use CalebDW\MagoLaravel\Validation\ExpressionReader;
@@ -158,6 +160,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerIssueFilterHook(new UnusedModelMethodFilter());
         $macros = new MacroHelper($this->application, $builderHelper, $this->forwardModelCalls);
         $registry->registerMethodReturnTypeProvider(new MacroRegistrationProvider($macros));
+        $registry->registerIssueFilterHook(new TraitMemberFilter(new TraitMemberHelper($calls, $macros, $properties)));
         $columns = new ColumnHelper($properties);
         // `$request->validate()` is a macro as well, and it can only say `array`.
         $this->registerValidation($registry, $columns);

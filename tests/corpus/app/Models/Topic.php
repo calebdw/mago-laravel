@@ -8,5 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 final class Topic extends Model
 {
+    use Concerns\Counts;
     use Concerns\Nests;
+
+    public const string COUNTED = 'title';
 }
