@@ -92,6 +92,9 @@ enum Rule: string
     /** Reports `! $posts->contains($post)`. */
     case NegatedCollectionCall = 'laravel-negated-collection-call';
 
+    /** Reports `use HasFactory;` without `@use HasFactory<UserFactory>`. */
+    case MissingFactoryType = 'laravel-missing-factory-type';
+
     /** Reports `where('deleted_at', null)`. */
     case WhereNullComparison = 'laravel-where-null-comparison';
 

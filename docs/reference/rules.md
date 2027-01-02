@@ -43,6 +43,7 @@ vendor/bin/mago analyze --fix
 | `value('a')` | `'a'` |
 | `$names->count() === 0` | `$names->isEmpty()` |
 | `! $names->contains('a')` | `$names->doesntContain('a')` |
+| `use HasFactory;` | `/** @use HasFactory<PostFactory> */` above it |
 | `where('likes', null)` | `whereNull('likes')` |
 | `$post->comments()->orderBy('created_at', 'desc')` | `$post->comments()->latest()` |
 | `$query->get()->count()` | `$query->count()` |
@@ -412,6 +413,23 @@ $names->count() > 1;      // fine
 ! $names->contains('a');    // caught: use doesntContain()
 ! $names->isEmpty();        // caught: use isNotEmpty()
 ```
+
+## Missing factory type
+
+`Rule::MissingFactoryType`
+
+```php
+use HasFactory;    // caught: which one?
+
+/** @use HasFactory<UserFactory> */
+use HasFactory;    // fine
+```
+
+It asks the model for its factory, so your own way to find them works too. Without a
+factory, it keeps quiet.
+
+Relations and scopes have a type to add as well. [That's in the
+linter](fixes.md#relation-type).
 
 ## Where null comparison
 

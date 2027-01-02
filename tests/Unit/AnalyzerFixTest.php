@@ -33,6 +33,7 @@ final class AnalyzerFixTest extends TestCase
     public static function stubs(): iterable
     {
         yield 'conditions' => ['conditions'];
+        yield 'factories' => ['factories'];
         yield 'shorthands' => ['shorthands'];
     }
 

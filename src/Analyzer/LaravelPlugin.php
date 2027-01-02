@@ -26,6 +26,7 @@ use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportJobDefinitions;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingFactoryTypes;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslationCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingTranslations;
@@ -390,6 +391,7 @@ final class LaravelPlugin implements Plugin
         foreach ([Rule::WhereNullComparison, Rule::OrderByCreatedAt] as $rule) {
             $rules->register(new ReportQueryShorthands($receivers, $calls, $builderHelper, $modelHelper, $rule), $rule);
         }
+        $rules->register(new ReportMissingFactoryTypes(new FactoryHelper()), Rule::MissingFactoryType);
         $rules->register(new ReportModelMethodVisibility(), Rule::ModelMethodVisibility);
         $this->registerApplicationRules($rules, $receivers);
     }

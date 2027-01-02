@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Corpus\Fixes;
+
+use App\Models\Concerns\HasOwner;
+use Database\Factories\InvoiceFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+#[UseFactory(InvoiceFactory::class)]
+final class AnalyzerFixes extends Model
+{
+    /** For the tests. */
+    use HasFactory, HasOwner;
+}
+
+final class WithoutFactory extends Model
+{
+    // There is none to be found.
+    use HasFactory;
+}

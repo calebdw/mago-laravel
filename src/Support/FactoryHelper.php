@@ -37,7 +37,7 @@ final class FactoryHelper
             : Type::namedObject($factory, Type::fromAtomic($model));
     }
 
-    private function getFactory(string $model): ?string
+    public function getFactory(string $model): ?string
     {
         return array_key_exists($model, $this->factories)
             ? $this->factories[$model]
