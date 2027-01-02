@@ -70,7 +70,7 @@ final class BuilderCallHelper
     }
 
     /** A call to a model starts a query, and a query goes on with itself. */
-    private function getForwarder(NamedObjectType $receiver, Codebase $codebase): Type
+    public function getForwarder(NamedObjectType $receiver, Codebase $codebase): Type
     {
         return is_a($receiver->name, Model::class, allow_string: true)
             ? $this->builderHelper->getBuilderType($receiver, $codebase)

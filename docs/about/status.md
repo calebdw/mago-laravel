@@ -27,6 +27,7 @@ Here's where things stand, so you can decide if it's ready for you.
 - The query inside `whereHas('posts', fn ($query) => ...)` and
   `with(['posts' => fn ($query) => ...])`, also when you write `Builder $query` and the model has
   its own builder, and in `withWhereHas()` and `whereHasMorph()`
+- Methods that a global scope adds to the query in `extend()`, such as `searchable()` from Scout
 - `pluck()`, `value()` and `config()`
 - What you read from a model by name, like `$post->getKey()`, `$post->getOriginal('title')` and
   `$post->getRawOriginal('created_at')`, and `Post::query()->max('id')`

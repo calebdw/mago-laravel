@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Corpus;
 
+use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Invoice;
 use App\Models\Post;
@@ -69,4 +70,11 @@ function morphQueries(string $class): void
     Comment::query()->whereHasMorph('commentable', Invoice::class, static function ($query): void {
         \Mago\confirm($query->paid(), 'App\Models\InvoiceBuilder');
     });
+}
+
+function methodsOfGlobalScopes(): void
+{
+    \Mago\confirm(Article::query()->withArchived(), 'App\Models\PostBuilder<App\Models\Article>');
+    \Mago\confirm(Article::withArchived(), 'App\Models\PostBuilder<App\Models\Article>');
+    \Mago\confirm(Article::query()->where('id', 1)->archive('old'), 'int');
 }

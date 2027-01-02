@@ -80,6 +80,7 @@ use CalebDW\MagoLaravel\Analyzer\Providers\RequestPropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourceClosureProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResourcePropertyProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ResponseFunctionProvider;
+use CalebDW\MagoLaravel\Analyzer\Providers\ScopeMacroProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationFunctionProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\TranslationMethodProvider;
 use CalebDW\MagoLaravel\Analyzer\Providers\ValidateAssertionProvider;
@@ -136,6 +137,7 @@ use CalebDW\MagoLaravel\Support\RelationQueryHelper;
 use CalebDW\MagoLaravel\Support\RelationResultHelper;
 use CalebDW\MagoLaravel\Support\ResourceHelper;
 use CalebDW\MagoLaravel\Support\RowHelper;
+use CalebDW\MagoLaravel\Support\ScopeMacroHelper;
 use CalebDW\MagoLaravel\Support\ShapeHelper;
 use CalebDW\MagoLaravel\Support\SourceReader;
 use CalebDW\MagoLaravel\Support\SqlSchemaHelper;
@@ -234,7 +236,7 @@ final class LaravelPlugin implements Plugin
         $registry->registerMethodReturnTypeProvider(new ModelAttributeProvider($columns, $modelHelper, $stored));
         $registry->registerMethodReturnTypeProvider(new ModelAggregateProvider($calls, $stored));
         $registry->registerMethodReturnTypeProvider(new PivotResultProvider($results, $builderHelper));
-        $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
+        $this->registerBuilderCalls($registry, $calls, $modelHelper);
         $registry->registerMethodReturnTypeProvider(new FindProvider($calls));
         $registry->registerMethodReturnTypeProvider(new PivotProvider());
         $queries = new RelationQueryHelper($builderHelper, $relations);
@@ -275,6 +277,19 @@ final class LaravelPlugin implements Plugin
             $modelHelper,
             $propertyHelper,
             $relations,
+        );
+    }
+
+    private function registerBuilderCalls(PluginRegistry $registry, BuilderCallHelper $calls, ModelHelper $models): void
+    {
+        $registry->registerMethodReturnTypeProvider(new BuilderCallProvider($calls, $this->forwardModelCalls));
+        $registry->registerMethodReturnTypeProvider(
+            new ScopeMacroProvider(
+                $calls,
+                new ScopeMacroHelper($models),
+                new ReflectionTypeHelper(),
+                $this->forwardModelCalls,
+            ),
         );
     }
 
