@@ -42,6 +42,9 @@ enum Rule: string
     /** Reports `value()` and `with()` calls that do nothing. */
     case UselessConstruct = 'laravel-useless-construct';
 
+    /** Reports `SendInvoice::dispatch('a')` when the job takes something else. */
+    case DispatchArguments = 'laravel-dispatch-arguments';
+
     /**
      * These only report what is certainly missing.
      *

@@ -99,6 +99,30 @@ $this->argument('usr');   // caught
 $this->option('foce');    // caught
 ```
 
+## Dispatch arguments
+
+`Rule::DispatchArguments`
+
+Catches jobs and events that you dispatch with the wrong arguments:
+
+```php
+class SendInvoice implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public Invoice $invoice, public string $email) {}
+}
+
+SendInvoice::dispatch($invoice, $email);     // fine
+SendInvoice::dispatch($invoice);             // caught: it also needs $email
+SendInvoice::dispatch($email, $invoice);     // caught: they are the wrong way around
+SendInvoice::dispatchIf($paid, $invoice);    // caught: it also needs $email
+```
+
+`dispatch()` takes anything and passes it on to your constructor, so without this
+you only find out when it runs. It keeps quiet about arguments that could be right,
+such as an `?Invoice`.
+
 ## Env call outside config
 
 `Rule::EnvCallOutsideConfig`

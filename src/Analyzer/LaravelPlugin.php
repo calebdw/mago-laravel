@@ -17,6 +17,7 @@ use CalebDW\MagoLaravel\Analyzer\Filters\UnusedMethodFilter;
 use CalebDW\MagoLaravel\Analyzer\Hooks\AddStubs;
 use CalebDW\MagoLaravel\Analyzer\Hooks\BootApplication;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportCollectionCalls;
+use CalebDW\MagoLaravel\Analyzer\Hooks\ReportDispatchArguments;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportForwardedModelCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportFunctionCalls;
 use CalebDW\MagoLaravel\Analyzer\Hooks\ReportMissingRelations;
@@ -367,6 +368,7 @@ final class LaravelPlugin implements Plugin
             new ReportUndefinedCommandInput($receivers, new CommandHelper($this->application)),
             Rule::UndefinedCommandInput,
         );
+        $rules->register(new ReportDispatchArguments($receivers), Rule::DispatchArguments);
     }
 
     private function registerCustomTypes(
